@@ -124,6 +124,9 @@
     "showStacIdsForCollections": {
       "type": "boolean"
     },
+    "showStacIdsForItems": {
+      "type": "boolean"
+    },
     "defaultCollectionSort": {
       "type": ["string", "null"]
     },

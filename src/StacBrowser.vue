@@ -304,7 +304,11 @@ export default defineComponent({
     },
     stacIdVisible() {
       return this.$route.name === 'browse'
-        && ((this.showStacIdsForCatalogs && this.data?.isCatalog) || (this.showStacIdsForCollections && this.data?.isCollection))
+        && (
+          (this.showStacIdsForCatalogs && this.data?.isCatalog)
+          || (this.showStacIdsForCollections && this.data?.isCollection)
+          || (this.showStacIdsForItems && this.data?.isItem)
+        )
         && this.data?.title != undefined;
     },
     stacId() {

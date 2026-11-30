@@ -95,6 +95,7 @@ The override order for the configuration is:
   - [showKeywordsInCatalogCards](#showkeywordsincatalogcards)
   - [showStacIdsForCatalogs](#showstacidsforcatalogs)
   - [showStacIdsForCollections](#showstacidsforcollections)
+  - [showStacIdsForItems](#showstacidsforitems)
   - [defaultThumbnailSize](#defaultthumbnailsize)
 - [Metadata Retrieval](#metadata-retrieval)
   - [searchResultsPerPage](#searchresultsperpage)
@@ -653,11 +654,15 @@ Enables keywords in the lists of catalogs/collections if set to `true`. Defaults
 
 ### showStacIdsForCatalogs
 
-Enables display of stac IDs before the title for catalogs if set to `true`. Useful when IDs are meaningful for end users. Catalogs are not affected. Defaults to `false`.
+Enables display of stac IDs before the title for catalogs if set to `true`. Useful when IDs are meaningful for end users. Defaults to `false`.
 
 ### showStacIdsForCollections
 
-Enables display of stac IDs before the title for collections if set to `true`. Useful when IDs are meaningful for end users. Catalogs are not affected. Defaults to `false`.
+Enables display of stac IDs before the title for collections if set to `true`. Useful when IDs are meaningful for end users. Defaults to `false`.
+
+### showStacIdsForItems
+
+Enables display of stac IDs before the title for items if set to `true`. Useful when IDs are meaningful for end users. Defaults to `false`.
 
 ### defaultThumbnailSize
 
