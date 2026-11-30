@@ -573,19 +573,19 @@ svg {
 
     .catalog-card,
     .item-card {
-      grid-row: span 6;
+      grid-row: span 7;
 
       // Workaround for a WebKit subgrid bug that clips the last row (the footer);
       // pinning an empty item to it forces Safari to size it. Remove once fixed.
       &::after {
         content: "";
-        grid-row: 6;
+        grid-row: 7;
       }
 
       .card-body {
         display: grid;
         grid-template-rows: subgrid;
-        grid-row: span 4;
+        grid-row: span 5;
       }
     }
 
