@@ -116,6 +116,22 @@ test.describe('STAC Browser Search page', () => {
       expect(body.datetime).toContain('2026-12-31');
     });
   });
+
+  test('Picked days cover the whole first and last day', async ({ page }) => {
+    await page.goto(SEARCH_PATH);
+    await waitForBrowserReady(page);
+
+    await page.getByPlaceholder(/select date range/i).click();
+    // Days of the first calendar come first in the DOM, e.g. data-test-id="dp-2026-11-01"
+    const day = (dd) => page.locator(`.dp__menu [data-test-id^="dp-"][data-test-id$="-${dd}"]`).first();
+    await day('01').click();
+    await day('15').click();
+
+    const requestPromise = waitForSearchPost(page);
+    await page.getByRole('button', { name: /submit/i }).click();
+    const { body } = await requestPromise;
+    expect(body.datetime).toMatch(/^\d{4}-\d{2}-01T00:00:00.000Z\/\d{4}-\d{2}-15T23:59:59.000Z$/);
+  });
     
   test('Search with spatial extent via map click should have valid POST body', async ({ page }) => {
     await page.goto(SEARCH_PATH);

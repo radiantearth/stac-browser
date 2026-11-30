@@ -45,7 +45,8 @@
               enableTimePicker: true, 
               enableSeconds: true,
               timePickerInline: true,
-              ignoreTimeValidation: true
+              ignoreTimeValidation: true,
+              startTime: [{ hours: 0, minutes: 0, seconds: 0 }, { hours: 23, minutes: 59, seconds: 59 }]
             }"
             :input-attrs="{ clearable: true }"
             text-input
