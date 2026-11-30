@@ -132,6 +132,22 @@ test.describe('STAC Browser Search page', () => {
     const { body } = await requestPromise;
     expect(body.datetime).toMatch(/^\d{4}-\d{2}-01T00:00:00.000Z\/\d{4}-\d{2}-15T23:59:59.000Z$/);
   });
+
+  test('Date picker menu does not open above the page on small screens', async ({ page }) => {
+    await page.goto(SEARCH_PATH);
+    await waitForBrowserReady(page);
+
+    // Leave too little room below the input, so that the menu fits on neither side
+    const input = page.getByPlaceholder(/select date range/i);
+    const { y, height } = await input.boundingBox();
+    await page.setViewportSize({ width: 1280, height: Math.round(y + height + 150) });
+
+    await input.click();
+    const menu = page.locator('.dp__menu');
+    await expect(menu).toBeVisible();
+    const { y: menuTop } = await menu.boundingBox();
+    expect(menuTop).toBeGreaterThanOrEqual(0);
+  });
     
   test('Search with spatial extent via map click should have valid POST body', async ({ page }) => {
     await page.goto(SEARCH_PATH);

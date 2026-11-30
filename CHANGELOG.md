@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `showKeywordsInItemCards` and `showKeywordsInCatalogCards` are read as booleans when set via environment variables or CLI parameters
 - Date range filter: picked days start at 00:00:00 and end at 23:59:59 instead of the current time of day
+- Date range filter: the date picker opens below the input, so the month and year selection can't end up above the visible page on small screens
 
 ## [5.2.1] - 2026-11-23
 
