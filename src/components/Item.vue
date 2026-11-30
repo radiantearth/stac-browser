@@ -91,7 +91,9 @@ export default defineComponent({
       }
     },
     stacIdVisible() {
-      return this.showStacIdsForItems && this.data?.isItem && this.data?.properties?.title != null;
+      return (this.showStacIdsForItems && this.data?.isItem)
+        // eslint-disable-next-line eqeqeq
+        && this.data?.properties?.title != null;
     },
     stacId() {
       return this.data?.id;

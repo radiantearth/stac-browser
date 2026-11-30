@@ -101,6 +101,7 @@ export default {
     },
     stacIdVisible() {
       return ((this.showStacIdsForCatalogs && this.data?.isCatalog) || (this.showStacIdsForCollections && this.data?.isCollection))
+        // eslint-disable-next-line eqeqeq
         && this.data?.title != null;
     },
     stacId() {

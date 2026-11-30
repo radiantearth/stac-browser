@@ -309,6 +309,7 @@ export default defineComponent({
           || (this.showStacIdsForCollections && this.data?.isCollection)
           || (this.showStacIdsForItems && this.data?.isItem)
         )
+        // eslint-disable-next-line eqeqeq
         && this.data?.title != undefined;
     },
     stacId() {
