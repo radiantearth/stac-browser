@@ -48,7 +48,7 @@
               ignoreTimeValidation: true,
               startTime: [{ hours: 0, minutes: 0, seconds: 0 }, { hours: 23, minutes: 59, seconds: 59 }]
             }"
-            :floating="{ flip: false }"
+            :floating="{ flip: { fallbackStrategy: 'initialPlacement' } }"
             :input-attrs="{ clearable: true }"
             text-input
             timezone="UTC"
