@@ -457,6 +457,8 @@ export default defineComponent({
       },
       set(val) {
         const dt = Array.isArray(val) ? val.map(d => d && new Date(d.getTime())) : null;
+        // The picker has no milliseconds, so include the whole last second
+        dt?.[1]?.setUTCMilliseconds(999);
         this.commitToVuex('datetime', dt);
       }
     },

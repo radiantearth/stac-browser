@@ -130,7 +130,7 @@ test.describe('STAC Browser Search page', () => {
     const requestPromise = waitForSearchPost(page);
     await page.getByRole('button', { name: /submit/i }).click();
     const { body } = await requestPromise;
-    expect(body.datetime).toMatch(/^\d{4}-\d{2}-01T00:00:00.000Z\/\d{4}-\d{2}-15T23:59:59.000Z$/);
+    expect(body.datetime).toMatch(/^\d{4}-\d{2}-01T00:00:00.000Z\/\d{4}-\d{2}-15T23:59:59.999Z$/);
   });
 
   test('Date picker menu does not open above the page on small screens', async ({ page }) => {

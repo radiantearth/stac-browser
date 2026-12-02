@@ -563,7 +563,7 @@ test.describe('STAC Collection item search', () => {
     const request = page.waitForRequest(r => r.url().includes('/collections/collection1/items'));
     await page.getByRole('button', { name: /submit/i }).click();
     const url = new URL((await request).url());
-    expect(url.searchParams.get('datetime')).toBe('2021-03-04T10:20:30.000Z/2021-03-05T11:22:33.000Z');
+    expect(url.searchParams.get('datetime')).toBe('2021-03-04T10:20:30.000Z/2021-03-05T11:22:33.999Z');
   });
     
   test('configured default sort is not reported as unapplied filter change', async ({ page, worker }) => {
@@ -756,7 +756,7 @@ test.describe('STAC Collection item search', () => {
           const request = page.waitForRequest(r => r.url().includes('/collections/collection1/items'));
           await page.getByRole('button', { name: /submit/i }).click();
           const url = new URL((await request).url());
-          expect(url.searchParams.get('datetime')).toBe('2005-07-01T00:00:00.000Z/2005-07-01T23:59:59.000Z');
+          expect(url.searchParams.get('datetime')).toBe('2005-07-01T00:00:00.000Z/2005-07-01T23:59:59.999Z');
         });
 
         await test.step('The first day can be clicked, although the extent starts late that day', async () => {
