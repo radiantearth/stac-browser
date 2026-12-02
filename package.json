@@ -119,6 +119,8 @@
     "ol-mapbox-style": "^13.2.0"
   },
   "overrides": {
+    "glob": "^14.0.2",
+    "minimatch": "^11.0.1",
     "rollup": "4.62.5"
   },
   "browserslist": [
