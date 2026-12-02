@@ -116,6 +116,59 @@ test.describe('STAC Browser Search page', () => {
       expect(body.datetime).toContain('2026-12-31');
     });
   });
+
+  test('Picked days cover the whole first and last day', async ({ page }) => {
+    await page.goto(SEARCH_PATH);
+    await waitForBrowserReady(page);
+
+    await page.getByPlaceholder(/select date range/i).click();
+    // Days of the first calendar come first in the DOM, e.g. data-test-id="dp-2026-11-01"
+    const day = (dd) => page.locator(`.dp__menu [data-test-id^="dp-"][data-test-id$="-${dd}"]`).first();
+    await day('01').click();
+    await day('15').click();
+
+    const requestPromise = waitForSearchPost(page);
+    await page.getByRole('button', { name: /submit/i }).click();
+    const { body } = await requestPromise;
+    expect(body.datetime).toMatch(/^\d{4}-\d{2}-01T00:00:00.000Z\/\d{4}-\d{2}-15T23:59:59.999Z$/);
+  });
+
+  test('Date picker menu does not open above the page on small screens', async ({ page }) => {
+    await page.goto(SEARCH_PATH);
+    await waitForBrowserReady(page);
+
+    // Leave too little room below the input, so that the menu fits on neither side
+    const input = page.getByPlaceholder(/select date range/i);
+    const { y, height } = await input.boundingBox();
+    await page.setViewportSize({ width: 1280, height: Math.round(y + height + 150) });
+
+    await input.click();
+    const menu = page.locator('.dp__menu');
+    await expect(menu).toBeVisible();
+    const { y: menuTop } = await menu.boundingBox();
+    expect(menuTop).toBeGreaterThanOrEqual(0);
+  });
+
+  test('Date picker menu opens above the input if it only fits there', async ({ page }) => {
+    await page.goto(SEARCH_PATH);
+    await waitForBrowserReady(page);
+
+    // Move the input down and leave too little room below it
+    await page.addStyleTag({ content: 'body { padding-top: 600px; }' });
+    const input = page.getByPlaceholder(/select date range/i);
+    const { y, height } = await input.boundingBox();
+    await page.setViewportSize({ width: 1280, height: Math.round(y + height + 150) });
+
+    await input.click();
+    const menu = page.locator('.dp__menu');
+    await expect(menu).toBeVisible();
+    // Wait until the opening transition has finished
+    await expect.poll(async () => {
+      const { y: menuTop, height: menuHeight } = await menu.boundingBox();
+      return menuTop + menuHeight;
+    }).toBeLessThanOrEqual(y);
+    expect((await menu.boundingBox()).y).toBeGreaterThanOrEqual(0);
+  });
     
   test('Search with spatial extent via map click should have valid POST body', async ({ page }) => {
     await page.goto(SEARCH_PATH);

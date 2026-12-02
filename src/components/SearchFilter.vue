@@ -45,8 +45,10 @@
               enableTimePicker: true, 
               enableSeconds: true,
               timePickerInline: true,
-              ignoreTimeValidation: true
+              ignoreTimeValidation: true,
+              startTime: [{ hours: 0, minutes: 0, seconds: 0 }, { hours: 23, minutes: 59, seconds: 59 }]
             }"
+            :floating="{ flip: { fallbackStrategy: 'initialPlacement' } }"
             :input-attrs="{ clearable: true }"
             text-input
             timezone="UTC"
@@ -455,6 +457,8 @@ export default defineComponent({
       },
       set(val) {
         const dt = Array.isArray(val) ? val.map(d => d && new Date(d.getTime())) : null;
+        // The picker has no milliseconds, so include the whole last second
+        dt?.[1]?.setUTCMilliseconds(999);
         this.commitToVuex('datetime', dt);
       }
     },
