@@ -48,7 +48,7 @@ The following contributors kindly provide the translations:
 ## Adding a new language
 
 You can translate STAC Browser into other languages.
-You can also use one of the existing languages and provide an alternate version for a specifc country, e.g. a Australian English (en-AU) version of the US-English language pack (en).
+You can also use one of the existing languages and provide an alternate version for a specific country, e.g. an Australian English (en-AU) version of the US-English language pack (en).
 
 > [!IMPORTANT]  
 > Persons contributing languages are expected to maintain them long-term!
