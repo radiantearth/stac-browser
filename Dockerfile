@@ -8,7 +8,7 @@ ENV SB_CONFIG="${SB_CONFIG}"
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 COPY . .
 RUN \[ "${DYNAMIC_CONFIG}" == "true" \] && sed -i 's/<!--RC//;s/RC-->//' index.html
 RUN npm run build
@@ -18,12 +18,13 @@ FROM nginx/nginx-unprivileged:1-alpine-slim
 ARG pathPrefix="/"
 
 USER root
-RUN apk add --no-cache ca-certificates curl jq pcre-tools
+RUN apk upgrade --no-cache && \
+    apk add --no-cache ca-certificates curl jq pcre-tools
 
 COPY ./config.schema.json /etc/nginx/conf.d/config.schema.json
 COPY --from=build-step /app/dist /usr/share/nginx/html
 COPY --from=build-step /app/docker/default.conf /etc/nginx/conf.d/default.conf.template
-ADD docker/docker-entrypoint.sh /docker-entrypoint.d/40-stac-browser-entrypoint.sh
+COPY docker/docker-entrypoint.sh /docker-entrypoint.d/40-stac-browser-entrypoint.sh
 
 # Remove default.conf so a skipped entrypoint fails loudly instead of serving nginx's welcome page.
 RUN rm -f /etc/nginx/conf.d/default.conf && \
