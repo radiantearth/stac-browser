@@ -172,7 +172,7 @@ SB_footerLinks='[{"label":"Imprint","url":"https://example.com/imprint"},{"label
 For STAC APIs there are two potential sources for catalogs and collections:
 
 1. Collections loaded from `/collections` and detected through the `data` link
-2. Childs (i.e. Catalogs and Collections) loaded from various sources and detected through the `child` links
+2. Children (i.e. Catalogs and Collections) loaded from various sources and detected through the `child` links
 
 By default, STAC Browser loads and shows data from both sources, but tries to eliminate duplicates.
 If you only want to show the data from one of the sources, you can use this option.
