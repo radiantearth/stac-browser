@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Asset actions `SuperSplat` (3D Gaussian Splats) and `Kepler` (CSV, GeoJSON, GeoParquet, Arrow, FlatGeobuf), enabled by default
+- Optional asset actions `CogViewer` and `ZarrViewer` (Source Cooperative viewers)
+
 ### Changed
 
 - Asset action `CopcViewer` opens Eptium directly, which viewer.copc.io redirects to
+
+### Removed
+
+- `Felt` asset and link actions, Felt doesn't accept file URLs anymore
 
 ### Fixed
 
