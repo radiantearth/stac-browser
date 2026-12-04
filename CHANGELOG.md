@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Option `styleWebfonts` to load the web fonts that labels in styles use
 - Asset action `SuperSplat` to open 3D Gaussian splats in SuperSplat, enabled by default
 - Optional asset action `Placemark` to open GeoJSON, FlatGeobuf, KML, GPX and TopoJSON files in Placemark
+- Asset actions `SuperSplat` (3D Gaussian Splats) and `Kepler` (CSV, GeoJSON, GeoParquet, Arrow, FlatGeobuf), enabled by default
+- Optional asset actions `CogViewer` and `ZarrViewer` (Source Cooperative viewers)
 
 ### Changed
 
@@ -53,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Removed `showThumbnailsAsAssets` config option, thumbnails are always shown in the list of assets and get a "Show on map" button instead of "Show thumbnail"
 - Removed the fullscreen mode of the thumbnails tab, the dialog of the image viewer can be shown in fullscreen mode instead
+- `Felt` asset and link actions, Felt doesn't accept file URLs anymore
 
 ### Fixed
 
