@@ -1,6 +1,7 @@
 # Contributing <!-- omit in toc -->
 
 - [Development](#development)
+- [Dependency pins and overrides](#dependency-pins-and-overrides)
 - [Tests](#tests)
 - [Running Tests](#running-tests)
 - [AI Use Policy](#ai-use-policy)
@@ -34,6 +35,20 @@ You can run the following commands (see also "[Get started](README.md#get-starte
 - Tests: For [test commands](#tests), please see below.
 
 The [release process is documented separately](docs/release.md).
+
+## Dependency pins and overrides
+
+A few dependencies are held back on purpose, so `npm outdated` and `npm audit` keep reporting them. Each entry
+below says why, and what would let us release it. When you release a pin, delete its entry here.
+
+- **`@codemirror/view`** is pinned to `~6.43.15` in `package.json`: 6.44.0 adds an empty line when you type over a
+  select-all in Chrome ([upstream report](https://code.haverbeke.berlin/codemirror/dev/issues/1801)).
+- **`rollup`** is overridden to `4.62.5`: 4.63.0 tree-shakes the `if (!language)` guard in `stac-js`'s
+  `prepareSupported`, leaving an unconditional throw on the first supported locale (`Error: Locale ar is not
+  parsable`) in the built bundle (see the [report in #1002](https://github.com/radiantearth/stac-browser/issues/1002#issuecomment-5439115790)).
+- **`glob`** (`^14.0.2`) and **`minimatch`** (`^11.0.1`) are overridden to the versions that clear the npm audit
+  findings raised in [#1098](https://github.com/radiantearth/stac-browser/pull/1098). Lower them once the packages
+  that pull them in accept fixed versions.
 
 ## Tests
 
