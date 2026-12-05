@@ -14,6 +14,7 @@
     "lint": "eslint --fix src",
     "i18n:fields": "node helpers/fields_locales.js",
     "docs:hooks": "node helpers/widget-hooks.js",
+    "validate-config": "node helpers/validate-config.js",
     "docs:lint": "remark --frail *.md docs/*.md",
     "test:docker": "bash tests/docker/run-tests.sh",
     "test": "npm run test:integration && npm run test:e2e",
