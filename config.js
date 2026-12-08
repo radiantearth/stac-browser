@@ -69,5 +69,7 @@ export default {
   transactionsRequireLogin: true,
   transactionsRequirePreflight: true,
   crs: {},
-  footerLinks: null
+  footerLinks: null,
+  // Base URL of the STAC agent API (AI chat assistant), null disables the chat
+  agentUrl: "https://geo-streetmapper-api.iiasa.ac.at/stac"
 };

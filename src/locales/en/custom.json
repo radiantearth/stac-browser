@@ -4,5 +4,39 @@
   },
   "fields": {
     
+  },
+  "agent": {
+    "open": "Ask the AI assistant",
+    "title": "IIASA STAC Assistant",
+    "subtitle": "Find, explore and query datasets",
+    "close": "Close",
+    "clear": "New conversation",
+    "placeholder": "Ask about datasets, e.g. \"Rice maps in Asia after 2020\"",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "Thinking…",
+    "working": "Working…",
+    "error": "The assistant is not available right now: {message}",
+    "stopped": "Stopped.",
+    "datasets": "Datasets",
+    "steps": "{count} step | {count} steps",
+    "disclaimer": "AI generated answers can be wrong. Please verify with the dataset metadata.",
+    "intro": "Hi! I can help you find datasets in the IIASA catalog, explain their metadata and query their contents.",
+    "currentPage": "Context: {title}",
+    "examples": {
+      "rice": "Which rice datasets exist for Asia after 2020?",
+      "lpis": "Which crops cover the largest area in the Austrian LPIS 2023?",
+      "mining": "How many mining polygons are there in Peru?",
+      "this": "Summarize this dataset and how to cite it"
+    },
+    "tools": {
+      "search_collections": "Searching the catalog",
+      "get_collection": "Reading dataset metadata",
+      "list_facets": "Getting a catalog overview",
+      "describe_dataset": "Inspecting the data file",
+      "query_dataset": "Querying the data",
+      "get_code_snippet": "Preparing code",
+      "open_collection": "Opening the dataset"
+    }
   }
 }
