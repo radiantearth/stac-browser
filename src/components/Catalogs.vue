@@ -254,6 +254,12 @@ export default defineComponent({
     }
   },
   watch: {
+    catalogs: {
+      immediate: true,
+      handler() {
+        this.loadAllCatalogs();
+      }
+    },
     selectedSearchTerms: {
       handler(searchTerms) {
         this.$emit('search', searchTerms);
@@ -265,6 +271,31 @@ export default defineComponent({
     this.sort = Utils.parseApiSortParameter(this.defaultCollectionSort);
   },
   methods: {
+    // The filter controls (search box, keywords) require all child catalogs to be loaded.
+    // Cards only load when visible, so load the remaining ones in the background.
+    async loadAllCatalogs() {
+      if (!this.showControls || this.hasMore || this.showPagination) {
+        return;
+      }
+      const urls = this.allCatalogs
+        .filter(catalog => !(catalog instanceof STAC) && typeof catalog.getAbsoluteUrl === 'function')
+        .map(catalog => catalog.getAbsoluteUrl())
+        .filter(url => hasText(url));
+      // Load with limited concurrency to not flood the server
+      const queue = urls.slice();
+      const worker = async () => {
+        while (queue.length > 0) {
+          const url = queue.shift();
+          try {
+            // eslint-disable-next-line no-await-in-loop
+            await this.$store.dispatch('load', { url, omitApi: true });
+          } catch {
+            // Ignore errors, the card shows the error state itself
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(5, queue.length) }, worker));
+    },
     addSearchTerm(term) {
       if (!hasText(term)) {
         return;

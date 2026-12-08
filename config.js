@@ -1,5 +1,5 @@
 export default {
-  catalogUrl: null,
+  catalogUrl: "https://iiasa.blob.core.windows.net/collections/catalog.json",
   catalogTitle: null,
   catalogTitleAfterImage: null,
   catalogImage: null,

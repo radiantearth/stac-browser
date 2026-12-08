@@ -108,6 +108,43 @@ svg {
 
     .site {
       background: var(--sb-header-background);
+      border-top: 3px solid $iiasa-blue;
+      border-bottom: 1px solid #e3e7eb;
+
+      // IIASA logo at the far left, separated from the menu buttons by a divider
+      .iiasa-logo {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        padding-inline-end: var(--sb-block-gap);
+        border-inline-end: 1px solid #d5dbe1;
+        transition: opacity 0.15s ease-in-out;
+
+        &:hover,
+        &:focus-visible {
+          opacity: 0.85;
+        }
+
+        img {
+          display: block;
+          height: 3rem;
+          width: auto;
+          max-width: 100%;
+          object-fit: contain;
+        }
+
+        // On small screens, put the logo on its own row so that the
+        // menu and user buttons fit on one line below it
+        @include media-breakpoint-down(md) {
+          flex-basis: 100%;
+          padding-inline-end: 0;
+          border-inline-end: 0;
+
+          img {
+            height: 2.5rem;
+          }
+        }
+      }
 
       @include media-breakpoint-up(lg) {
         .actions {

@@ -9,6 +9,9 @@
     <header ref="header" :class="{ scrolled, 'hide-site-header': hideSite }">
       <b-row class="site">
         <b-col md="12">
+          <a href="https://iiasa.ac.at" target="_blank" rel="noopener noreferrer" class="iiasa-logo" title="IIASA - International Institute for Applied Systems Analysis">
+            <img :src="iiasaLogo" alt="IIASA - International Institute for Applied Systems Analysis">
+          </a>
           <nav class="actions navigation">
             <b-button-group v-if="canSearch || !isServerSelector || showFavoritesFromVueX">
               <b-button v-if="!isServerSelector" variant="header" :title="$t('browse')" @click="sidebar = !sidebar">
@@ -66,9 +69,6 @@
               </b-button>
               <b-button v-if="collectionLink" :to="toBrowserPath(collectionLink)" :title="collectionLinkTitle" variant="outline-primary" size="sm">
                 <b-icon-folder-symlink /><span class="button-label">{{ $t('goToCollection.label') }}</span>
-              </b-button>
-              <b-button v-if="parentLink" :to="toBrowserPath(parentLink)" :title="parentLinkTitle" variant="outline-primary" size="sm">
-                <b-icon-arrow-90deg-up /><span class="button-label">{{ $t('goToParent.label') }}</span>
               </b-button>
             </b-button-group>
           </nav>
@@ -170,6 +170,7 @@ export default defineComponent({
   },
   data() {
     return {
+      iiasaLogo: `${import.meta.env.BASE_URL}iiasa.jpg`,
       colorMode: null,
       sidebar: null,
       error: null,
@@ -194,7 +195,7 @@ export default defineComponent({
       enforcedColorModeFromVueX: 'enforcedColorMode',
       colorModeFromVueX: 'colorMode'
     }),
-    ...mapGetters(['canSearch', 'collectionLink', 'fromBrowserPath', 'getConformanceClasses', 'isExternalUrl', 'isRoot', 'parentLink', 'root', 'searchBrowserLink', 'supportsConformance', 'title', 'toBrowserPath']),
+    ...mapGetters(['canSearch', 'collectionLink', 'fromBrowserPath', 'getConformanceClasses', 'isExternalUrl', 'isRoot', 'root', 'searchBrowserLink', 'supportsConformance', 'title', 'toBrowserPath']),
     ...mapGetters('auth', { authMethod: 'method' }),
     ...mapGetters('auth', ['canAuthenticate', 'isLoggedIn', 'showLogin']),
     browserVersion() {
@@ -286,14 +287,6 @@ export default defineComponent({
       }
       else {
         return this.$t('goToCollection.description');
-      }
-    },
-    parentLinkTitle() {
-      if (this.parentLink && hasText(this.parentLink.title)) {
-        return this.$t('goToParent.descriptionWithTitle', this.parentLink);
-      }
-      else {
-        return this.$t('goToParent.description');
       }
     },
     icon() {

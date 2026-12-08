@@ -18,10 +18,73 @@ export function processSTAC(stac, store) {
   return markRaw(stac);
 }
 
+// Some catalogs use invalid media types (e.g. 'image/jpg' instead of 'image/jpeg'),
+// which prevents stac-js from detecting displayable images such as thumbnails.
+const MEDIA_TYPE_FIXES = {
+  'image/jpg': 'image/jpeg'
+};
+
+function fixMediaType(ref) {
+  if (isObject(ref) && typeof ref.type === 'string') {
+    const fixed = MEDIA_TYPE_FIXES[ref.type.toLowerCase()];
+    if (fixed) {
+      ref.type = fixed;
+    }
+  }
+}
+
+function fixMediaTypes(data) {
+  if (!isObject(data)) {
+    return;
+  }
+  for (const key of ['assets', 'item_assets']) {
+    if (isObject(data[key])) {
+      Object.values(data[key]).forEach(fixMediaType);
+    }
+  }
+  if (Array.isArray(data.links)) {
+    data.links.forEach(fixMediaType);
+  }
+  for (const key of ['features', 'collections']) {
+    if (Array.isArray(data[key])) {
+      data[key].forEach(fixMediaTypes);
+    }
+  }
+}
+
+// STAC Catalogs don't support assets, so stac-js ignores them.
+// Some catalogs still provide thumbnails as assets, so expose them as preview links.
+function catalogAssetsToPreviewLinks(data) {
+  if (!isObject(data) || data.type !== 'Catalog' || !isObject(data.assets)) {
+    return;
+  }
+  if (!Array.isArray(data.links)) {
+    data.links = [];
+  }
+  for (const [key, asset] of Object.entries(data.assets)) {
+    if (!isObject(asset) || !hasText(asset.href)) {
+      continue;
+    }
+    const roles = Array.isArray(asset.roles) ? asset.roles : [];
+    const isPreview = key === 'thumbnail' || roles.includes('thumbnail') || roles.includes('overview');
+    const exists = data.links.some(link => link.rel === 'preview' && link.href === asset.href);
+    if (isPreview && !exists) {
+      data.links.push({
+        rel: 'preview',
+        href: asset.href,
+        type: asset.type,
+        title: asset.title || data.title || data.id
+      });
+    }
+  }
+}
+
 export function createSTAC(data, url = null, store = null, incomplete = false) {
   // Migrate STAC to latest version
   let original = data._original ?? structuredClone(data);
   data = Migrate.stac(data, false);
+  fixMediaTypes(data);
+  catalogAssetsToPreviewLinks(data);
 
   // Create stac-js object based on STAC type
   let obj;
