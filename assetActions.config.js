@@ -7,6 +7,7 @@ import GeoJsonIo from './src/actions/assets/GeoJsonIo.js';
 // import NASA_AMMOS_3DTiles from './src/actions/assets/NASA_AMMOS_3DTiles.js';
 import GeoParquetInfo from './src/actions/assets/GeoParquetInfo.js';
 import Kepler from './src/actions/assets/Kepler.js';
+import Placemark from './src/actions/assets/Placemark.js';
 // import Potree from './src/actions/assets/Potree.js';
 import ParquetTable from './src/actions/assets/ParquetTable.js';
 import Protomaps from './src/actions/assets/Protomaps.js';
@@ -22,6 +23,7 @@ export default {
   GeoJsonIo,
   GeoParquetInfo,
   Kepler,
+  Placemark,
   // Potree,
   ParquetTable,
   Protomaps,
