@@ -10,11 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Asset actions `SuperSplat` (3D Gaussian Splats) and `Kepler` (CSV, GeoJSON, GeoParquet, Arrow, FlatGeobuf), enabled by default
-- Optional asset actions `CogViewer` and `ZarrViewer` (Source Cooperative viewers)
+- Asset action `ParquetTable` (Source Cooperative's Parquet table viewer, reads by range requests), enabled by default
+- Optional asset actions `CogViewer` and `ZarrViewer` (Source Cooperative viewers); `ZarrViewer` also opens Icechunk repositories (`.icechunk`)
+- `SuperSplat` also opens `.compressed.ply`, and SOG / LOD entry points (`meta.json`, `lod-meta.json`) when the media type or a role says splat
 
 ### Changed
 
 - Asset action `CopcViewer` opens Eptium directly, which viewer.copc.io redirects to
+- Actions whose viewer downloads the whole file (`GeoJsonIo`, `Kepler`, `F3D`, `ThreePipe`) are hidden when the asset's `file:size` is above 50 MB
+- `Cesium` asset action loads the tileset without world terrain (non-ellipsoidal tilesets sank under it) and waits for the camera to frame it
+- `F3D` no longer offers glTF (`.gltf`, `model/gltf+json`), as it fetches the single file and misses separate `.bin` buffers; adds `stl`
+- `ThreePipe` tells the viewer the format (`ext`) when the href has no extension; adds `drc`, `3dm` and `3mf`
+- `Potree` no longer matches `metadata.json`, which many unrelated sidecar files are called
 
 ### Removed
 

@@ -3,10 +3,17 @@ import { isMediaType, zarrMediaTypes } from "stac-js/src/mediatypes.js";
 import i18n from "../../i18n";
 import { URI } from 'stac-js/src/utils.js';
 
+// Icechunk repositories have no registered media type: matched by the `.icechunk` suffix (with or without a trailing slash).
+function isIcechunk(href) {
+  const path = URI(href).path().replace(/\/+$/, '').toLowerCase();
+  return path.endsWith('.icechunk');
+}
+
 export default class ZarrViewer extends AssetActionPlugin {
 
   get show() {
-    return this.component.isBrowserProtocol && isMediaType(this.asset.type, zarrMediaTypes);
+    return this.component.isBrowserProtocol
+      && (isMediaType(this.asset.type, zarrMediaTypes) || isIcechunk(this.asset.href));
   }
 
   get uri() {

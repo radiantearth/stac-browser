@@ -7,16 +7,15 @@ const POTREE_SUPPORTED_TYPES = [
 ];
 
 // this.component.filename.endsWith or this.asset.href.includes
+// Potree v2's `metadata.json` is left out: every STAC sidecar of that name got a Potree button.
 const POTREE_SUPPORTED_FILEEXTS = [
-  'cloud.js', 'metadata.json', 'ept.json'
-  // potree v1, potree v2, EPT Entwine Point Tiles
+  'cloud.js', 'ept.json'
+  // potree v1, EPT Entwine Point Tiles
 ];
-  
+
 export default class Potree extends AssetActionPlugin {
 
   get show() {
-    // todo: this should check for the pointcloud extension or other indications that this asset
-    // is actually point cloud related as the metadata.json matching is rather greedy.
     return this.component.isBrowserProtocol && (
       POTREE_SUPPORTED_TYPES.includes(this.asset.type)
       || POTREE_SUPPORTED_FILEEXTS.map(
