@@ -28,7 +28,7 @@ The following actions are available:
 - `NASA_AMMOS_3DTiles`: Allows to open OGC 3D Tiles (media type `application/3dtiles+json`) files through the 3DTilesRendererJS viewer at <https://nasa-ammos.github.io/3DTilesRendererJS/three/index.html>.
 - `Potree`: Allows to open Cloud-Optimized Point Cloud (COPC, media type `application/vnd.laszip+copc`) and Potree files (file names `cloud.js`, `ept.json`) files through the Potree Viewer at <https://potree-loader.iconem.com/>.
 - `Protomaps`: Allows to open PMTiles (media type `application/vnd.pmtiles`) files through PMTiles Viewer at <https://pmtiles.io>.
-- `SuperSplat`: Allows to open 3D Gaussian Splats (file extensions `splat`, `ksplat`, `spz`, `sog` and `.compressed.ply`, plus `meta.json` and `lod-meta.json` when the media type or a role mentions splat) through the SuperSplat editor at <https://superspl.at/editor>.
+- `SuperSplat`: Allows to open 3D Gaussian Splats (every format SuperSplat imports: file extensions `splat`, `ksplat`, `spz`, `sog`, `lcc`, `lcc2`, `gsaf` and `.compressed.ply`, plus `.ply`, `meta.json` (unpacked SOG) and `lod-meta.json` (streamed SOG) when the media type or a role mentions splat or Gaussian) through the SuperSplat editor at <https://superspl.at/editor>.
 - `ThreePipe`: Allows to open 3D models (media types `model/gltf-binary`, `model/gltf+json`, and `application/fbx`, or file extensions `obj`, `ply`, `fbx`, `glb`, `gltf`, `stl`, `usdz`, `drc`, `3dm` and `3mf`) through the ThreePipe editor at <https://threepipe.org/examples/tweakpane-editor/>.
 - `ZarrViewer`: Allows to open Zarr stores (Zarr media types) and Icechunk repositories (`.icechunk`) through the Source Cooperative Zarr Viewer at <https://source-cooperative.github.io/zarr-viewer/>.
 

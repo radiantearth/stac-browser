@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Asset actions `SuperSplat` (3D Gaussian Splats) and `Kepler` (CSV, GeoJSON, GeoParquet, Arrow, FlatGeobuf), enabled by default
 - Asset action `ParquetTable` (Source Cooperative's Parquet table viewer, reads by range requests), enabled by default
 - Optional asset actions `CogViewer` and `ZarrViewer` (Source Cooperative viewers); `ZarrViewer` also opens Icechunk repositories (`.icechunk`)
-- `SuperSplat` also opens `.compressed.ply`, and SOG / LOD entry points (`meta.json`, `lod-meta.json`) when the media type or a role says splat
+- `SuperSplat` opens every format SuperSplat imports: also `.lcc`, `.lcc2`, `.gsaf` and `.compressed.ply`, and `.ply`, `meta.json` and `lod-meta.json` when the media type or a role says splat or Gaussian
 
 ### Changed
 

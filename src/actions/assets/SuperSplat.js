@@ -2,17 +2,17 @@ import AssetActionPlugin from "../AssetActionPlugin";
 import { URI } from 'stac-js/src/utils.js';
 import i18n from "../../i18n";
 
-// There's no registered media type for 3D Gaussian Splats yet, so rely on file extensions.
-// Plain PLY is left out on purpose: most PLY files are meshes or point clouds, not splats; `.compressed.ply` is
-// PlayCanvas's compressed splat format.
-const SUPERSPLAT_SUPPORTED_FILEEXTS = ['splat', 'ksplat', 'spz', 'sog'];
-// SOG (`meta.json`) and LOD (`lod-meta.json`) entry points: only when the media type or a role says splat, since
-// many unrelated sidecars share those names.
+// Every format SuperSplat imports (src/import-formats.ts in playcanvas/supersplat): PLY, SPLAT, KSPLAT, SPZ, SOG,
+// XGRIDS LCC, animated GSAF; unpacked SOG (`meta.json`) and streamed SOG (`lod-meta.json`). There's no registered
+// media type for 3D Gaussian Splats yet, so rely on file names. `.compressed.ply` is always a splat; a plain `.ply`
+// (most are meshes or point clouds), `meta.json` and `lod-meta.json` (common sidecar names) only when the media type
+// or a role says splat or Gaussian.
+const SUPERSPLAT_SUPPORTED_FILEEXTS = ['splat', 'ksplat', 'spz', 'sog', 'lcc', 'lcc2', 'gsaf'];
 const SUPERSPLAT_HINTED_FILENAMES = ['meta.json', 'lod-meta.json'];
 
 function isSplatHinted(asset) {
   const roles = Array.isArray(asset.roles) ? asset.roles : [];
-  return [asset.type || '', ...roles].some(s => typeof s === 'string' && /splat/i.test(s));
+  return [asset.type || '', ...roles].some(s => typeof s === 'string' && /splat|gaussian|3dgs/i.test(s));
 }
 
 export default class SuperSplat extends AssetActionPlugin {
@@ -25,7 +25,7 @@ export default class SuperSplat extends AssetActionPlugin {
     const filename = uri.filename().toLowerCase();
     return SUPERSPLAT_SUPPORTED_FILEEXTS.includes(uri.suffix().toLowerCase())
       || filename.endsWith('.compressed.ply')
-      || (SUPERSPLAT_HINTED_FILENAMES.includes(filename) && isSplatHinted(this.asset));
+      || ((SUPERSPLAT_HINTED_FILENAMES.includes(filename) || filename.endsWith('.ply')) && isSplatHinted(this.asset));
   }
 
   get uri() {
