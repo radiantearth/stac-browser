@@ -2,6 +2,7 @@ import AssetActionPlugin from "../AssetActionPlugin";
 import { geojsonMediaType, isMediaType } from "stac-js/src/mediatypes.js";
 import { URI } from 'stac-js/src/utils.js';
 import i18n from "../../i18n";
+import { tooLargeToDownload } from "./fileSize.js";
 
 // kepler.gl picks the loader from the file extension of the URL, so both the media type
 // and the extension are checked. See the list of supported formats in
@@ -23,7 +24,8 @@ export default class Kepler extends AssetActionPlugin {
     const suffix = URI(this.asset.href).suffix().toLowerCase();
     return this.component.isBrowserProtocol
       && KEPLER_SUPPORTED_FILEEXTS.includes(suffix)
-      && (typeof this.asset.type === 'undefined' || isMediaType(this.asset.type, KEPLER_SUPPORTED_TYPES));
+      && (typeof this.asset.type === 'undefined' || isMediaType(this.asset.type, KEPLER_SUPPORTED_TYPES))
+      && !tooLargeToDownload(this.asset); // downloads the whole file
   }
 
   get uri() {

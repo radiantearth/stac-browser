@@ -8,6 +8,7 @@ import GeoJsonIo from './src/actions/assets/GeoJsonIo.js';
 import GeoParquetInfo from './src/actions/assets/GeoParquetInfo.js';
 import Kepler from './src/actions/assets/Kepler.js';
 // import Potree from './src/actions/assets/Potree.js';
+import ParquetTable from './src/actions/assets/ParquetTable.js';
 import Protomaps from './src/actions/assets/Protomaps.js';
 import SuperSplat from './src/actions/assets/SuperSplat.js';
 // import ZarrViewer from './src/actions/assets/ZarrViewer.js';
@@ -22,6 +23,7 @@ export default {
   GeoParquetInfo,
   Kepler,
   // Potree,
+  ParquetTable,
   Protomaps,
   SuperSplat,
   // ZarrViewer,

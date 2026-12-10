@@ -1,6 +1,7 @@
 import AssetActionPlugin from "../AssetActionPlugin";
 import { URI } from 'stac-js/src/utils.js';
 import i18n from "../../i18n";
+import { tooLargeToDownload } from "./fileSize.js";
 
 // obj & ply files are usually with mime-type text/plain
 const THREEPIPE_SUPPORTED_TYPES = [
@@ -26,7 +27,8 @@ export default class ThreePipe extends AssetActionPlugin {
       && (
         THREEPIPE_SUPPORTED_TYPES.includes(this.asset.type)
         || THREEPIPE_SUPPORTED_FILEEXTS.includes(suffix)
-      );
+      )
+      && !tooLargeToDownload(this.asset); // downloads the whole file
   }
 
   get uri() {
