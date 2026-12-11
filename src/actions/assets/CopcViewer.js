@@ -12,13 +12,13 @@ export default class CopcViewer extends AssetActionPlugin {
   }
 
   get uri() {
-    let uri = URI("https://viewer.copc.io");
-    uri.addQuery('copc', this.component.href);
+    let uri = URI("https://eptium.com/");
+    uri.addQuery('r', this.component.href);
     return uri;
   }
 
   get text() {
-    return i18n.global.t('actions.openIn', {service: 'copc.io'});
+    return i18n.global.t('actions.openIn', {service: 'Eptium'});
   }
 
 }

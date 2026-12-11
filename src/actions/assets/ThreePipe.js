@@ -21,7 +21,7 @@ export default class ThreePipe extends AssetActionPlugin {
   }
 
   get uri() {
-    let uri = URI("https://threepipe.org/examples/tweakpane-editor");
+    let uri = URI("https://threepipe.org/examples/tweakpane-editor/");
     uri.addQuery("model", this.component.href); 
     return uri;
   }

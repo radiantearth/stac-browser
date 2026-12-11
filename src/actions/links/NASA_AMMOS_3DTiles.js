@@ -9,7 +9,7 @@ export default class NASA_AMMOS_3DTiles extends LinkActionPlugin {
   }
 
   get uri() {
-    let uri = URI("https://nasa-ammos.github.io/3DTilesRendererJS/example/bundle/index.html");
+    let uri = URI("https://nasa-ammos.github.io/3DTilesRendererJS/three/index.html");
     uri.hash(this.link.href);
     return uri;
   }

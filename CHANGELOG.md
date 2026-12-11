@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Asset action `CopcViewer` opens Eptium directly, which viewer.copc.io redirects to
+
 ### Fixed
 
+- `NASA_AMMOS_3DTiles` asset and link actions open the 3DTilesRendererJS viewer at its new location, the asset action opens the asset's URL
+- `Cesium` link action works with URLs that contain an apostrophe
 - `showKeywordsInItemCards` and `showKeywordsInCatalogCards` are read as booleans when set via environment variables or CLI parameters
 - Date range filter:
   - Picked days start at 00:00:00 and end at 23:59:59.999 instead of the current time of day

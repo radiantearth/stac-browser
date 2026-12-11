@@ -33,16 +33,15 @@ export default class Potree extends AssetActionPlugin {
     // Alternatives with single potree-supported tileset support and less param parsed
     // https://mpc-copc-viewer.netlify.app?c=rgba&r= Darren Wiens app, which works eg with IGN COPC: 
     // https://potree.org/potree/examples/copc.html?c=rgba&r= Potree copc app
-    let uri = URI("https://3d.iconem.com/apps/load_potree_project_from_urlparam");
-    const datasetUrl = this.component.href;
+    let uri = URI("https://potree-loader.iconem.com/");
     uri.addQuery('fit', 'true');
     uri.addQuery('c', 'elevation'); // rgba, elevation, intensity etc
-    uri.addQuery('datasetsUrls', `["${datasetUrl}"]`); 
+    uri.addQuery('datasetsUrls', JSON.stringify([this.component.href]));
     return uri;
   }
 
   get text() {
-    return i18n.global.t('actions.openIn', {service: 'potree.org'});
+    return i18n.global.t('actions.openIn', {service: 'Potree'});
   }
 
 }
