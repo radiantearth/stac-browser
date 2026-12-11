@@ -106,12 +106,12 @@ test.describe('Collection section anchors', () => {
       await waitForBrowserReady(page);
 
       // Check after the asynchronous map has mounted as well.
-      await expect(page.locator('.collection-map-pane .map')).toBeVisible();
+      await expect(page.locator('.map-tab .map')).toBeVisible();
       await expectHeadingBelowHeader(page, anchor);
 
       await page.reload();
       await waitForBrowserReady(page);
-      await expect(page.locator('.collection-map-pane .map')).toBeVisible();
+      await expect(page.locator('.map-tab .map')).toBeVisible();
       await expectHeadingBelowHeader(page, anchor);
       await expect(page).toHaveURL(url => url.hash === `#${anchor}`);
     });

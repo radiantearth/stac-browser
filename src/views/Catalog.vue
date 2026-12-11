@@ -377,9 +377,6 @@ export default defineComponent({
     min-width: 33%;
     margin-bottom: 0;
   }
-  .collection-map-pane {
-    min-height: 350px;
-  }
 
   @include media-breakpoint-up(lg) {
     &.collection.empty .meta {

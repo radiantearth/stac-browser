@@ -103,16 +103,8 @@ export default {
           return;
         }
 
-        const header = document.querySelector('#stac-browser > header');
-        let offset = 16;
-
-        if (header) {
-          const style = window.getComputedStyle(header);
-          if (style.position === 'sticky' || style.position === 'fixed') {
-            offset += header.getBoundingClientRect().height;
-            offset += Math.max(0, parseFloat(style.top) || 0);
-          }
-        }
+        // The sticky header is covered by scroll-padding-top, see page.scss
+        const offset = 16 + (parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
 
         window.scrollTo({
           top: Math.max(
