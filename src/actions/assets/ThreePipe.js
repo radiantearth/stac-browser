@@ -1,7 +1,7 @@
 import AssetActionPlugin from "../AssetActionPlugin";
 import { URI } from 'stac-js/src/utils.js';
 import i18n from "../../i18n";
-import { tooLargeToDownload } from "./fileSize.js";
+import { tooLargeToDownload } from "./fileSize";
 
 // obj & ply files are usually with mime-type text/plain
 const THREEPIPE_SUPPORTED_TYPES = [

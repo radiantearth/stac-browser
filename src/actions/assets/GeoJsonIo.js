@@ -2,7 +2,7 @@ import AssetActionPlugin from "../AssetActionPlugin";
 import { geojsonMediaType } from "stac-js/src/mediatypes.js";
 import { URI } from 'stac-js/src/utils.js';
 import i18n from "../../i18n";
-import { tooLargeToDownload } from "./fileSize.js";
+import { tooLargeToDownload } from "./fileSize";
 
 export default class GeoJsonIo extends AssetActionPlugin {
 
