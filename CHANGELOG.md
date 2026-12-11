@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The date picker opens below the input if it fits on neither side, so the month and year selection can't end up above the visible page on small screens
 - Histograms of bands are shown as charts again, also histograms of assets and items (`raster:histogram`)
 - Histogram charts show the number of buckets given in `buckets`, ignoring a different `count`
+- TileJSON links for vector tiles are shown as vector tiles instead of being requested as images
+- Classified GeoTIFFs show no gaps between their classes
+- PMTiles raster layers repeat across the antimeridian like other layers
 
 ## [5.2.1] - 2026-11-23
 
