@@ -56,7 +56,8 @@ export default {
     chartData() {
       let values = [];
       let labels = [];
-      // count may differ from the number of buckets in invalid data
+      // count may differ from the number of buckets in invalid data,
+      // see https://github.com/stac-extensions/raster/pull/60
       let buckets = this.data.buckets;
       let width = (this.data.max - this.data.min) / buckets.length;
       let last = this.data.min;
