@@ -22,7 +22,7 @@
               <b-col md="8" class="value"><span v-html="temporalExtents" /></b-col>
             </b-row>
           </section>
-          <LinkList v-if="linkPosition === 'left'" :title="$t('additionalResources')" :links="additionalLinks" />
+          <LinkList v-if="linkPosition === 'left'" :title="$t('additionalResources')" :links="additionalLinks" :anchor="isCollection ? 'additional-resources' : null" />
         </section>
         <WidgetHook id="view-catalog-intro-end" />
         <section v-if="isCollection || hasThumbnails || hasWebMapLinks" class="mb-4">
@@ -39,9 +39,9 @@
         </section>
         <Assets v-if="hasAssets" :assets="assets" />
         <Assets v-if="hasItemAssets && !hasItems" :assets="itemAssets" :definition="true" />
-        <Providers v-if="providers" :providers="providers" />
-        <MetadataGroups class="mb-4" :type="data.type" :data="data" :ignoreFields="ignoredMetadataFields" />
-        <LinkList v-if="linkPosition === 'right'" :title="$t('additionalResources')" :links="additionalLinks" />
+        <Providers v-if="providers" :providers="providers" :anchor="isCollection ? 'providers' : null" />
+        <MetadataGroups class="mb-4" :anchor="isCollection ? 'metadata' : null" :type="data.type" :data="data" :ignoreFields="ignoredMetadataFields" />
+        <LinkList v-if="linkPosition === 'right'" :title="$t('additionalResources')" :links="additionalLinks" :anchor="isCollection ? 'additional-resources' : null" />
         <WidgetHook id="view-catalog-meta-end" />
       </b-col>
       <b-col class="catalogs-container" v-if="hasCatalogs">
@@ -376,6 +376,9 @@ export default defineComponent({
   &.collection .meta {
     min-width: 33%;
     margin-bottom: 0;
+  }
+  .collection-map-pane {
+    min-height: 350px;
   }
 
   @include media-breakpoint-up(lg) {

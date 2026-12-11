@@ -18,6 +18,9 @@ export default function init() {
       history: CONFIG.historyMode === 'history' ? createWebHistory(CONFIG.pathPrefix) : createWebHashHistory(CONFIG.pathPrefix),
       routes: getRoutes(CONFIG),
       scrollBehavior: (to, from, savedPosition) => {
+        if (['#metadata', '#providers', '#additional-resources'].includes(to.hash)) {
+          return false;
+        }
         if (to.path !== from.path) {
           return { left: 0, top: 0 };
         }

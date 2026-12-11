@@ -1,6 +1,8 @@
 <template>
   <section class="providers mb-4">
-    <h2>{{ $t('providers.title', count) }}</h2>
+    <SectionHeading :anchor="anchor">
+      {{ $t('providers.title', count) }}
+    </SectionHeading>
     <b-list-group v-if="isSimple" class="mimic-accordion">
       <b-list-group-item
         v-for="(provider, key) in providers" :key="key" :href="provider.url" :disabled="!provider.url"
@@ -21,18 +23,24 @@ import { defineAsyncComponent } from 'vue';
 import ProviderRoles from './ProviderRoles.vue';
 import { size } from 'stac-js/src/utils.js';
 import { BAccordion } from 'bootstrap-vue-next';
+import SectionHeading from './SectionHeading.vue';
 
 export default {
   name: 'Providers',
   components: {
     Provider: defineAsyncComponent(() => import('./Provider.vue')),
     BAccordion,
-    ProviderRoles
+    ProviderRoles,
+    SectionHeading
   },
   props: {
     providers: {
       type: Array,
       required: true
+    },
+    anchor: {
+      type: String,
+      default: null
     }
   },
   computed: {
