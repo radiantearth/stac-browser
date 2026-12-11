@@ -7,7 +7,8 @@
       <MetadataTable v-bind="$props" />
     </b-col>
     <b-col v-else md="9" class="value">
-      <div v-html="formatted" />
+      <Histogram v-if="isHistogram(field, value)" :data="value" />
+      <div v-else v-html="formatted" />
     </b-col>
   </b-row>
 </template>
@@ -29,6 +30,7 @@ const FORCE_TABLE = [
 export default {
   name: "MetadataEntry",
   components: {
+    Histogram: defineAsyncComponent(() => import('./Histogram.vue')),
     MetadataTable: defineAsyncComponent(() => import('./MetadataTable.vue'))
   },
   mixins: [

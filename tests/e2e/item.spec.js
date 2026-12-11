@@ -439,3 +439,47 @@ test.describe('Item view - Geometry', () => {
     await expect(fullscreen).toBeEnabled();
   });
 });
+
+test.describe('Item view - Histograms', () => {
+  // count doesn't match the number of buckets, the buckets define the chart
+  const HISTOGRAM = { count: 4, min: 0, max: 3, buckets: [5, 10, 2] };
+
+  function createCatalog() {
+    const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
+    const item = catalog.addItem({ url: 'https://stac.example/item.json' });
+    return { catalog, item };
+  }
+
+  test('renders the histogram of migrated raster:bands as chart', async ({ page, worker }) => {
+    const { catalog, item } = createCatalog();
+    item.data.assets = {
+      data: {
+        href: 'https://stac.example/data.tif',
+        type: 'image/tiff; application=geotiff',
+        title: 'Raster Data',
+        roles: ['data'],
+        'raster:bands': [{ data_type: 'uint8', histogram: HISTOGRAM }]
+      }
+    };
+    item.addToExtensions('https://stac-extensions.github.io/raster/v1.1.0/schema.json');
+    await catalog.createServer(worker);
+
+    await page.goto(item.getBrowserPath());
+    await waitForBrowserReady(page);
+    await page.getByRole('button', { name: /Raster Data/i }).first().click();
+
+    await expect(page.locator('.metadata-table .histogram canvas')).toBeVisible();
+  });
+
+  test('renders raster:histogram in the item properties as chart', async ({ page, worker }) => {
+    const { catalog, item } = createCatalog();
+    item.setMetadata({ 'raster:histogram': HISTOGRAM });
+    item.addToExtensions('https://stac-extensions.github.io/raster/v2.0.0/schema.json');
+    await catalog.createServer(worker);
+
+    await page.goto(item.getBrowserPath());
+    await waitForBrowserReady(page);
+
+    await expect(page.locator('.histogram canvas')).toBeVisible();
+  });
+});

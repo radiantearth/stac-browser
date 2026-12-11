@@ -56,15 +56,18 @@ export default {
     chartData() {
       let values = [];
       let labels = [];
-      let width = (this.data.max - this.data.min) / this.data.count;
+      // count may differ from the number of buckets in invalid data,
+      // see https://github.com/stac-extensions/raster/pull/60
+      let buckets = this.data.buckets;
+      let width = (this.data.max - this.data.min) / buckets.length;
       let last = this.data.min;
-      for(let i = 0; i < this.data.count; i++) {
+      for(let i = 0; i < buckets.length; i++) {
         let min = Math.round(last * 100) / 100;
         let max = Math.round((last+width) * 100) / 100;
         labels.push(`${min} - ${max}`);
         last += width;
 
-        values.push(this.data.buckets[i] || 0);
+        values.push(buckets[i] || 0);
       }
 
       return {

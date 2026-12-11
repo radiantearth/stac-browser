@@ -1,3 +1,5 @@
+import { isObject } from 'stac-js/src/utils.js';
+
 export default {
   props: {
     field: {
@@ -18,5 +20,10 @@ export default {
     },
     itemOrder: {},
     items: {}
+  },
+  methods: {
+    isHistogram(key, value) {
+      return key === 'raster:histogram' && isObject(value) && Array.isArray(value.buckets);
+    }
   }
 };
