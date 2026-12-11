@@ -156,10 +156,10 @@ export default class Utils {
       return;
     }
     let rect = el.getBoundingClientRect();
-    // The area covered by the sticky header doesn't count as visible
+    // Only skip scrolling if the top of the element is visible below the sticky header
     let top = parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    let isVisible = rect.top < window.innerHeight && rect.bottom > top;
-    if (!isVisible) {
+    let isTopVisible = rect.top >= top && rect.top < window.innerHeight;
+    if (!isTopVisible) {
       el.scrollIntoView({
         behavior: "smooth",
         block: "start"
