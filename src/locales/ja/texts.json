@@ -326,7 +326,8 @@
     "addItemIds": "Enterキーを押してアイテムIDを追加",
     "addSearchTerm": "Enter キーを押して検索語句を追加",
     "arrayInput": {
-      "addValue": "Enterキーを押して値を追加"
+      "addValue": "Enterキーを押して値を追加",
+      "helpText": "値を入力"
     },
     "arrayContainsDescription": "配列が指定されたすべての値を含んでいる",
     "arrayContainedByDescription": "配列が指定された値の部分集合である",
