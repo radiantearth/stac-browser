@@ -604,6 +604,39 @@ test.describe('Management - OPTIONS preflight', () => {
     await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
   });
 
+  test('permissions are kept when the token is renewed', async ({ page, worker }) => {
+    const { api, item } = createItemApi();
+    await api.createServer(worker);
+    await mockOptions(worker, item.getAbsoluteUrl(), ['GET', 'PUT', 'DELETE']);
+    await enablePreflight(page);
+    await configureBrowser(page, { authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' } });
+
+    // Simulates a login and a token renewal (e.g. OIDC silent renew) without a page reload
+    const changeCredentials = token => page.evaluate(credentials => {
+      const store = document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$store;
+      return store.getters['auth/method'].changeListener(true, credentials);
+    }, token);
+
+    await page.goto(api.root.getBrowserPath());
+    await waitForBrowserReady(page);
+    await changeCredentials('token-1');
+    await page.evaluate(path => {
+      document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$router.push(path);
+    }, item.getBrowserPath());
+    await expect(page.getByRole('button', { name: /manage/i })).toBeVisible();
+
+    const optionsRequests = [];
+    page.on('request', req => {
+      if (req.method() === 'OPTIONS' && req.url().startsWith(item.getAbsoluteUrl())) {
+        optionsRequests.push(req.url());
+      }
+    });
+    await changeCredentials('token-2');
+    await openManageMenu(page);
+    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
+    expect(optionsRequests).toEqual([]);
+  });
+
   test('Add Collection appears only when the Allow header permits POST', async ({ page, worker }) => {
     const { api } = createCollectionApi();
     await api.createServer(worker);
