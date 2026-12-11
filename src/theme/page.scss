@@ -284,7 +284,7 @@ svg {
   }
 
   .map {
-    height: 350px;
+    height: $map-height;
     background-color: transparent;
     overflow: hidden;
     position: relative;
@@ -333,9 +333,9 @@ svg {
   .maps-preview {
     position: static;
 
-    // Reserves the height of the map (see .map) while the map component is loading
+    // Reserves the height of the map while the map component is loading
     .map-tab {
-      min-height: 350px;
+      min-height: $map-height;
     }
 
     .tabs {
