@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- New config options `showStacIdsForCatalogs`, `showStacIdsForCollections` and `showStacIdsForItems` which allows to ids before the title (defaulting to false, making the change opt-in)
+
 ### Fixed
 
 - `showKeywordsInItemCards` and `showKeywordsInCatalogCards` are read as booleans when set via environment variables or CLI parameters

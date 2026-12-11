@@ -57,7 +57,10 @@
         <b-col md="12">
           <div class="title">
             <AuthImage v-if="icon && !isRoot" :src="icon.getAbsoluteUrl()" :alt="icon.title" :title="icon.title" class="icon" />
-            <h1 :title="title">{{ title }}</h1>
+            <h1 :title="title">
+              <small v-if="stacIdVisible" class="d-block stac-id fs-6">{{ stacId }}</small>
+              {{ title }}
+            </h1>
           </div>
           <nav class="actions navigation">
             <b-button-group>
@@ -298,7 +301,20 @@ export default defineComponent({
     },
     icon() {
       return Utils.getIcon(this.data);
-    }
+    },
+    stacIdVisible() {
+      return this.$route.name === 'browse'
+        && (
+          (this.showStacIdsForCatalogs && this.data?.isCatalog)
+          || (this.showStacIdsForCollections && this.data?.isCollection)
+          || (this.showStacIdsForItems && this.data?.isItem)
+        )
+        // eslint-disable-next-line eqeqeq
+        && this.data?.title != undefined;
+    },
+    stacId() {
+      return this.data?.id;
+    },
   },
   watch: {
     ...Watchers,
