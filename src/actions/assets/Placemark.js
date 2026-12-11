@@ -2,7 +2,7 @@ import AssetActionPlugin from "../AssetActionPlugin";
 import { geojsonMediaType, isMediaType } from "stac-js/src/mediatypes.js";
 import { URI } from 'stac-js/src/utils.js';
 import i18n from "../../i18n";
-import { tooLargeToDownload } from "./fileSize.js";
+import { tooLargeToDownload } from "./fileSize";
 
 // Placemark fetches the whole file and picks its importer from the file extension, so both
 // the media type and the extension are checked. See the importers in
