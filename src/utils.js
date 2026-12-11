@@ -156,7 +156,9 @@ export default class Utils {
       return;
     }
     let rect = el.getBoundingClientRect();
-    let isVisible = rect.top < window.innerHeight && rect.bottom >= 0;
+    // The area covered by the sticky header doesn't count as visible
+    let top = parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    let isVisible = rect.top < window.innerHeight && rect.bottom > top;
     if (!isVisible) {
       el.scrollIntoView({
         behavior: "smooth",

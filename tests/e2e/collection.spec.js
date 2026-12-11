@@ -528,6 +528,34 @@ test.describe('Collection - Items', () => {
       return el.getBoundingClientRect().top >= header.getBoundingClientRect().bottom;
     })).toBe(true);
   });
+
+  test('API - bottom pagination scrolls a top pagination that is hidden behind the sticky header', async ({ page, worker }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const api = API.minimalApi({}, { defaultLimit: 12, prevLinkEnabled: true });
+    const collection = api.addCollection('collection').setMetadata({ title: 'Paginated Collection' });
+    api.addManyItems(collection, 14);
+    await api.createServer(worker);
+
+    await page.goto(collection.getBrowserPath());
+    await waitForBrowserReady(page);
+    await page.getByRole('button', { name: /^Next/ }).first().click();
+    await expect(page.getByRole('link', { name: 'example-item-13' }).first()).toBeVisible();
+
+    // On the short last page both paginations fit on the screen,
+    // so the top pagination can be within the viewport but behind the header
+    const previous = page.getByRole('button', { name: /Previous/ });
+    await expect(previous).toHaveCount(2);
+    const topPagination = previous.first().locator('..');
+    await topPagination.evaluate(el => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 2, behavior: 'instant' }));
+    await expect(previous.last()).toBeInViewport({ ratio: 1 });
+
+    await previous.last().click();
+    await expect(page.getByRole('link', { name: 'example-item-0' }).first()).toBeVisible();
+    await expect.poll(() => topPagination.evaluate(el => {
+      const header = document.querySelector('#stac-browser > header');
+      return el.getBoundingClientRect().top >= header.getBoundingClientRect().bottom;
+    })).toBe(true);
+  });
 });
 
 test.describe('STAC Collection item search', () => {
