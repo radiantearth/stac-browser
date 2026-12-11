@@ -8,6 +8,13 @@ body {
   margin-top: var(--sb-header-margin);
 }
 
+@if $header-position == sticky {
+  // Keeps scroll targets clear of the sticky header, --sb-header-height is set in StacBrowser.vue
+  html {
+    scroll-padding-top: calc(var(--sb-header-margin) + var(--sb-header-height, 0px));
+  }
+}
+
 img,
 svg {
   // Use center instead of middle to keep the buttons better aligned with the text

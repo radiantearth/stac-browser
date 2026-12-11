@@ -140,9 +140,7 @@ export default {
         // Also shows the layer if it was hidden through the layer switcher
         this.revealedDataSource = { ref: asset };
       }
-      if (this.$refs.tabs) {
-        Utils.scrollTo(this.$refs.tabs.$el);
-      }
+      Utils.scrollTo(this.$el.querySelector('.maps-preview'));
     },
     hideAsset(asset) {
       this.selectedDataSources = this.getSelection().filter(ref => !this.isReferenceEqual(ref, asset));

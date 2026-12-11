@@ -1,6 +1,6 @@
 <template>
   <section class="catalogs mb-4">
-    <header>
+    <header ref="header">
       <h2 class="title me-2">{{ displayTitle }}</h2>
       <b-badge v-if="!hideCount && catalogCount !== null" pill variant="secondary" class="me-4">{{ catalogCount }}</b-badge>
       <ViewButtons v-if="!enforceView" class="me-2" v-model="view" />
@@ -278,7 +278,7 @@ export default defineComponent({
     },
     paginate(link, placement) {
       if (placement === 'bottom' && this.$refs.topPagination) {
-        Utils.scrollTo(this.$refs.topPagination.$el);
+        Utils.scrollTo(this.$refs.header);
       }
       this.$emit('paginate', link);
     },
