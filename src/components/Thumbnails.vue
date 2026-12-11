@@ -51,7 +51,7 @@ export default {
 
 #stac-browser {
   .previews {
-    height: 350px;
+    height: $map-height;
     box-sizing: border-box;
     overflow: auto;
 
