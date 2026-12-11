@@ -505,6 +505,29 @@ test.describe('Collection - Items', () => {
     // item heading should show the item id
     await expect(page.getByRole('heading', { name: /example-item-0/i })).toBeVisible();
   });
+
+  test('API - bottom pagination scrolls the top pagination into view below the sticky header', async ({ page, worker }) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    const api = API.minimalApi({}, { defaultLimit: 12 });
+    const collection = api.addCollection('collection').setMetadata({ title: 'Paginated Collection' });
+    api.addManyItems(collection, 30);
+    await api.createServer(worker);
+
+    await page.goto(collection.getBrowserPath());
+    await waitForBrowserReady(page);
+
+    const next = page.getByRole('button', { name: /^Next/ });
+    await expect(next).toHaveCount(2);
+    await next.last().click();
+    await expect(page.getByRole('link', { name: 'example-item-12' }).first()).toBeVisible();
+
+    // The top pagination must end up fully below the header, not hidden behind it
+    const topPagination = next.first().locator('..');
+    await expect.poll(() => topPagination.evaluate(el => {
+      const header = document.querySelector('#stac-browser > header');
+      return el.getBoundingClientRect().top >= header.getBoundingClientRect().bottom;
+    })).toBe(true);
+  });
 });
 
 test.describe('STAC Collection item search', () => {
