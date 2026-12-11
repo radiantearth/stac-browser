@@ -70,10 +70,13 @@ export default function getStore(router) {
           if (!isLoggedIn) {
             credentials = null;
           }
+          const wasLoggedIn = cx.getters.isLoggedIn;
           await cx.dispatch('updateCredentials', credentials);
-          // The transaction permissions may change with the credentials,
-          // remove them so that they are checked again when needed.
-          cx.commit('manager/resetPermissions', null, { root: true });
+          // The transaction permissions may change with the user, so remove them to check them again when needed.
+          // They are kept if the user stays logged in, e.g. after a token renewal.
+          if (!wasLoggedIn || !isLoggedIn) {
+            cx.commit('manager/resetPermissions', null, { root: true });
+          }
           if (isLoggedIn) {
             await cx.dispatch('executeActions');
           }
