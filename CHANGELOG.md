@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PMTiles raster layers repeat across the antimeridian like other layers
 - Elements that STAC Browser scrolls to, e.g. the item list after using the pagination below it, aren't hidden behind the sticky header anymore
 - "Show on map" scrolls to the map again
+- The content below the map of catalogs, collections and items doesn't jump down anymore while the map is loading
 
 ## [5.2.1] - 2026-11-23
 

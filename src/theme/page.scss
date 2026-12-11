@@ -333,6 +333,11 @@ svg {
   .maps-preview {
     position: static;
 
+    // Reserves the height of the map (see .map) while the map component is loading
+    .map-tab {
+      min-height: 350px;
+    }
+
     .tabs {
       align-items: stretch !important;
 

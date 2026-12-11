@@ -28,7 +28,7 @@
         <section v-if="isCollection || hasThumbnails || hasWebMapLinks" class="mb-4">
           <b-card no-body class="maps-preview">
             <b-tabs v-model="tab" pills card vertical end>
-              <b-tab v-if="isCollection || hasWebMapLinks" :id="tabIds.map" :title="$t('map')" no-body>
+              <b-tab v-if="isCollection || hasWebMapLinks" :id="tabIds.map" :title="$t('map')" class="map-tab" no-body>
                 <MapView :stac="data" v-bind="mapData" @changed="dataChanged" @empty="handleEmptyMap" popover />
               </b-tab>
               <b-tab v-if="hasThumbnails" :id="tabIds.thumbnails" :title="$t('thumbnails')" no-body>
