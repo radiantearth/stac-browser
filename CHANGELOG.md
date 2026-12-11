@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Date range filter:
   - Picked days start at 00:00:00 and end at 23:59:59.999 instead of the current time of day
   - The date picker opens below the input if it fits on neither side, so the month and year selection can't end up above the visible page on small screens
+- Histograms of bands are shown as charts again, also histograms of assets and items (`raster:histogram`)
+- Histogram charts show the number of buckets given in `buckets`, ignoring a different `count`
 
 ## [5.2.1] - 2026-11-23
 

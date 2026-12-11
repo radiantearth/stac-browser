@@ -8,7 +8,7 @@
       <span v-html="data.label" />
     </template>
     <template #cell()="data">
-      <Histogram v-if="data.field.key === 'histogram' && isObject(data.unformatted)" :data="data.unformatted" />
+      <Histogram v-if="isHistogram(data.field.key, data.unformatted)" :data="data.unformatted" />
       <span v-else v-html="data.value" />
     </template>
   </b-table>
@@ -80,9 +80,6 @@ export default {
     }
   },
   methods: {
-    isObject(value) {
-      return isObject(value);
-    },
     formatCell(value, key, item) {
       let spec = this.items[key];
       // ToDo: Set context (third param)?
