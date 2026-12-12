@@ -9,23 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Asset actions `SuperSplat` (3D Gaussian Splats), `Kepler` (CSV, GeoJSON, GeoParquet, Arrow, FlatGeobuf) and `Placemark` (GeoJSON, CSV, FlatGeobuf, KML, GPX, TopoJSON), enabled by default
-- Asset action `ParquetTable` (Source Cooperative's Parquet table viewer, reads by range requests), enabled by default
-- Optional asset actions `CogViewer` and `ZarrViewer` (Source Cooperative viewers); `ZarrViewer` also opens Icechunk repositories (`.icechunk`)
-- `SuperSplat` opens every format SuperSplat imports: also `.lcc`, `.lcc2`, `.gsaf` and `.compressed.ply`, and `.ply`, `meta.json` and `lod-meta.json` when the media type or a role says splat or Gaussian
+- Asset actions `Kepler` (open CSV, GeoJSON, GeoParquet, Arrow and FlatGeobuf files in kepler.gl) and `SuperSplat` (open 3D Gaussian splats in SuperSplat), enabled by default
+- Optional asset actions `CogViewer` (COGs, with a choice of color ramp and value range), `ZarrViewer` (Zarr stores and Icechunk repositories) and `Placemark` (GeoJSON, CSV, KML, GPX, FlatGeobuf and TopoJSON)
 
 ### Changed
 
 - Asset action `CopcViewer` opens Eptium directly, which viewer.copc.io redirects to
-- Actions whose viewer downloads the whole file (`GeoJsonIo`, `Kepler`, `Placemark`, `F3D`, `ThreePipe`) are hidden when the asset's `file:size` is above 50 MB
-- `Cesium` asset action loads the tileset without world terrain (non-ellipsoidal tilesets sank under it) and waits for the camera to frame it
-- `F3D` no longer offers glTF (`.gltf`, `model/gltf+json`), as it fetches the single file and misses separate `.bin` buffers; adds `stl`
-- `ThreePipe` tells the viewer the format (`ext`) when the href has no extension; adds `drc`, `3dm` and `3mf`
-- `Potree` no longer matches `metadata.json`, which many unrelated sidecar files are called
-
-### Removed
-
-- `Felt` asset and link actions, Felt doesn't accept file URLs anymore
+- Asset action `F3D` is no longer enabled by default, `ThreePipe` opens the same 3D models; `F3D` doesn't offer glTF files anymore, as it can't load their separate `.bin` files, and opens STL files
+- Asset action `ThreePipe` opens DRC, 3DM and 3MF files, and files whose URL has no file extension
+- `Cesium` asset and link actions open the tileset without world terrain, so tilesets aren't hidden under the terrain, and frame it once loaded
 
 ### Fixed
 

@@ -2,13 +2,11 @@ import AssetActionPlugin from "../AssetActionPlugin";
 import { geojsonMediaType } from "stac-js/src/mediatypes.js";
 import { URI } from 'stac-js/src/utils.js';
 import i18n from "../../i18n";
-import { tooLargeToDownload } from "./fileSize";
 
 export default class GeoJsonIo extends AssetActionPlugin {
 
   get show() {
-    // downloads the whole file
-    return this.component.isBrowserProtocol && geojsonMediaType === this.asset.type && !tooLargeToDownload(this.asset);
+    return this.component.isBrowserProtocol && geojsonMediaType === this.asset.type;
   }
 
   get uri() {
