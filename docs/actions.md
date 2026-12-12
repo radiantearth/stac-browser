@@ -18,13 +18,21 @@ For example, you could open COPC files in a dedicated COPC Viewer, which otherwi
 The following actions are available:
 
 - `Cesium`: Allows to open OGC 3D Tiles (media type `application/3dtiles+json`) files through the Cesium Sandcastle at <https://sandcastle.cesium.com>.
+- `CogViewer`: Allows to open Cloud-Optimized GeoTIFFs (COG) through the Source Cooperative COG Viewer at <https://source-cooperative.github.io/cog-viewer/>, where users can set the rendering themselves, e.g. the color ramp and value range of a single-band asset such as a DEM.
 - `CopcViewer`: Allows to open Cloud-Optimized Point Cloud (COPC, media type `application/vnd.laszip+copc`) files through Eptium at <https://eptium.com>.
-- `F3D`: Allows to open 3D models (media types `model/gltf-binary`, `model/gltf+json`, and `application/fbx`) files through the F3D Web Viewer at <https://f3d.app/viewer/>.
+- `F3D`: Allows to open 3D models (media types `model/gltf-binary` and `application/fbx`, or file extensions `obj`, `ply`, `fbx`, `glb` and `stl`) through the F3D Web Viewer at <https://f3d.app/viewer/>.
 - `Felt`: Allows to open GeoTIFF, GeoJSON and KML/KMZ files through Felt at <https://felt.com/map/>.
 - `GeoJsonIo`: Allows to open GeoJSON files through [geojson.io](https://geojson.io).
+- `GeoParquetInfo`: Allows to open (Geo)Parquet files (media types `application/vnd.apache.parquet` and `application/x-parquet`) through the GeoParquet Viewer at <https://geoparquet.info>.
+- `Kepler`: Allows to open CSV, GeoJSON, (Geo)Parquet, Arrow and FlatGeobuf files (file extensions `csv`, `geojson`, `parquet`, `arrow` and `fgb`) in [kepler.gl](https://kepler.gl/demo), to combine, style and filter them.
 - `NASA_AMMOS_3DTiles`: Allows to open OGC 3D Tiles (media type `application/3dtiles+json`) files through the 3DTilesRendererJS viewer at <https://nasa-ammos.github.io/3DTilesRendererJS/three/index.html>.
+- `Placemark`: Allows to open GeoJSON, CSV, TSV, FlatGeobuf, KML, KMZ, GPX and TopoJSON files (by file extension) through [Placemark](https://play.placemark.io).
+- `ParquetTable`: Allows to open (Geo)Parquet files (media types `application/vnd.apache.parquet` and `application/x-parquet`, or file extensions `parquet` and `geoparquet`) as a table through the Source Cooperative Parquet Table viewer at <https://source-cooperative.github.io/parquet-table/>.
 - `Potree`: Allows to open Cloud-Optimized Point Cloud (COPC, media type `application/vnd.laszip+copc`) and Potree files (file names `cloud.js`, `metadata.json`, `ept.json`) files through the Potree Viewer at <https://potree-loader.iconem.com/>.
 - `Protomaps`: Allows to open PMTiles (media type `application/vnd.pmtiles`) files through PMTiles Viewer at <https://pmtiles.io>.
+- `SuperSplat`: Allows to open 3D Gaussian Splats (file extensions `splat`, `ksplat`, `spz`, `sog`, `lcc`, `lcc2`, `gsaf` and `.compressed.ply`, plus `.ply`, `meta.json` and `lod-meta.json` when the media type or a role mentions splat or Gaussian) through the SuperSplat editor at <https://superspl.at/editor>.
+- `ThreePipe`: Allows to open 3D models (media types `model/gltf-binary`, `model/gltf+json`, and `application/fbx`, or file extensions `obj`, `ply`, `fbx`, `glb`, `gltf`, `stl`, `usdz`, `drc`, `3dm` and `3mf`) through the ThreePipe editor at <https://threepipe.org/examples/tweakpane-editor/>.
+- `ZarrViewer`: Allows to open Zarr stores (Zarr media types) and Icechunk repositories (`.icechunk`) through the Source Cooperative Zarr Viewer at <https://source-cooperative.github.io/zarr-viewer/>.
 
 All actions for assets are stored in the folder [`src/actions/assets`](../src/actions/assets) if you want to inspect them.
 

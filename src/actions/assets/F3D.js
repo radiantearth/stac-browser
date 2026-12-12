@@ -2,30 +2,30 @@ import AssetActionPlugin from "../AssetActionPlugin";
 import { URI } from 'stac-js/src/utils.js';
 import i18n from "../../i18n";
 
-// obj & ply files are usually with mime-type text/plain 
+// obj & ply files are usually with mime-type text/plain
 const F3D_SUPPORTED_TYPES = [
-  'model/gltf-binary', 
-  'model/gltf+json',
+  'model/gltf-binary',
   'application/fbx',
 ];
-// below is usually text/plain
-const F3D_SUPPORTED_FILEEXTS = ['obj', 'ply', 'fbx', 'glb', 'gltf'];
+// below is usually text/plain. No glTF (.gltf, model/gltf+json): f3d fetches the one file, so a glTF with a separate
+// .bin draws nothing, ThreePipe loads those.
+const F3D_SUPPORTED_FILEEXTS = ['obj', 'ply', 'fbx', 'glb', 'stl'];
 export default class F3D extends AssetActionPlugin {
 
   get show() {
-    const suffix = URI(this.asset.href).suffix();
-    return this.component.isBrowserProtocol && (
-      F3D_SUPPORTED_TYPES.includes(this.asset.type)
-      || F3D_SUPPORTED_FILEEXTS.some(ext => (suffix === ext))
-    );
+    const suffix = URI(this.asset.href).suffix().toLowerCase();
+    return this.component.isBrowserProtocol
+      && (
+        F3D_SUPPORTED_TYPES.includes(this.asset.type)
+        || F3D_SUPPORTED_FILEEXTS.includes(suffix)
+      );
   }
 
   get uri() {
-    // `https://f3d.app/viewer/#model=${modelUrl}` see PR merged for parsing model url and extension:
-    // https://github.com/f3d-app/f3d/pull/1596
-    // Could enforce extension to help f3d.app determine the mesh type and loader to use
+    // The web viewer moved from /web/ to /viewer; it reads the model URL from the hash, `#model=<url>`, and picks the
+    // loader from its file name, see https://github.com/f3d-app/f3d/pull/1596
     let uri = URI("https://f3d.app/viewer/");
-    uri.addQuery("model", this.component.href); 
+    uri.addQuery("model", this.component.href);
     uri = uri.toString().replace('?', '#');
     return uri;
   }
