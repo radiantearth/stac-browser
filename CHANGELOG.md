@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Asset action `CopcViewer` opens Eptium directly, which viewer.copc.io redirects to
+
 ### Fixed
 
+- `NASA_AMMOS_3DTiles` asset and link actions open the 3DTilesRendererJS viewer at its new location, the asset action opens the asset's URL
+- `Cesium` link action works with URLs that contain an apostrophe
 - `showKeywordsInItemCards` and `showKeywordsInCatalogCards` are read as booleans when set via environment variables or CLI parameters
 - Date range filter:
   - Picked days start at 00:00:00 and end at 23:59:59.999 instead of the current time of day
@@ -16,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Histograms of bands are shown as charts again, also histograms of assets and items (`raster:histogram`)
 - Histogram charts show the number of buckets given in `buckets`, ignoring a different `count`
 - The management actions don't disappear anymore after an OIDC token renewal if `transactionsRequirePreflight` is enabled
+- TileJSON links for vector tiles are shown as vector tiles instead of being requested as images
+- Classified GeoTIFFs show no gaps between their classes
+- PMTiles raster layers repeat across the antimeridian like other layers
+- Elements that STAC Browser scrolls to, e.g. the item list after using the pagination below it, aren't hidden behind the sticky header anymore
+- "Show on map" scrolls to the map again
+- The content below the map of catalogs, collections and items doesn't jump down anymore while the map is loading
 
 ## [5.2.1] - 2026-11-23
 

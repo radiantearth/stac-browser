@@ -505,6 +505,56 @@ test.describe('Collection - Items', () => {
     // item heading should show the item id
     await expect(page.getByRole('heading', { name: /example-item-0/i })).toBeVisible();
   });
+
+  // The heading of the item list must end up fully below the sticky header, not hidden behind it
+  const isBelowStickyHeader = locator => locator.evaluate(el => {
+    const header = document.querySelector('#stac-browser > header');
+    return el.getBoundingClientRect().top >= header.getBoundingClientRect().bottom;
+  });
+
+  test('API - bottom pagination scrolls the item list into view below the sticky header', async ({ page, worker }) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    const api = API.minimalApi({}, { defaultLimit: 12 });
+    const collection = api.addCollection('collection').setMetadata({ title: 'Paginated Collection' });
+    api.addManyItems(collection, 30);
+    await api.createServer(worker);
+
+    await page.goto(collection.getBrowserPath());
+    await waitForBrowserReady(page);
+
+    const next = page.getByRole('button', { name: /^Next/ });
+    await expect(next).toHaveCount(2);
+    await next.last().click();
+    await expect(page.getByRole('link', { name: 'example-item-12' }).first()).toBeVisible();
+
+    await expect.poll(() => isBelowStickyHeader(page.locator('.items > header'))).toBe(true);
+  });
+
+  test('API - bottom pagination scrolls an item list heading that is hidden behind the sticky header', async ({ page, worker }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const api = API.minimalApi({}, { defaultLimit: 12, prevLinkEnabled: true });
+    const collection = api.addCollection('collection').setMetadata({ title: 'Paginated Collection' });
+    api.addManyItems(collection, 14);
+    await api.createServer(worker);
+
+    await page.goto(collection.getBrowserPath());
+    await waitForBrowserReady(page);
+    await page.getByRole('button', { name: /^Next/ }).first().click();
+    await expect(page.getByRole('link', { name: 'example-item-13' }).first()).toBeVisible();
+
+    // On the short last page the whole list fits on the screen,
+    // so its heading can be within the viewport but behind the header
+    const previous = page.getByRole('button', { name: /Previous/ });
+    await expect(previous).toHaveCount(2);
+    const listHeader = page.locator('.items > header');
+    await listHeader.evaluate(el => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 2, behavior: 'instant' }));
+    expect(await isBelowStickyHeader(listHeader)).toBe(false);
+    await expect(previous.last()).toBeInViewport({ ratio: 1 });
+
+    await previous.last().click();
+    await expect(page.getByRole('link', { name: 'example-item-0' }).first()).toBeVisible();
+    await expect.poll(() => isBelowStickyHeader(listHeader)).toBe(true);
+  });
 });
 
 test.describe('STAC Collection item search', () => {

@@ -19,7 +19,7 @@ export default class Protomaps extends AssetActionPlugin {
 
   get uri() {
     let uri = URI("https://pmtiles.io/");
-    uri.addQuery("url", this.component.href); // returns the URI instance for chaining
+    uri.hash(`url=${encodeURIComponent(this.component.href)}`);
     return uri;
   }
 

@@ -18,6 +18,7 @@ export default class Cesium extends AssetActionPlugin {
   get uri() {
     // https://sandcastle.cesium.com/standalone.html vs https://sandcastle.cesium.com/index.html
     let uri = URI("https://sandcastle.cesium.com/standalone.html");
+    // Inserted with JSON.stringify, which quotes and escapes it as a JS string literal
     const tileset_url = this.component.href;
     const code_payload = {
       html: `
@@ -30,7 +31,7 @@ export default class Cesium extends AssetActionPlugin {
         });
 
         try {
-          const tileset = await Cesium.Cesium3DTileset.fromUrl('${tileset_url}');
+          const tileset = await Cesium.Cesium3DTileset.fromUrl(${JSON.stringify(tileset_url)});
           viewer.scene.primitives.add(tileset);
           viewer.zoomTo(tileset);
         } catch (error) {

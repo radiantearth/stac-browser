@@ -417,6 +417,12 @@ export default defineComponent({
     colorMode(value) {
       this.$store.commit('setColorMode', value);
     },
+    async browserReady(ready) {
+      if (ready) {
+        await this.$nextTick();
+        this.observeHeaderHeight();
+      }
+    },
     scrollListener(newValue, oldValue) {
       if (newValue) {
         window.addEventListener('scroll', newValue, { passive: true });
@@ -545,11 +551,22 @@ export default defineComponent({
   },
   beforeUnmount() {
     this.scrollListener = null;
+    this.headerObserver?.disconnect();
   },
   methods: {
     ...mapActions(['switchLocale', 'switchDataLocale']),
     ...mapMutations('auth', ['addAction']),
     ...mapActions('auth', ['requestLogin', 'requestLogout']),
+    observeHeaderHeight() {
+      const header = this.$refs.header;
+      if (!header || this.headerObserver) {
+        return;
+      }
+      this.headerObserver = new ResizeObserver(() => {
+        document.documentElement.style.setProperty('--sb-header-height', `${header.offsetHeight}px`);
+      });
+      this.headerObserver.observe(header);
+    },
     toggleColorMode() {
       this.colorMode = this.colorMode === 'light' ? 'dark' : 'light';
     },

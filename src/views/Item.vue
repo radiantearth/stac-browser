@@ -6,7 +6,7 @@
         <section class="mb-4">
           <b-card no-body class="maps-preview">
             <b-tabs v-model="tab" card pills vertical end>
-              <b-tab :title="$t('map')" :id="tabIds.map" no-body>
+              <b-tab :title="$t('map')" :id="tabIds.map" class="map-tab" no-body>
                 <MapView :stac="data" :dataSources="selectedDataSources" @changed="dataChanged" @empty="handleEmptyMap" />
               </b-tab>
               <b-tab v-if="hasThumbnails" :id="tabIds.thumbnails" :title="$t('thumbnails')" no-body>

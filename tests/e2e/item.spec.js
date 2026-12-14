@@ -345,6 +345,38 @@ test.describe('Item view - Asset actions', () => {
     const chart = await expandAsset('Chart');
     await expect(chart.getByRole('button', { name: /^open$/i })).toBeVisible();
   });
+
+  test('Show on map scrolls the map into view below the sticky header', async ({ page, worker }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
+    const item = catalog.addItem({ url: 'https://stac.example/item.json' });
+    await catalog.createServer(worker);
+
+    await page.goto(item.getBrowserPath());
+    await waitForBrowserReady(page);
+
+    const title = item.data.assets.data.title;
+    const asset = page.locator('.asset', { hasText: title });
+    await asset.getByRole('button', { name: title }).click();
+    const showOnMap = asset.getByRole('button', { name: /show on map/i });
+    await expect(showOnMap).toBeVisible();
+
+    // Scroll the top of the map behind the sticky header
+    const map = page.locator('.maps-preview');
+    const isBelowStickyHeader = () => map.evaluate(el => {
+      const header = document.querySelector('#stac-browser > header').getBoundingClientRect();
+      return el.getBoundingClientRect().top >= header.bottom;
+    });
+    await map.evaluate(el => {
+      const header = document.querySelector('#stac-browser > header').getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - header.bottom + 100, behavior: 'instant' });
+    });
+    await expect(showOnMap).toBeInViewport({ ratio: 1 });
+    expect(await isBelowStickyHeader()).toBe(false);
+
+    await showOnMap.click();
+    await expect.poll(isBelowStickyHeader).toBe(true);
+  });
 });
 
 test.describe('Item view - Geometry', () => {

@@ -11,7 +11,7 @@ export default class Protomaps extends LinkActionPlugin {
 
   get uri() {
     let uri = URI("https://pmtiles.io/");
-    uri.addQuery("url", this.link.href); 
+    uri.hash(`url=${encodeURIComponent(this.link.href)}`);
     return uri;
   }
 

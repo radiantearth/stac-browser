@@ -303,3 +303,35 @@ test.describe('Catalog with web map links', () => {
     await expect(page.locator('.maps-preview')).toHaveCount(0);
   });
 });
+
+test.describe('Map tab while the map is loading', () => {
+  for (const type of ['collection', 'item']) {
+    test(`${type}: the map tab keeps its height until the map has loaded`, async ({ page, worker, context }) => {
+      // Hold back the lazily loaded map component (dev: MapView.vue, build: MapView-<hash>.js)
+      let release;
+      const released = new Promise(resolve => { release = resolve; });
+      await context.route(/\/MapView[^/]*\.(vue|js)/, async route => {
+        await released;
+        await route.continue();
+      });
+
+      const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
+      const stac = type === 'item'
+        ? catalog.addItem({ url: 'https://stac.example/item.json' })
+        : catalog.addCollection({ url: 'https://stac.example/collection.json' });
+      await catalog.createServer(worker);
+
+      await page.goto(stac.getBrowserPath());
+      await waitForBrowserReady(page);
+      const preview = page.locator('.maps-preview');
+      await expect(preview).toBeVisible();
+      await expect(preview.locator('.map')).toHaveCount(0);
+      const loadingHeight = await preview.evaluate(el => Math.round(el.getBoundingClientRect().height));
+
+      release();
+      await expect(preview.locator('.map')).toBeVisible();
+      const loadedHeight = await preview.evaluate(el => Math.round(el.getBoundingClientRect().height));
+      expect(loadingHeight).toBe(loadedHeight);
+    });
+  }
+});
