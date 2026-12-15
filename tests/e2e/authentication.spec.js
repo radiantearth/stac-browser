@@ -552,9 +552,10 @@ test.describe('External viewer actions', () => {
 test.describe('Asset downloads', () => {
   const ITEM_URL = 'https://stac.example/item.json';
 
-  async function openDownloadAfterLogin(page, worker, href) {
+  async function openDownloadAfterLogin(page, worker, href, { allowedDomains = [], authRefs = false } = {}) {
     await configureBrowser(page, {
       catalogUrl: ROOT_URL,
+      allowedDomains,
       authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
     });
     const catalog = createStaticCatalog();
@@ -565,6 +566,14 @@ test.describe('Asset downloads', () => {
       title: 'NetCDF Data',
       roles: ['data'],
     };
+    if (authRefs) {
+      item.setMetadata({
+        'auth:schemes': {
+          apikey: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+        },
+      });
+      item.data.assets.data['auth:refs'] = ['apikey'];
+    }
     await catalog.createServer(worker);
     await requireAuth(worker, ROOT_URL, hasHeader('x-api-key', 'secret'));
 
@@ -586,9 +595,31 @@ test.describe('Asset downloads', () => {
     await expect(download).toHaveAttribute('href', href);
   });
 
-  test('assets on the catalog host are downloaded with the header credentials', async ({ page, worker }) => {
-    const download = await openDownloadAfterLogin(page, worker, 'https://stac.example/data.nc');
+  async function expectDownloadWithCredentials(worker, download, href) {
     await expect(download).not.toHaveAttribute('href');
+    const requests = [];
+    await worker.use(
+      http.get(href, ({ request }) => {
+        requests.push(Object.fromEntries(request.headers));
+        return new HttpResponse('data', { headers: { 'Content-Type': 'application/x-netcdf' } });
+      }),
+    );
+    await download.click();
+    await expect.poll(() => requests.length, { timeout: 15000 }).toBeGreaterThan(0);
+    expect(requests[0]['x-api-key']).toBe('secret');
+  }
+
+  test('assets on the catalog host are downloaded with the header credentials', async ({ page, worker }) => {
+    const href = 'https://stac.example/data.nc';
+    const download = await openDownloadAfterLogin(page, worker, href);
+    await expectDownloadWithCredentials(worker, download, href);
+  });
+
+  // Like CREODIAS: catalog on stac.creodias.eu, protected products on zipper.creodias.eu, allowedDomains ['creodias.eu']
+  test('assets with auth:refs on an allowed domain are downloaded with the header credentials', async ({ page, worker }) => {
+    const href = 'https://zipper.provider.example/products/1/data.nc';
+    const download = await openDownloadAfterLogin(page, worker, href, { allowedDomains: ['provider.example'], authRefs: true });
+    await expectDownloadWithCredentials(worker, download, href);
   });
 });
 
