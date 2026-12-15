@@ -736,24 +736,28 @@ test.describe('Asset downloads', () => {
 });
 
 test.describe('STAC Authentication extension', () => {
-  test('unsupported scheme on an asset shows an error on login attempt', async ({ page, worker }) => {
-    const catalog = createStaticCatalog();
-    const item = catalog.addItem({ url: 'https://stac.example/item.json' });
-    item.setMetadata({
-      'auth:schemes': {
-        oauth: {
-          type: 'oauth2',
-          flows: {
-            authorizationCode: {
-              authorizationUrl: 'https://auth.example/authorize',
-              tokenUrl: 'https://auth.example/token',
-              scopes: {},
-            },
-          },
+  const ITEM_URL = 'https://stac.example/item.json';
+  const SCHEMES = {
+    oauth: {
+      type: 'oauth2',
+      flows: {
+        authorizationCode: {
+          authorizationUrl: 'https://auth.example/authorize',
+          tokenUrl: 'https://auth.example/token',
+          scopes: {},
         },
       },
-    });
-    item.data.assets.data['auth:refs'] = ['oauth'];
+    },
+    s3: { type: 's3' },
+    key: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+    basic: { type: 'http', scheme: 'basic' },
+  };
+
+  async function openAssetWithRefs(page, worker, refs) {
+    const catalog = createStaticCatalog();
+    const item = catalog.addItem({ url: ITEM_URL });
+    item.setMetadata({ 'auth:schemes': SCHEMES });
+    item.data.assets.data['auth:refs'] = refs;
     await catalog.createServer(worker);
 
     await page.goto(item.getBrowserPath());
@@ -761,10 +765,27 @@ test.describe('STAC Authentication extension', () => {
 
     // Expand the accordion of the asset that requires authentication
     await page.getByRole('button', { name: /measurements/i }).click();
+    await expect(page.locator('.asset-alternative').filter({ visible: true })).toHaveCount(1);
+  }
 
-    const authButton = page.getByRole('button', { name: /authentication required/i }).first();
-    await expect(authButton).toBeVisible();
-    await authButton.click();
-    await expect(page.getByText(/is not supported by STAC Browser/i)).toBeVisible();
+  test('assets with only unsupported schemes show no authentication button', async ({ page, worker }) => {
+    await openAssetWithRefs(page, worker, ['oauth', 's3']);
+    await expect(page.getByRole('button', { name: /authentication required/i })).toHaveCount(0);
+  });
+
+  test('assets with one supported scheme start the login directly', async ({ page, worker }) => {
+    await openAssetWithRefs(page, worker, ['oauth', 'key']);
+    await page.getByRole('button', { name: /authentication required/i }).first().click();
+    await expectLoginModal(page);
+    await expect(page.locator('.href-auth-methods')).toHaveCount(0);
+  });
+
+  test('assets with several supported schemes only offer the supported ones', async ({ page, worker }) => {
+    await openAssetWithRefs(page, worker, ['oauth', 'key', 's3', 'basic']);
+    await page.getByRole('button', { name: /authentication required/i }).first().click();
+    const methods = page.locator('.href-auth-methods .auth-method-item');
+    await expect(methods).toHaveCount(2);
+    // Keys that only repeat the type are not appended to the name
+    await expect(methods).toHaveText(['API key', 'HTTP basic']);
   });
 });

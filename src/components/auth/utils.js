@@ -1,6 +1,7 @@
-import { isObject, size } from 'stac-js/src/utils.js';
+import { hasText, isObject, size } from 'stac-js/src/utils.js';
 import { Link, STACReference } from 'stac-js';
 import Auth from '../../auth/index.js';
+import i18n from '../../i18n';
 
 export default class AuthUtils {
 
@@ -14,7 +15,8 @@ export default class AuthUtils {
     return [];
   }
 
-  static resolveAuth(obj) {
+  // Returns the referenced schemes with their keys: [{ key, scheme }]
+  static resolveAuthEntries(obj) {
     const refs = AuthUtils.getRefs(obj);
     if (refs.length === 0) {
       return [];
@@ -25,8 +27,25 @@ export default class AuthUtils {
       return [];
     }
     return refs
-      .map(ref => schemes[ref])
-      .filter(ref => isObject(ref));
+      .filter(key => isObject(schemes[key]))
+      .map(key => ({ key, scheme: schemes[key] }));
+  }
+
+  static resolveAuth(obj) {
+    return AuthUtils.resolveAuthEntries(obj).map(entry => entry.scheme);
+  }
+
+  // The title, otherwise the type with the key (unless the key only repeats the type)
+  static getSchemeName(scheme, key = null) {
+    if (hasText(scheme.title)) {
+      return scheme.title;
+    }
+    const i18nKey = `authentication.schemeTypes.${scheme.type}`;
+    const type = i18n.global.te(i18nKey) ? i18n.global.t(i18nKey, scheme) : String(scheme.type);
+    if (!hasText(key) || key.toLowerCase() === String(scheme.type).toLowerCase() || type.toLowerCase().includes(key.toLowerCase())) {
+      return type;
+    }
+    return `${type} - ${key}`;
   }
 
   // Compares the fields that identify a scheme in the Authentication Scheme Object of the Authentication extension

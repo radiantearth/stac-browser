@@ -13,7 +13,8 @@
     <div class="mt-4" v-if="asset.description">
       <Description :description="asset.description" compact />
     </div>
-    <MetadataGroups class="mt-4" :data="resolvedAsset" :ignoreFields="ignoredMetadataFields" title="" type="Asset" />
+    <AssetSchemes class="mt-4 mb-0" :asset="asset" />
+    <MetadataGroups class="mt-4" :data="asset" :ignoreFields="ignoredMetadataFields" title="" type="Asset" />
     <WidgetHook id="asset-end" :context="{ asset }" />
   </div>
 </template>
@@ -21,17 +22,17 @@
 <script>
 import { defineAsyncComponent } from 'vue';
 import { formatMediaType } from '@radiantearth/stac-fields/formatters';
+import AssetSchemes from './AssetSchemes.vue';
 import Description from './Description.vue';
 import HrefActions from './HrefActions.vue';
 import StacFieldsMixin from './StacFieldsMixin';
 import AuthUtils from './auth/utils';
-import { isObject, size } from 'stac-js/src/utils.js';
-import { Asset, STACReference } from 'stac-js';
 import { getIgnoredFields } from '../ignored-metadata.js';
 
 export default {
   name: 'AssetAlternative',
   components: {
+    AssetSchemes,
     Description,
     HrefActions,
     MetadataGroups: defineAsyncComponent(() => import('./MetadataGroups.vue'))
@@ -56,14 +57,6 @@ export default {
     ignoredMetadataFields() {
       return getIgnoredFields(this.asset);
     },
-    resolvedAsset() {
-      if (Array.isArray(this.asset['storage:refs'])) {
-        const asset = new Asset(this.asset);
-        asset['storage:schemes'] = this.resolveStorage(this.asset);
-        return asset;
-      }
-      return this.asset;
-    },
     fileFormat() {
       if (typeof this.asset.type === "string" && this.asset.type.length > 0) {
         return this.formatMediaType(this.asset.type);
@@ -72,20 +65,6 @@ export default {
     },
     auth() {
       return AuthUtils.resolveAuth(this.asset);
-    }
-  },
-  methods: {
-    resolveStorage(obj) {
-      if (obj instanceof STACReference) {
-        const refs = obj.getMetadata('storage:refs');
-        const schemes = obj.getMetadata('storage:schemes');
-        if (size(refs) > 0 && size(schemes) > 0) {
-          return refs
-            .map(ref => schemes[ref])
-            .filter(ref => isObject(ref));
-        }
-      }
-      return [];
     }
   }
 };

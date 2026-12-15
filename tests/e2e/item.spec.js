@@ -250,6 +250,41 @@ test.describe('Item view - Assets', () => {
   });
 });
 
+test.describe('Item view - Authentication and storage schemes', () => {
+  test('assets list their schemes and link to the schemes in the item metadata', async ({ page, worker }) => {
+    const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
+    const item = catalog.addItem({ url: 'https://stac.example/item.json' });
+    item.setMetadata({
+      'auth:schemes': {
+        partner: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+        sso: { type: 'openIdConnect', openIdConnectUrl: 'https://auth.example/.well-known/openid-configuration', title: 'Example SSO' },
+      },
+      'storage:schemes': { store: { type: 'custom-s3', title: 'Example Storage', platform: 'https://storage.example' } },
+    });
+    item.data.assets.data['auth:refs'] = ['partner', 'sso'];
+    item.data.assets.data['storage:refs'] = ['store'];
+    await catalog.createServer(worker);
+    await page.setViewportSize({ width: 1280, height: 500 });
+
+    await page.goto(item.getBrowserPath());
+    await waitForBrowserReady(page);
+    await page.getByRole('button', { name: /measurements/i }).click();
+
+    const list = page.locator('.asset-schemes').filter({ visible: true });
+    // Schemes without a title are named by type and key
+    await expect(list).toContainText('Authentication: API key - partner, Example SSO');
+    await expect(list).toContainText('Cloud Storage: Example Storage');
+    // The schemes are not repeated in the metadata of the asset
+    await expect(page.locator('.asset-alternative [data-field="storage:schemes"]')).toHaveCount(0);
+
+    const card = page.locator('.metadata-card.ext-storage');
+    await expect(card).toHaveCount(1);
+    await expect(card).not.toBeInViewport();
+    await list.getByRole('link', { name: 'Example Storage' }).click();
+    await expect(card).toBeInViewport();
+  });
+});
+
 test.describe('Item view - Alternate thumbnails', () => {
   // A minimal 1x1 PNG, served for the HTTPS alternate of an S3-only thumbnail.
   const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
