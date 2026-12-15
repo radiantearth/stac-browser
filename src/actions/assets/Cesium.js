@@ -26,20 +26,22 @@ export default class Cesium extends AssetActionPlugin {
         <div id="cesiumContainer" class="fullSize"></div> 
       `, 
       code: `
-        const viewer = new Cesium.Viewer("cesiumContainer", {
-          terrain: Cesium.Terrain.fromWorldTerrain(),
-        });
+        // No world terrain: tilesets whose heights are not ellipsoidal sink under it,
+        // and zoomTo then leaves the camera on the terrain above them.
+        const viewer = new Cesium.Viewer("cesiumContainer");
 
         try {
           const tileset = await Cesium.Cesium3DTileset.fromUrl(${JSON.stringify(tileset_url)});
           viewer.scene.primitives.add(tileset);
-          viewer.zoomTo(tileset);
+          await viewer.zoomTo(tileset);
         } catch (error) {
           console.log('Error loading tileset');
         } 
       `.replaceAll('        ', '')
     };
-    const code_str = btoa(JSON.stringify(code_payload));
+    // btoa only takes Latin-1: encode the JSON as UTF-8 bytes first
+    const bytes = new TextEncoder().encode(JSON.stringify(code_payload));
+    const code_str = btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''));
     uri.addQuery('code', code_str);
     return uri;
   }

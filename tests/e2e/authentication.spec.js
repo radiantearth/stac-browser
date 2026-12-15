@@ -506,7 +506,7 @@ test.describe('Authenticated map layers', () => {
 test.describe('External viewer actions', () => {
   const ITEM_URL = 'https://stac.example/item.json';
 
-  // A GeoJSON asset, for which the geojson.io action (enabled by default) shows
+  // A GeoJSON asset, for which the Placemark action (enabled by default) shows
   function createCatalogWithGeoJsonAsset() {
     const catalog = createStaticCatalog();
     const item = catalog.addItem({ url: ITEM_URL });
@@ -534,7 +534,7 @@ test.describe('External viewer actions', () => {
 
     await page.getByRole('button', { name: /vector data/i }).click();
     await expect(page.getByRole('button', { name: /download/i }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: /geojson\.io/i })).not.toBeVisible();
+    await expect(page.getByRole('button', { name: /placemark/i })).not.toBeVisible();
   });
 
   test('are shown without authentication', async ({ page, worker }) => {
@@ -545,7 +545,7 @@ test.describe('External viewer actions', () => {
     await waitForBrowserReady(page);
 
     await page.getByRole('button', { name: /vector data/i }).click();
-    await expect(page.getByRole('button', { name: /geojson\.io/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /placemark/i })).toBeVisible();
   });
 });
 
