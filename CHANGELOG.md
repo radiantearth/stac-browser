@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.2] - 2026-12-15
+
 ### Changed
 
 - Asset action `CopcViewer` opens Eptium directly, which viewer.copc.io redirects to
+- Updated dependencies and translations
 
 ### Fixed
 
@@ -401,7 +404,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 For releases prior to v4.0.0, please refer to the
 [release notes in the GitHub Releases](https://github.com/radiantearth/stac-browser/releases).
 
-[Unreleased]: https://github.com/radiantearth/stac-browser/compare/v5.2.1...HEAD
+[Unreleased]: https://github.com/radiantearth/stac-browser/compare/v5.2.2...HEAD
+[5.2.2]: https://github.com/radiantearth/stac-browser/compare/v5.2.1...v5.2.2
 [5.2.1]: https://github.com/radiantearth/stac-browser/compare/v5.2.0...v5.2.1
 [5.2.0]: https://github.com/radiantearth/stac-browser/compare/v5.1.0...v5.2.0
 [5.1.0]: https://github.com/radiantearth/stac-browser/compare/v5.1.0-rc.1...v5.1.0
