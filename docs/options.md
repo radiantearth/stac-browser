@@ -287,6 +287,10 @@ In addition the following properties are supported:
 
 Authentication is generally affected by the [`allowedDomains`](#alloweddomains) option.
 
+Assets and links that reference schemes of the [STAC Authentication Extension](https://github.com/stac-extensions/authentication) via `auth:refs` only receive the credentials if one of the referenced schemes is the authentication method you're logged in with.
+The schemes are compared by `type` and the fields that identify them: `in` and `name` for API keys, `scheme` for HTTP and `openIdConnectUrl` for OpenID Connect.
+Assets and links without `auth:refs` receive the credentials if they are part of the catalog or the allowed domains.
+
 #### API Keys
 
 API keys can be configured to be sent via HTTP header or query parameter:

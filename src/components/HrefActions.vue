@@ -101,14 +101,14 @@ export default {
     };
   },
   computed: {
-    ...mapState(['downloads', 'requestHeaders', 'buildTileUrlTemplate', 'useTileLayerAsFallback']),
-    ...mapGetters(['getRequestUrl', 'isExternalUrl']),
-    ...mapGetters('auth', ['isLoggedIn']),
+    ...mapState(['downloads', 'buildTileUrlTemplate', 'useTileLayerAsFallback']),
+    ...mapGetters(['getRequestHeaders', 'getRequestUrl']),
+    ...mapGetters('auth', ['canSendCredentials']),
     loading() {
       return Boolean(this.downloads[this.href]);
     },
     requiresAuth() {
-      return !this.isLoggedIn && this.auth.length > 0;
+      return this.auth.length > 0 && !this.canSendCredentials(this.data);
     },
     tileRendererType() {
       if (this.tileUrlTemplate && !this.useTileLayerAsFallback) {
@@ -124,7 +124,7 @@ export default {
       if (typeof this.data.href !== 'string') {
         return false;
       }
-      return size(this.requestHeaders) > 0 && !this.isExternalUrl(this.data.getAbsoluteUrl());
+      return size(this.getRequestHeaders(this.data.getAbsoluteUrl(), this.data)) > 0;
     },
     actions() {
       if (this.requiresAuth || this.requiresHeaderCredentials) {
@@ -249,7 +249,7 @@ export default {
       if (typeof this.data.href !== 'string') {
         return null;
       }
-      return this.getRequestUrl(this.data.getAbsoluteUrl());
+      return this.getRequestUrl(this.data.getAbsoluteUrl(), null, false, this.data);
     },
     from() {
       return this.protocolName(this.protocol);

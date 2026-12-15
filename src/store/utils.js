@@ -10,7 +10,8 @@ export class Loading {
 
 }
 
-export function stacRequestOptions(cx, link) {
+// ref: The asset or link that the credentials are checked for (auth:refs)
+export function stacRequestOptions(cx, link, ref = null) {
   // Convert a URL string to a Link Object
   if (typeof link === 'string') {
     link = {
@@ -23,7 +24,7 @@ export function stacRequestOptions(cx, link) {
   }
 
   // Generate URL including query strings
-  const url = cx.getters.getRequestUrl(link.href);
+  const url = cx.getters.getRequestUrl(link.href, null, false, ref);
 
   // Combine headers
   let headers = {
@@ -32,9 +33,7 @@ export function stacRequestOptions(cx, link) {
   if (hasText(link.type)) {
     headers.Accept = link.type;
   }
-  if (!cx.getters.isExternalUrl(url)) {
-    Object.assign(headers, cx.state.requestHeaders);
-  }
+  Object.assign(headers, cx.getters.getRequestHeaders(url, ref));
   if (isObject(link.headers)) {
     Object.assign(headers, link.headers);
   }
@@ -49,9 +48,9 @@ export function stacRequestOptions(cx, link) {
   };
 }
 
-export async function stacRequest(cx, link, checkPermissions = false, axiosOptions = {}) {
+export async function stacRequest(cx, link, checkPermissions = false, axiosOptions = {}, ref = null) {
   // Get options
-  const options = stacRequestOptions(cx, link);
+  const options = stacRequestOptions(cx, link, ref);
   // Execute the request
   const response = await axios(Object.assign(options, axiosOptions));
   // Check permissions via OPTIONS if requested

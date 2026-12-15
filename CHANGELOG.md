@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Assets and links with `auth:refs` only receive the credentials if one of the referenced schemes is the authentication method you're logged in with
+
 ## [5.2.2] - 2026-12-15
 
 ### Changed

@@ -9,7 +9,8 @@
         target="_blank" rel="noopener noreferrer" download
       >
         <AuthImage
-          class="thumbnail" :src="thumbnail.getAbsoluteUrl()" :crossorigin="crossOriginMedia" show-broken
+          class="thumbnail" :src="thumbnail.getAbsoluteUrl()" :reference="thumbnail"
+          :crossorigin="crossOriginMedia" show-broken
           @resolved="url => hrefs[thumbnail.href] = url"
         />
       </a>
