@@ -1,29 +1,25 @@
 <template>
   <b-list-group-item button class="auth-method-item flex-column align-items-start" @click="authenticate">
     <div class="d-flex w-100 justify-content-between align-items-center">
-      <strong class="me-2">{{ $t(`authentication.schemeTypes.${method.type}`, method) }}</strong>
-      <b-badge v-if="!isSupported" variant="danger">{{ $t("authentication.unsupported") }}</b-badge>
+      <strong class="me-2">{{ name }}</strong>
     </div>
   </b-list-group-item>
 </template>
 
 <script>
-import AuthUtils from './auth/utils';
-
 export default {
   name: 'AuthSchemeItem',
   props: {
     method: {
       type: Object,
       required: true
+    },
+    name: {
+      type: String,
+      required: true
     }
   },
   emits: ['authenticate'],
-  computed: {
-    isSupported() {
-      return AuthUtils.isSupported(this.method, this.$store.state);
-    }
-  },
   methods: {
     authenticate() {
       this.$emit('authenticate', this.method);

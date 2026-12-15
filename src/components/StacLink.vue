@@ -1,7 +1,7 @@
 <template>
   <component :is="component" class="stac-link" :id="id" :title="tooltip" v-bind="attributes">
     <slot>
-      <AuthImage v-if="icon && !hideIcon" :src="icon.getAbsoluteUrl()" :alt="icon.title" :title="icon.title" class="icon me-2" />
+      <AuthImage v-if="icon && !hideIcon" :src="icon.getAbsoluteUrl()" :reference="icon" :alt="icon.title" :title="icon.title" class="icon me-2" />
       <span class="title">{{ displayTitle }}</span>
     </slot>
   </component>

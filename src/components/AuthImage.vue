@@ -35,6 +35,11 @@ export default {
       type: String,
       required: true
     },
+    // The asset or link of the image, for auth:refs
+    reference: {
+      type: Object,
+      default: null
+    },
     alt: {
       type: String,
       default: null
@@ -91,10 +96,10 @@ export default {
     ...mapGetters(['getRequestUrl']),
     // The image URL incl. any query-parameter credentials
     requestUrl() {
-      return this.getRequestUrl(this.src);
+      return this.getRequestUrl(this.src, null, false, this.reference);
     },
     useAuthenticatedFetch() {
-      return !this.failed && needsAuthenticatedFetch(this.$store, this.src);
+      return !this.failed && needsAuthenticatedFetch(this.$store, this.src, this.reference);
     },
     displaySrc() {
       if (this.useAuthenticatedFetch) {
@@ -185,7 +190,7 @@ export default {
       }
       const url = this.src;
       try {
-        const blobUrl = await acquire(this.$store, url);
+        const blobUrl = await acquire(this.$store, url, this.reference);
         if (this.disposed || url !== this.src || !this.useAuthenticatedFetch) {
           // Unmounted, src changed or logged out while loading:
           // give back the reference so that the cache drains on logout

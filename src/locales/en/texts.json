@@ -52,8 +52,6 @@
     },
     "title": "Authentication",
     "unauthorized": "You don't have permission to access this data. Please log in.",
-    "unsupported": "Unsupported",
-    "unsupportedLong": "Sorry, the authentication method {method} is not supported by STAC Browser.",
     "user": "User"
   },
   "browse": "Browse",

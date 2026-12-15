@@ -56,7 +56,7 @@
       <b-row class="page" v-if="!loading">
         <b-col md="12">
           <div class="title">
-            <AuthImage v-if="icon && !isRoot" :src="icon.getAbsoluteUrl()" :alt="icon.title" :title="icon.title" class="icon" />
+            <AuthImage v-if="icon && !isRoot" :src="icon.getAbsoluteUrl()" :reference="icon" :alt="icon.title" :title="icon.title" class="icon" />
             <h1 :title="title">{{ title }}</h1>
           </div>
           <nav class="actions navigation">

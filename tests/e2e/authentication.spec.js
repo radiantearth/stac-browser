@@ -273,6 +273,89 @@ test.describe('Authenticated media', () => {
     expect(requests[0].headers['x-api-key']).toBeUndefined();
   });
 
+  test('thumbnails with auth:refs to the login method are loaded with the auth header', async ({ page, worker }) => {
+    await configureBrowser(page, {
+      authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+    });
+    const { catalog, item } = createCatalogWithItem();
+    item.setMetadata({
+      'auth:schemes': { key: { type: 'apiKey', in: 'header', name: 'X-API-Key', description: 'Your API key' } },
+    });
+    item.data.assets.thumbnail['auth:refs'] = ['key'];
+    await catalog.createServer(worker);
+    await mockImage(worker, THUMB_URL, hasHeader('x-api-key', 'secret'));
+    await loginOnItemPage(page, worker, catalog, item);
+
+    const img = await openThumbnailsTab(page);
+    await expect.poll(() => img.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+    await expect(img).toHaveAttribute('src', /^blob:/);
+  });
+
+  test('thumbnails with auth:refs to another scheme are loaded without the auth header', async ({ page, worker }) => {
+    await configureBrowser(page, {
+      authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+    });
+    const { catalog, item } = createCatalogWithItem();
+    item.setMetadata({
+      'auth:schemes': { other: { type: 'apiKey', in: 'header', name: 'X-Other-Key' } },
+    });
+    item.data.assets.thumbnail['auth:refs'] = ['other'];
+    await catalog.createServer(worker);
+    const requests = await mockImage(worker, THUMB_URL);
+    await loginOnItemPage(page, worker, catalog, item);
+
+    const img = await openThumbnailsTab(page);
+    await expect.poll(() => img.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+    await expect(img).not.toHaveAttribute('src', /^blob:/);
+    expect(requests.length).toBeGreaterThan(0);
+    expect(requests[0].headers['x-api-key']).toBeUndefined();
+  });
+
+  test('thumbnails with auth:refs to another scheme are loaded without the private query parameter', async ({ page, worker }) => {
+    await configureBrowser(page, {
+      authConfig: { type: 'apiKey', in: 'query', name: 'API_KEY' },
+    });
+    const { catalog, item } = createCatalogWithItem();
+    item.setMetadata({
+      'auth:schemes': { oidc: { type: 'openIdConnect', openIdConnectUrl: 'https://auth.example/.well-known/openid-configuration' } },
+    });
+    item.data.assets.thumbnail['auth:refs'] = ['oidc'];
+    await catalog.createServer(worker);
+    const requests = await mockImage(worker, THUMB_URL);
+    await requireAuth(worker, ROOT_URL, hasQuery('API_KEY', 'secret'));
+
+    await page.goto(item.getBrowserPath());
+    await expectLoginModal(page);
+    await submitApiKey(page, 'secret');
+    await waitForBrowserReady(page);
+
+    const img = await openThumbnailsTab(page);
+    await expect.poll(() => img.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+    await expect(img).not.toHaveAttribute('src', /API_KEY/);
+    expect(requests.length).toBeGreaterThan(0);
+    expect(requests[0].url).not.toContain('API_KEY');
+  });
+
+  // Links don't inherit metadata, so the schemes come from the item that contains the link
+  test('icons with auth:refs use the schemes of the containing item', async ({ page, worker }) => {
+    await configureBrowser(page, {
+      authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+    });
+    const ICON_URL = 'https://stac.example/icon.png';
+    const { catalog, item } = createCatalogWithItem();
+    item.setMetadata({
+      'auth:schemes': { key: { type: 'apiKey', in: 'header', name: 'X-API-Key' } },
+    });
+    item.data.links.push({ rel: 'icon', href: ICON_URL, type: 'image/png', 'auth:refs': ['key'] });
+    await catalog.createServer(worker);
+    await mockImage(worker, ICON_URL, hasHeader('x-api-key', 'secret'));
+    await loginOnItemPage(page, worker, catalog, item);
+
+    const icon = page.locator('img.icon').first();
+    await expect.poll(() => icon.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+    await expect(icon).toHaveAttribute('src', /^blob:/);
+  });
+
   test('a 401 for a thumbnail does not open the login dialog', async ({ page, worker }) => {
     await configureBrowser(page, {
       authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
@@ -551,11 +634,20 @@ test.describe('External viewer actions', () => {
 
 test.describe('Asset downloads', () => {
   const ITEM_URL = 'https://stac.example/item.json';
+  // Like CREODIAS: catalog on stac.creodias.eu, protected products on zipper.creodias.eu
+  // (allowedDomains: ['creodias.eu']) and public data in an S3 bucket on another domain
+  const ALLOWED_DOMAINS = ['provider.example'];
+  const ALLOWED_URL = 'https://zipper.provider.example/products/1/data.nc';
+  const EXTERNAL_URL = 'https://s3.other.example/bucket/data.nc';
 
-  async function openDownloadAfterLogin(page, worker, href, { allowedDomains = [], authRefs = false } = {}) {
+  // Matches the login method, the description must not matter for the comparison
+  const LOGIN_SCHEME = { type: 'apiKey', in: 'header', name: 'X-API-Key', description: 'Your API key' };
+  const OTHER_SCHEME = { type: 'openIdConnect', openIdConnectUrl: 'https://auth.example/.well-known/openid-configuration' };
+
+  async function openAssetAfterLogin(page, worker, href, { authRefs = false, scheme = LOGIN_SCHEME, headers } = {}) {
     await configureBrowser(page, {
       catalogUrl: ROOT_URL,
-      allowedDomains,
+      allowedDomains: ALLOWED_DOMAINS,
       authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
     });
     const catalog = createStaticCatalog();
@@ -566,13 +658,12 @@ test.describe('Asset downloads', () => {
       title: 'NetCDF Data',
       roles: ['data'],
     };
+    if (headers) {
+      item.data.assets.data.headers = headers;
+    }
     if (authRefs) {
-      item.setMetadata({
-        'auth:schemes': {
-          apikey: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
-        },
-      });
-      item.data.assets.data['auth:refs'] = ['apikey'];
+      item.setMetadata({ 'auth:schemes': { scheme } });
+      item.data.assets.data['auth:refs'] = ['scheme'];
     }
     await catalog.createServer(worker);
     await requireAuth(worker, ROOT_URL, hasHeader('x-api-key', 'secret'));
@@ -583,19 +674,17 @@ test.describe('Asset downloads', () => {
     await waitForBrowserReady(page);
 
     await page.getByRole('button', { name: /netcdf data/i }).click();
+  }
+
+  async function openDownloadAfterLogin(page, worker, href, options = {}) {
+    await openAssetAfterLogin(page, worker, href, options);
     const download = page.getByRole('button', { name: /download/i }).first();
     await expect(download).toBeVisible();
     return download;
   }
 
-  // Credentials aren't sent to external hosts, so a JS download (which needs CORS) isn't needed
-  test('external assets are linked directly when header credentials are set', async ({ page, worker }) => {
-    const href = 'https://other.example/data.nc';
-    const download = await openDownloadAfterLogin(page, worker, href);
-    await expect(download).toHaveAttribute('href', href);
-  });
-
-  async function expectDownloadWithCredentials(worker, download, href) {
+  // Downloads via JS (no href) and returns the headers of the request
+  async function downloadViaJs(worker, download, href) {
     await expect(download).not.toHaveAttribute('href');
     const requests = [];
     await worker.use(
@@ -606,42 +695,69 @@ test.describe('Asset downloads', () => {
     );
     await download.click();
     await expect.poll(() => requests.length, { timeout: 15000 }).toBeGreaterThan(0);
-    expect(requests[0]['x-api-key']).toBe('secret');
+    return requests[0];
   }
 
   test('assets on the catalog host are downloaded with the header credentials', async ({ page, worker }) => {
     const href = 'https://stac.example/data.nc';
     const download = await openDownloadAfterLogin(page, worker, href);
-    await expectDownloadWithCredentials(worker, download, href);
+    const headers = await downloadViaJs(worker, download, href);
+    expect(headers['x-api-key']).toBe('secret');
   });
 
-  // Like CREODIAS: catalog on stac.creodias.eu, protected products on zipper.creodias.eu, allowedDomains ['creodias.eu']
-  test('assets with auth:refs on an allowed domain are downloaded with the header credentials', async ({ page, worker }) => {
-    const href = 'https://zipper.provider.example/products/1/data.nc';
-    const download = await openDownloadAfterLogin(page, worker, href, { allowedDomains: ['provider.example'], authRefs: true });
-    await expectDownloadWithCredentials(worker, download, href);
+  for (const authRefs of [true, false]) {
+    const variant = authRefs ? 'with auth:refs' : 'without auth:refs';
+
+    test(`assets ${variant} on an allowed domain are downloaded with the header credentials`, async ({ page, worker }) => {
+      const download = await openDownloadAfterLogin(page, worker, ALLOWED_URL, { authRefs });
+      const headers = await downloadViaJs(worker, download, ALLOWED_URL);
+      expect(headers['x-api-key']).toBe('secret');
+    });
+
+    // A JS download would need CORS, which isn't needed as credentials aren't sent to external hosts
+    test(`assets ${variant} on an external host are linked directly`, async ({ page, worker }) => {
+      const download = await openDownloadAfterLogin(page, worker, EXTERNAL_URL, { authRefs });
+      await expect(download).toHaveAttribute('href', EXTERNAL_URL);
+    });
+  }
+
+  test('assets with auth:refs to another scheme ask for authentication after login', async ({ page, worker }) => {
+    await openAssetAfterLogin(page, worker, 'https://stac.example/data.nc', { authRefs: true, scheme: OTHER_SCHEME });
+    await expect(page.getByRole('button', { name: /authentication required/i }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /download/i })).toHaveCount(0);
+  });
+
+  test('assets with own headers on an external host are downloaded without the header credentials', async ({ page, worker }) => {
+    const download = await openDownloadAfterLogin(page, worker, EXTERNAL_URL, { headers: { 'X-Custom': 'value' } });
+    const headers = await downloadViaJs(worker, download, EXTERNAL_URL);
+    expect(headers['x-custom']).toBe('value');
+    expect(headers['x-api-key']).toBeUndefined();
   });
 });
 
 test.describe('STAC Authentication extension', () => {
-  test('unsupported scheme on an asset shows an error on login attempt', async ({ page, worker }) => {
-    const catalog = createStaticCatalog();
-    const item = catalog.addItem({ url: 'https://stac.example/item.json' });
-    item.setMetadata({
-      'auth:schemes': {
-        oauth: {
-          type: 'oauth2',
-          flows: {
-            authorizationCode: {
-              authorizationUrl: 'https://auth.example/authorize',
-              tokenUrl: 'https://auth.example/token',
-              scopes: {},
-            },
-          },
+  const ITEM_URL = 'https://stac.example/item.json';
+  const SCHEMES = {
+    oauth: {
+      type: 'oauth2',
+      flows: {
+        authorizationCode: {
+          authorizationUrl: 'https://auth.example/authorize',
+          tokenUrl: 'https://auth.example/token',
+          scopes: {},
         },
       },
-    });
-    item.data.assets.data['auth:refs'] = ['oauth'];
+    },
+    s3: { type: 's3' },
+    key: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+    basic: { type: 'http', scheme: 'basic' },
+  };
+
+  async function openAssetWithRefs(page, worker, refs) {
+    const catalog = createStaticCatalog();
+    const item = catalog.addItem({ url: ITEM_URL });
+    item.setMetadata({ 'auth:schemes': SCHEMES });
+    item.data.assets.data['auth:refs'] = refs;
     await catalog.createServer(worker);
 
     await page.goto(item.getBrowserPath());
@@ -649,10 +765,27 @@ test.describe('STAC Authentication extension', () => {
 
     // Expand the accordion of the asset that requires authentication
     await page.getByRole('button', { name: /measurements/i }).click();
+    await expect(page.locator('.asset-alternative').filter({ visible: true })).toHaveCount(1);
+  }
 
-    const authButton = page.getByRole('button', { name: /authentication required/i }).first();
-    await expect(authButton).toBeVisible();
-    await authButton.click();
-    await expect(page.getByText(/is not supported by STAC Browser/i)).toBeVisible();
+  test('assets with only unsupported schemes show no authentication button', async ({ page, worker }) => {
+    await openAssetWithRefs(page, worker, ['oauth', 's3']);
+    await expect(page.getByRole('button', { name: /authentication required/i })).toHaveCount(0);
+  });
+
+  test('assets with one supported scheme start the login directly', async ({ page, worker }) => {
+    await openAssetWithRefs(page, worker, ['oauth', 'key']);
+    await page.getByRole('button', { name: /authentication required/i }).first().click();
+    await expectLoginModal(page);
+    await expect(page.locator('.href-auth-methods')).toHaveCount(0);
+  });
+
+  test('assets with several supported schemes only offer the supported ones', async ({ page, worker }) => {
+    await openAssetWithRefs(page, worker, ['oauth', 'key', 's3', 'basic']);
+    await page.getByRole('button', { name: /authentication required/i }).first().click();
+    const methods = page.locator('.href-auth-methods .auth-method-item');
+    await expect(methods).toHaveCount(2);
+    // Keys that only repeat the type are not appended to the name
+    await expect(methods).toHaveText(['API key', 'HTTP basic']);
   });
 });

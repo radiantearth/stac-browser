@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Assets list the authentication methods (`auth:refs`) they can be accessed with, the details are shown in a popover
+
+### Changed
+
+- Assets and links with `auth:refs` only receive the credentials if one of the referenced schemes is the authentication method you're logged in with
+- "Authentication required" is only shown for authentication methods that STAC Browser supports, and only these methods are offered
+- Assets list their storage providers (`storage:refs`) with the details in a popover, instead of showing the details in the metadata of each asset and of the item or collection
+
 ## [5.2.2] - 2026-12-15
 
 ### Changed

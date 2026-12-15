@@ -29,12 +29,12 @@
     </b-button-group>
 
     <b-popover
-      v-if="auth.length > 1" click focus
+      v-if="supportedAuth.length > 1" click focus
       :id="`popover-href-${id}`" class="href-auth-methods" :target="`popover-href-${id}-btn`"
       :title="$t('authentication.chooseMethod')" teleport-to="#stac-browser" :boundary-padding="10"
     >
       <b-list-group>
-        <AuthSchemeItem v-for="(method, i) in auth" :key="i" :method="method" @authenticate="startAuth" />
+        <AuthSchemeItem v-for="(method, i) in supportedAuth" :key="i" :method="method" :name="schemeName(method)" @authenticate="startAuth" />
       </b-list-group>
     </b-popover>
   </div>
@@ -101,14 +101,18 @@ export default {
     };
   },
   computed: {
-    ...mapState(['downloads', 'requestHeaders', 'buildTileUrlTemplate', 'useTileLayerAsFallback']),
-    ...mapGetters(['getRequestUrl', 'isExternalUrl']),
-    ...mapGetters('auth', ['isLoggedIn']),
+    ...mapState(['downloads', 'buildTileUrlTemplate', 'useTileLayerAsFallback']),
+    ...mapGetters(['getRequestHeaders', 'getRequestUrl']),
+    ...mapGetters('auth', ['canSendCredentials']),
     loading() {
       return Boolean(this.downloads[this.href]);
     },
+    // Methods that STAC Browser can't log in with are not offered
+    supportedAuth() {
+      return this.auth.filter(method => AuthUtils.isSupported(method, this.$store.state));
+    },
     requiresAuth() {
-      return !this.isLoggedIn && this.auth.length > 0;
+      return this.supportedAuth.length > 0 && !this.canSendCredentials(this.data);
     },
     tileRendererType() {
       if (this.tileUrlTemplate && !this.useTileLayerAsFallback) {
@@ -124,7 +128,7 @@ export default {
       if (typeof this.data.href !== 'string') {
         return false;
       }
-      return size(this.requestHeaders) > 0 && !this.isExternalUrl(this.data.getAbsoluteUrl());
+      return size(this.getRequestHeaders(this.data.getAbsoluteUrl(), this.data)) > 0;
     },
     actions() {
       if (this.requiresAuth || this.requiresHeaderCredentials) {
@@ -249,7 +253,7 @@ export default {
       if (typeof this.data.href !== 'string') {
         return null;
       }
-      return this.getRequestUrl(this.data.getAbsoluteUrl());
+      return this.getRequestUrl(this.data.getAbsoluteUrl(), null, false, this.data);
     },
     from() {
       return this.protocolName(this.protocol);
@@ -354,24 +358,18 @@ export default {
     hide() {
       this.mapSelection.hide(this.data);
     },
+    schemeName(method) {
+      const entry = AuthUtils.resolveAuthEntries(this.data).find(e => e.scheme === method);
+      return AuthUtils.getSchemeName(method, entry?.key);
+    },
     handleAuthButton() {
-      if (this.auth.length === 1) {
-        this.startAuth(this.auth[0]);
+      if (this.supportedAuth.length === 1) {
+        this.startAuth(this.supportedAuth[0]);
       }
     },
     async startAuth(method) {
-      if (AuthUtils.isSupported(method, this.$store.state)) {
-        await this.$store.dispatch('config', { authConfig: method });
-        await this.$store.dispatch('auth/requestLogin');
-      }
-      else {
-        const name = this.$t(`authentication.schemeTypes.${method.type}`, method);
-        const message = this.$t('authentication.unsupportedLong', {method: name});
-        this.$store.commit('showGlobalError', {
-          error: new Error(message),
-          message: this.$t('authentication.unsupported')
-        });
-      }
+      await this.$store.dispatch('config', { authConfig: method });
+      await this.$store.dispatch('auth/requestLogin');
     }
   }
 };

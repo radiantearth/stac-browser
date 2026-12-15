@@ -565,12 +565,19 @@ function getStore(config, router) {
         let relativeStr = relative.toString();
         return relativeStr.startsWith('//') || relativeStr.startsWith('../');
       },
-      getRequestUrl: (state, getters) => (url, baseUrl = null, addLocalQueryParams = false) => {
+      // ref: The asset or link the URL belongs to, if any
+      getRequestUrl: (state, getters) => (url, baseUrl = null, addLocalQueryParams = false, ref = null) => {
         try {
           let absoluteUrl = toAbsolute(url, baseUrl ? baseUrl : state.url, false);
           if (!getters.isExternalUrl(absoluteUrl)) {
+            let privateQueryParameters = state.privateQueryParameters;
+            const target = state.auth.credentialsTarget;
+            if (target?.in === 'query' && !getters['auth/canSendCredentials'](ref)) {
+              privateQueryParameters = Object.assign({}, privateQueryParameters);
+              delete privateQueryParameters[target.key];
+            }
             // Check whether private params are present and add them if the URL is part of the catalog
-            addQueryIfNotExists(absoluteUrl, state.privateQueryParameters);
+            addQueryIfNotExists(absoluteUrl, privateQueryParameters);
             // Check if we need to add global request params
             addQueryIfNotExists(absoluteUrl, state.globalRequestQueryParameters);
             if (addLocalQueryParams) {
@@ -583,6 +590,18 @@ function getStore(config, router) {
           console.warn(e);
           return url;
         }
+      },
+      // ref: The asset or link the URL belongs to, if any
+      getRequestHeaders: (state, getters) => (url, ref = null) => {
+        if (getters.isExternalUrl(url)) {
+          return {};
+        }
+        const headers = Object.assign({}, state.requestHeaders);
+        const target = state.auth.credentialsTarget;
+        if (target?.in === 'header' && !getters['auth/canSendCredentials'](ref)) {
+          delete headers[target.key];
+        }
+        return headers;
       },
       acceptedLanguages: state => {
         const languages = {};
@@ -1005,16 +1024,16 @@ function getStore(config, router) {
       // and settles with the result of the retried request after the login.
       // If the user aborts the login or logs out, fails with the original error.
       async request(cx, args) {
-        const { link, axiosOptions, checkPermissions = false, noRetry } = (isObject(args) && args.link) ? args : { link: args };
+        const { link, axiosOptions, checkPermissions = false, noRetry, ref } = (isObject(args) && args.link) ? args : { link: args };
         try {
-          return await stacRequest(cx, link, checkPermissions, axiosOptions);
+          return await stacRequest(cx, link, checkPermissions, axiosOptions, ref);
         } catch (error) {
           if (noRetry || !cx.state.authConfig || cx.getters['auth/isLoggedIn'] || !isAuthenticationError(error)) {
             throw error;
           }
           return await new Promise((resolve, reject) => {
             cx.commit('auth/addAction', {
-              run: () => cx.dispatch('request', { link, axiosOptions, checkPermissions, noRetry: true }).then(resolve, reject),
+              run: () => cx.dispatch('request', { link, axiosOptions, checkPermissions, noRetry: true, ref }).then(resolve, reject),
               cancel: () => reject(error)
             });
             cx.dispatch('auth/requestLogin').catch(reject);
@@ -1381,7 +1400,7 @@ function getStore(config, router) {
       },
       async altDownload(cx, args) {
         const { link, noRetry } = (isObject(args) && args.link) ? args : { link: args };
-        const options = stacRequestOptions(cx, link);
+        const options = stacRequestOptions(cx, link, link);
         try {
           // Enable the loading indicator
           cx.commit('startDownload', { href: options.url });
