@@ -549,6 +549,80 @@ test.describe('External viewer actions', () => {
   });
 });
 
+test.describe('Asset downloads', () => {
+  const ITEM_URL = 'https://stac.example/item.json';
+
+  async function openDownloadAfterLogin(page, worker, href, { allowedDomains = [], authRefs = false } = {}) {
+    await configureBrowser(page, {
+      catalogUrl: ROOT_URL,
+      allowedDomains,
+      authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+    });
+    const catalog = createStaticCatalog();
+    const item = catalog.addItem({ url: ITEM_URL });
+    item.data.assets.data = {
+      href,
+      type: 'application/x-netcdf',
+      title: 'NetCDF Data',
+      roles: ['data'],
+    };
+    if (authRefs) {
+      item.setMetadata({
+        'auth:schemes': {
+          apikey: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+        },
+      });
+      item.data.assets.data['auth:refs'] = ['apikey'];
+    }
+    await catalog.createServer(worker);
+    await requireAuth(worker, ROOT_URL, hasHeader('x-api-key', 'secret'));
+
+    await page.goto('/item.json');
+    await expectLoginModal(page);
+    await submitApiKey(page, 'secret');
+    await waitForBrowserReady(page);
+
+    await page.getByRole('button', { name: /netcdf data/i }).click();
+    const download = page.getByRole('button', { name: /download/i }).first();
+    await expect(download).toBeVisible();
+    return download;
+  }
+
+  // Credentials aren't sent to external hosts, so a JS download (which needs CORS) isn't needed
+  test('external assets are linked directly when header credentials are set', async ({ page, worker }) => {
+    const href = 'https://other.example/data.nc';
+    const download = await openDownloadAfterLogin(page, worker, href);
+    await expect(download).toHaveAttribute('href', href);
+  });
+
+  async function expectDownloadWithCredentials(worker, download, href) {
+    await expect(download).not.toHaveAttribute('href');
+    const requests = [];
+    await worker.use(
+      http.get(href, ({ request }) => {
+        requests.push(Object.fromEntries(request.headers));
+        return new HttpResponse('data', { headers: { 'Content-Type': 'application/x-netcdf' } });
+      }),
+    );
+    await download.click();
+    await expect.poll(() => requests.length, { timeout: 15000 }).toBeGreaterThan(0);
+    expect(requests[0]['x-api-key']).toBe('secret');
+  }
+
+  test('assets on the catalog host are downloaded with the header credentials', async ({ page, worker }) => {
+    const href = 'https://stac.example/data.nc';
+    const download = await openDownloadAfterLogin(page, worker, href);
+    await expectDownloadWithCredentials(worker, download, href);
+  });
+
+  // Like CREODIAS: catalog on stac.creodias.eu, protected products on zipper.creodias.eu, allowedDomains ['creodias.eu']
+  test('assets with auth:refs on an allowed domain are downloaded with the header credentials', async ({ page, worker }) => {
+    const href = 'https://zipper.provider.example/products/1/data.nc';
+    const download = await openDownloadAfterLogin(page, worker, href, { allowedDomains: ['provider.example'], authRefs: true });
+    await expectDownloadWithCredentials(worker, download, href);
+  });
+});
+
 test.describe('STAC Authentication extension', () => {
   test('unsupported scheme on an asset shows an error on login attempt', async ({ page, worker }) => {
     const catalog = createStaticCatalog();
