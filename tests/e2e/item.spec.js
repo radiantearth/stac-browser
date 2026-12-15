@@ -282,6 +282,8 @@ test.describe('Item view - Authentication and storage schemes', () => {
     await expect(authPopover).toBeVisible();
     await expect(authPopover).toContainText('HTTP header');
     await expect(authPopover).toContainText('X-API-Key');
+    await page.keyboard.press('Escape');
+    await expect(authPopover).toBeHidden();
 
     // Schemes with a title show their type in the popover
     await list.getByRole('button', { name: 'Example SSO' }).click();
