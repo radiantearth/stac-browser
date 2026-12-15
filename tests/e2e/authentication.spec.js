@@ -549,6 +549,49 @@ test.describe('External viewer actions', () => {
   });
 });
 
+test.describe('Asset downloads', () => {
+  const ITEM_URL = 'https://stac.example/item.json';
+
+  async function openDownloadAfterLogin(page, worker, href) {
+    await configureBrowser(page, {
+      catalogUrl: ROOT_URL,
+      authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+    });
+    const catalog = createStaticCatalog();
+    const item = catalog.addItem({ url: ITEM_URL });
+    item.data.assets.data = {
+      href,
+      type: 'application/x-netcdf',
+      title: 'NetCDF Data',
+      roles: ['data'],
+    };
+    await catalog.createServer(worker);
+    await requireAuth(worker, ROOT_URL, hasHeader('x-api-key', 'secret'));
+
+    await page.goto('/item.json');
+    await expectLoginModal(page);
+    await submitApiKey(page, 'secret');
+    await waitForBrowserReady(page);
+
+    await page.getByRole('button', { name: /netcdf data/i }).click();
+    const download = page.getByRole('button', { name: /download/i }).first();
+    await expect(download).toBeVisible();
+    return download;
+  }
+
+  // Credentials aren't sent to external hosts, so a JS download (which needs CORS) isn't needed
+  test('external assets are linked directly when header credentials are set', async ({ page, worker }) => {
+    const href = 'https://other.example/data.nc';
+    const download = await openDownloadAfterLogin(page, worker, href);
+    await expect(download).toHaveAttribute('href', href);
+  });
+
+  test('assets on the catalog host are downloaded with the header credentials', async ({ page, worker }) => {
+    const download = await openDownloadAfterLogin(page, worker, 'https://stac.example/data.nc');
+    await expect(download).not.toHaveAttribute('href');
+  });
+});
+
 test.describe('STAC Authentication extension', () => {
   test('unsupported scheme on an asset shows an error on login attempt', async ({ page, worker }) => {
     const catalog = createStaticCatalog();

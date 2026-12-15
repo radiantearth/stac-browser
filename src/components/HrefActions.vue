@@ -218,7 +218,7 @@ export default {
       else if (typeof this.data.method === 'string' && this.data.method.toUpperCase() !== 'GET') {
         return true;
       }
-      else if (size(this.data.headers) > 0 || size(this.requestHeaders) > 0) {
+      else if (size(this.data.headers) > 0 || this.requiresHeaderCredentials) {
         return true;
       }
       return false;
