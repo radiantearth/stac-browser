@@ -1,5 +1,5 @@
 <template>
-  <b-row :data-field="field">
+  <b-row>
     <b-col :md="showTable ? 12 : 3" class="label" :title="field">
       <span v-html="label" />
     </b-col>

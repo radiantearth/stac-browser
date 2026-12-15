@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Support for an additional language: Dutch
 - File viewers for assets and links: ZIP archives (list and download contained files), CSV/TSV and Excel (XLSX) as table, JSON, XML, Markdown, plain text and images, configurable in `viewers.config.js`
 - Map styles: Mapbox/MapLibre GL style assets (`application/vnd.mapbox.style+json`) are applied to the PMTiles and TileJSON links and GeoJSON assets on the map that they reference
-- Authentication methods (`auth:schemes`) are shown in the metadata of catalogs, collections and items
+- Assets list the authentication methods (`auth:refs`) they can be accessed with, the details are shown in a popover
 
 ### Changed
 
@@ -33,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `getMapSourceOptions` receives tile URL templates without the configured query parameters, which are added to each tile URL instead
 - Assets and links with `auth:refs` only receive the credentials if one of the referenced schemes is the authentication method you're logged in with
 - "Authentication required" is only shown for authentication methods that STAC Browser supports, and only these methods are offered
-- Assets list their authentication methods and storage providers with links to the details in the metadata of the item or collection, instead of repeating the details of the storage providers
+- Assets list their storage providers (`storage:refs`) with the details in a popover, instead of showing the details in the metadata of each asset and of the item or collection
 
 ### Removed
 

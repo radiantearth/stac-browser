@@ -35,13 +35,21 @@ export default class AuthUtils {
     return AuthUtils.resolveAuthEntries(obj).map(entry => entry.scheme);
   }
 
+  static getTypeLabel(scheme) {
+    const i18nKey = `authentication.schemeTypes.${scheme.type}`;
+    // te() doesn't check the fallback locale, e.g. en-GB only contains the texts that differ from en
+    if (i18n.global.te(i18nKey) || i18n.global.te(i18nKey, i18n.global.fallbackLocale)) {
+      return i18n.global.t(i18nKey, scheme);
+    }
+    return String(scheme.type);
+  }
+
   // The title, otherwise the type with the key (unless the key only repeats the type)
   static getSchemeName(scheme, key = null) {
     if (hasText(scheme.title)) {
       return scheme.title;
     }
-    const i18nKey = `authentication.schemeTypes.${scheme.type}`;
-    const type = i18n.global.te(i18nKey) ? i18n.global.t(i18nKey, scheme) : String(scheme.type);
+    const type = AuthUtils.getTypeLabel(scheme);
     if (!hasText(key) || key.toLowerCase() === String(scheme.type).toLowerCase() || type.toLowerCase().includes(key.toLowerCase())) {
       return type;
     }
