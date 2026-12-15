@@ -3,8 +3,9 @@
     <li v-for="group in groups" :key="group.type">
       <span class="label">{{ group.label }}:</span>
       <span v-for="(entry, i) in group.entries" :key="entry.key" class="scheme-entry">
-        <b-button :id="`${id}-${group.type}-${i}`" variant="link" class="scheme">{{ entry.name }}</b-button><b-popover
-          :target="`${id}-${group.type}-${i}`" click focus :title="entry.name"
+        <a :id="`${id}-${group.type}-${i}`" href="#" role="button" class="scheme" @click.prevent>{{ entry.name }}</a><b-popover
+          :target="`${id}-${group.type}-${i}`" click :title="entry.name"
+          :model-value="open === `${group.type}-${i}`" @update:model-value="value => setOpen(`${group.type}-${i}`, value)"
           teleport-to="#stac-browser" :boundary-padding="10" class="scheme-details"
         >
           <div v-if="entry.description" v-html="entry.description" />
@@ -47,7 +48,9 @@ export default {
   },
   data() {
     return {
-      id: `asset-schemes-${i++}`
+      id: `asset-schemes-${i++}`,
+      // Only one popover is open at a time
+      open: null
     };
   },
   computed: {
@@ -84,7 +87,26 @@ export default {
       return groups;
     }
   },
+  mounted() {
+    document.addEventListener('keydown', this.closeOnEscape);
+  },
+  beforeUnmount() {
+    document.removeEventListener('keydown', this.closeOnEscape);
+  },
   methods: {
+    setOpen(key, value) {
+      if (value) {
+        this.open = key;
+      }
+      else if (this.open === key) {
+        this.open = null;
+      }
+    },
+    closeOnEscape(event) {
+      if (event.key === 'Escape' && this.open !== null) {
+        this.open = null;
+      }
+    },
     // Uses the labels and formatting of stac-fields for the given fields of the scheme
     createEntry(field, key, scheme, name, detailKeys) {
       const specs = Registry.getSpecification(field)?.items || {};
@@ -108,14 +130,8 @@ export default {
   .label {
     font-weight: 600;
   }
-  .scheme-entry + .scheme-entry::before {
+  .scheme-entry:not(:last-child)::after {
     content: ", ";
-  }
-  .scheme {
-    padding: 0;
-    border: 0;
-    font-size: inherit;
-    vertical-align: baseline;
   }
 }
 </style>

@@ -10,10 +10,10 @@
     <h4 v-if="fileFormat" class="mb-4" v-html="fileFormat" />
     <HrefActions isAsset :data="asset" :auth="auth" />
     <WidgetHook id="asset-actions-end" :context="{ asset }" />
+    <AssetSchemes class="mt-3 mb-0" :asset="asset" />
     <div class="mt-4" v-if="asset.description">
       <Description :description="asset.description" compact />
     </div>
-    <AssetSchemes class="mt-4 mb-0" :asset="asset" />
     <MetadataGroups class="mt-4" :data="asset" :ignoreFields="ignoredMetadataFields" title="" type="Asset" />
     <WidgetHook id="asset-end" :context="{ asset }" />
   </div>
