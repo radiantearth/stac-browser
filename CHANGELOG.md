@@ -26,8 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Docker: The image is based on [Caddy](https://caddyserver.com) (`caddy:2-alpine`) instead of nginx. Breaking changes:
   - Static files are served from `/usr/share/stac-browser` instead of `/usr/share/nginx/html`,
     e.g. update the target path if you mount `runtime-style.css` into the container
-  - The configuration is located in `docker/Caddyfile`, nginx configuration files are not supported anymore
+  - The configuration is located in `docker/Caddyfile` (at `/etc/caddy/Caddyfile` inside the container), nginx configuration files are not supported anymore
   - The container runs with UID 101 and GID 0 (instead of the `nginx` user and group)
+  - Access logs are written as JSON to `stdout` (instead of nginx's Combined Log Format)
 
 ### Removed
 

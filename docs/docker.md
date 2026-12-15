@@ -158,6 +158,12 @@ Caddy runs as a non-root user (UID 101, group 0) and listens on port 8080.
 The port can be changed via the `PORT` environment variable.
 Arbitrary user IDs (e.g. on OpenShift) are supported as long as the user is in the root group (GID 0).
 
+Responses are compressed (`zstd` and `gzip`) and access logs are written as JSON to `stdout`.
+If you need to customize server behavior (for example, adding custom HTTP headers),
+you can mount your own Caddyfile read-only at `/etc/caddy/Caddyfile`;
+the default Caddyfile disables Caddy's admin API, config persistence, and automatic HTTPS
+(TLS should be terminated in front of the container).
+
 ## Essential parts
 
 1. [Dockerfile](../Dockerfile) - contains information on how to build the image.

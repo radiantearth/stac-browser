@@ -1,4 +1,5 @@
 #!/bin/sh
+set -e
 # echo a string, handling different types
 safe_echo() {
     # $1 = value
@@ -78,6 +79,13 @@ fi
 export SB_pathPrefix="$STAC_PATH_PREFIX"
 export STAC_PATH_PREFIX
 
+PORT="${PORT:-8080}"
+if ! printf '%s' "$PORT" | grep -Eq '^[1-9][0-9]{0,4}$' || [ "$PORT" -gt 65535 ]; then
+    echo "Err: PORT must be an integer between 1 and 65535: ${PORT}" >&2
+    exit 1
+fi
+export PORT
+
 # Redirect the bare prefix to the prefix with trailing slash (e.g. /browser -> /browser/), keeping the query string.
 # Caddy substitutes STAC_PATH_PREFIX and STAC_PREFIX_REDIRECT into the Caddyfile at startup.
 barePrefix=$(printf '%s' "$STAC_PATH_PREFIX" | sed 's|/*$||')
@@ -151,7 +159,7 @@ env -0 | tr '\0' '\n' | cut -f1 -d= | grep "^SB_" | grep -v -e "^SB_CONFIG$" -e 
     done
     echo "}"
 } > "$runtime_config_tmp"
-mv -f "$runtime_config_tmp" "$runtime_config" || exit 1
+mv -f "$runtime_config_tmp" "$runtime_config"
 
 # Start the server (CMD of the Dockerfile)
 exec "$@"

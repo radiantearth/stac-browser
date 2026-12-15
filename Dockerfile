@@ -16,7 +16,8 @@ RUN npm run build
 FROM caddy:2-alpine
 ARG pathPrefix="/"
 
-RUN apk add --no-cache ca-certificates curl jq
+RUN apk upgrade --no-cache && \
+    apk add --no-cache curl jq
 
 COPY ./config.schema.json /etc/stac-browser/config.schema.json
 COPY --from=build-step --chown=101:0 /app/dist /usr/share/stac-browser
@@ -25,7 +26,10 @@ COPY --chmod=755 docker/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 # The entrypoint rewrites index.html and runtime-config.js at startup.
 # Group-writable so that it also works with arbitrary user IDs in the root group (e.g. OpenShift).
-RUN chmod g+w /usr/share/stac-browser
+RUN chmod g+w /usr/share/stac-browser && \
+    for f in index.html runtime-config.js; do \
+        if [ -f "/usr/share/stac-browser/$f" ]; then chmod g+w "/usr/share/stac-browser/$f"; fi; \
+    done
 
 ENV SB_pathPrefix="${pathPrefix}"
 # Port inside the container
