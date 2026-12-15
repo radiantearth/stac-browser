@@ -32,8 +32,6 @@ const ignoredFields = {
     'stats:catalogs',
     'stats:collections',
     'stats:items',
-    // Special handling for auth
-    'auth:schemes',
     // Special handling for the STAC Browser config
     'stac_browser'
   ],
@@ -47,8 +45,6 @@ const ignoredFields = {
     // Don't show these complex lists of coordinates: https://github.com/radiantearth/stac-browser/issues/141
     'proj:bbox',
     'proj:geometry',
-    // Special handling for auth
-    'auth:schemes',
     // Special handling for the warning of the anonymized-location extension
     'anon:warning'
   ],
@@ -67,7 +63,7 @@ const ignoredFields = {
     'table:storage_options',
     'xarray:open_kwargs',
     'xarray:storage_options',
-    // Special handling for auth and storage
+    // Listed by AssetSchemes, the schemes are shown in the metadata of the item or collection
     'auth:refs',
     'storage:refs',
     // Alternative Assets are displayed separately
