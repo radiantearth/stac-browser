@@ -51,10 +51,11 @@ function toDataUrl(blob) {
  *
  * @param {Object} store The Vuex store.
  * @param {string} url The absolute URL of the media.
+ * @param {Object|null} ref The asset or link of the media, if any.
  * @returns {boolean} `true` if an authenticated request is needed.
  */
-export function needsAuthenticatedFetch(store, url) {
-  return size(store.state.requestHeaders) > 0 && !store.getters.isExternalUrl(url);
+export function needsAuthenticatedFetch(store, url, ref = null) {
+  return size(store.getters.getRequestHeaders(url, ref)) > 0;
 }
 
 /**
@@ -88,9 +89,10 @@ export function release(store, url) {
  *
  * @param {Object} store The Vuex store.
  * @param {string} url The absolute URL of the media.
+ * @param {Object|null} ref The asset or link of the media, if any.
  * @returns {Promise<string>} The object URL (or `data:` URL) for the media.
  */
-export async function acquire(store, url) {
+export async function acquire(store, url, ref = null) {
   let entry = cache.get(url);
   if (!entry) {
     entry = {
@@ -99,6 +101,7 @@ export async function acquire(store, url) {
       promise: store
         .dispatch('request', {
           link: url,
+          ref,
           axiosOptions: { responseType: 'blob' },
           noRetry: true
         })

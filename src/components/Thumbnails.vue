@@ -6,7 +6,7 @@
         class="thumbnail-button" @click="open(thumbnail)"
       >
         <AuthImage
-          class="thumbnail" :src="thumbnail.getAbsoluteUrl()" :alt="titleOf(thumbnail)"
+          class="thumbnail" :src="thumbnail.getAbsoluteUrl()" :alt="titleOf(thumbnail)" :reference="thumbnail"
           :crossorigin="crossOriginMedia" show-broken
         />
       </button>

@@ -1,4 +1,4 @@
-import { isObject } from 'stac-js/src/utils.js';
+import { isObject, size } from 'stac-js/src/utils.js';
 import i18n from '../../i18n';
 import { mapGetters, mapState } from 'vuex';
 import { needsAuthenticatedFetch } from '../../io/media.js';
@@ -42,7 +42,7 @@ export default {
         getRequestHeaders: this.getRequestHeadersForStacLayer,
         // Adds the configured query parameters (incl. query-parameter
         // credentials) to the URLs requested by ol-stac
-        getRequestUrl: (ref, url) => this.getRequestUrl(url),
+        getRequestUrl: (ref, url) => this.getRequestUrl(url, null, false, ref),
         httpRequestFn: async (url, responseType) => {
           const response = await this.$store.dispatch('request', { link: url, axiosOptions: { responseType } });
           return response.data;
@@ -81,10 +81,8 @@ export default {
     // Returns the HTTP headers (e.g. for authentication) that ol-stac attaches
     // to the requests for the given URL. External URLs get no credentials.
     getRequestHeadersForStacLayer(ref, url) {
-      if (needsAuthenticatedFetch(this.$store, url)) {
-        return this.$store.state.requestHeaders;
-      }
-      return null;
+      const headers = this.$store.getters.getRequestHeaders(url, ref);
+      return size(headers) > 0 ? headers : null;
     },
     async createMap(element, onFocusOnly = false) {
       let projection = 'EPSG:3857';

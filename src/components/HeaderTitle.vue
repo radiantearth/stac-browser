@@ -1,6 +1,6 @@
 <template>
   <div class="header-title">
-    <AuthImage v-if="logo" :src="logo.getAbsoluteUrl()" :alt="logo.title" :title="logo.title" class="logo" />
+    <AuthImage v-if="logo" :src="logo.getAbsoluteUrl()" :reference="logo" :alt="logo.title" :title="logo.title" class="logo" />
     <span role="banner" :title="shortTitle">{{ shortTitle }}</span>
   </div>
 </template>

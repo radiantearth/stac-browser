@@ -40,6 +40,7 @@ export default {
           }
           return {
             src: t.getAbsoluteUrl(),
+            reference: t,
             alt: t.title,
             crossorigin: this.crossOriginMedia,
             width,
