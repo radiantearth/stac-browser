@@ -1,9 +1,9 @@
 <template>
   <b-alert variant="danger" show @close="$emit('close')" :dismissible="dismissible">
     <p class="message">{{ message || $t('errors.default') }}</p>
-    <dl class="error" v-if="error && error.message">
+    <dl class="error" v-if="cause">
       <dt>{{ $t('errors.labels.cause') }}</dt>
-      <dd>{{ error.message }}</dd>
+      <dd>{{ cause }}</dd>
     </dl>
     <dl class="description" v-if="description">
       <dt>{{ $t('errors.labels.reason') }}</dt>
@@ -22,6 +22,7 @@
 
 <script>
 import { defineComponent } from 'vue';
+import { getErrorMessage } from '../store/utils';
 
 export default defineComponent({
   name: 'ErrorAlert',
@@ -51,7 +52,16 @@ export default defineComponent({
       default: false
     }
   },
-  emits: ['close']
+  emits: ['close'],
+  computed: {
+    cause() {
+      if (this.error instanceof Error) {
+        // E.g. the description of a STAC API error response instead of the HTTP status code
+        return getErrorMessage(this.error);
+      }
+      return this.error?.message || null;
+    }
+  }
 });
 </script>
 
