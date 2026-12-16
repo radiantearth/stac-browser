@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Links to sortables are not listed as additional resources anymore
+
 ## [5.2.2] - 2026-12-15
 
 ### Changed
