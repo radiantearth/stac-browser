@@ -1380,7 +1380,7 @@ function getStore(config, router) {
         }
       },
       async altDownload(cx, link) {
-        const href = stacRequestOptions(cx, link).url;
+        let href = stacRequestOptions(cx, link).url;
         try {
           // Enable the loading indicator
           cx.commit('startDownload', { href });
@@ -1392,6 +1392,11 @@ function getStore(config, router) {
 
           // Only the fetch adapter of axios can stream the response
           const response = await cx.dispatch('request', { link, axiosOptions: { adapter: 'fetch', responseType: 'stream' } });
+          // A login during the request may have added credentials to the URL, the download button looks the download up by it
+          if (response.config.url !== href) {
+            cx.commit('finishDownload', href);
+            href = response.config.url;
+          }
 
           const filename = Utils.assetFilename(link, response);
           const fileStream = StreamSaver.createWriteStream(filename);

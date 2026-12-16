@@ -92,6 +92,35 @@ test.describe('Downloads', () => {
     await expect.poll(() => keys, { timeout: 15000 }).toEqual([null, 'secret']);
   });
 
+  test('a download retried after a login is tracked under the URL with the credentials', async ({ page, worker }) => {
+    const download = await openDownload(page, worker, { method: 'POST', body: { foo: 'bar' } }, {
+      authConfig: { type: 'apiKey', in: 'query', name: 'key' }
+    });
+    await worker.use(http.post(HREF, ({ request }) => {
+      if (new URL(request.url).searchParams.get('key') !== 'secret') {
+        return HttpResponse.json({ code: 401, description: 'Unauthorized' }, { status: 401 });
+      }
+      return new HttpResponse('data', { headers: { 'Content-Type': 'application/x-netcdf' } });
+    }));
+    // The download button finds its download by the URL (with credentials),
+    // but MSW can't keep a download running long enough to check the button itself
+    await page.evaluate(() => {
+      const store = document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$store;
+      window.streamedDownloads = [];
+      store.subscribe(mutation => {
+        if (mutation.type === 'startDownload' && mutation.payload.fileStream) {
+          window.streamedDownloads.push(mutation.payload.href);
+        }
+      });
+    });
+
+    await download.click();
+    await submitApiKey(page, 'secret');
+
+    await expect.poll(() => page.evaluate(() => window.streamedDownloads), { timeout: 15000 }).toEqual([`${HREF}?key=secret`]);
+    await expect.poll(() => getDownloads(page)).toEqual([]);
+  });
+
   test('a download is saved with the file name of the server', async ({ page, worker }) => {
     const download = await openDownload(page, worker, { method: 'POST', body: { foo: 'bar' } });
     await worker.use(http.post(HREF, () => new HttpResponse('data', {
