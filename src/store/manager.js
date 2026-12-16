@@ -1,3 +1,4 @@
+import { isObject } from 'stac-js/src/utils.js';
 import { Loading } from './utils';
 
 export const TRANSACTION_ITEM_CONFORMANCE = [
@@ -172,7 +173,7 @@ export default function getStore(config) {
       }
     },
     actions: {
-      async checkPermissions(cx, url) {
+      async checkPermissions(cx, { url, headers } = {}) {
         url = url ? permissionKey(url) : null;
         if (
           !url ||
@@ -191,7 +192,7 @@ export default function getStore(config) {
           // The request action restores the query parameters (e.g. credentials) that the permission key omits.
           // No login prompt (noRetry): without permissions, the management UI is just hidden.
           const response = await cx.dispatch('request', {
-            link: { href: url, method: 'OPTIONS', headers: { Accept: '*/*' } },
+            link: { href: url, method: 'OPTIONS', headers: Object.assign({}, isObject(headers) ? headers : {}, { Accept: '*/*' }) },
             noRetry: true
           }, { root: true });
           // The `Allow` header is a comma-separated list of HTTP methods, e.g. "GET, PUT, DELETE".
