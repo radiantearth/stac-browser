@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Links to sortables are not listed as additional resources anymore
+- Downloads with a request body (e.g. `POST`) send the body as JSON instead of `[object Object]`
+- Failed downloads show the error message of the server instead of a network error
 
 ## [5.2.2] - 2026-12-15
 

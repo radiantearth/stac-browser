@@ -13,7 +13,7 @@ import { STAC } from 'stac-js';
 import auth from './auth.js';
 import favorites from './favorites.js';
 import manager from './manager.js';
-import { addQueryIfNotExists, hasAuthority, isAuthenticationError, Loading, stacRequest, stacRequestOptions } from './utils';
+import { addQueryIfNotExists, getErrorMessage, hasAuthority, isAuthenticationError, Loading, stacRequest, stacRequestOptions } from './utils';
 import { getBest } from 'stac-js/src/locales';
 import { TYPES } from "../components/ApiCapabilitiesMixin";
 import BrowserStorage from "../browser-store.js";
@@ -1379,70 +1379,47 @@ function getStore(config, router) {
           cx.commit('setConformanceClasses', { url, classes: response.data.conformsTo });
         }
       },
-      async altDownload(cx, args) {
-        const { link, noRetry } = (isObject(args) && args.link) ? args : { link: args };
-        const options = stacRequestOptions(cx, link);
+      async altDownload(cx, link) {
+        let href = stacRequestOptions(cx, link).url;
         try {
           // Enable the loading indicator
-          cx.commit('startDownload', { href: options.url });
+          cx.commit('startDownload', { href });
           const StreamSaver = (await import('streamsaver-js')).default;
 
           const uri = URI(window.origin.toString());
           uri.path(`${Utils.removeTrailingSlash(cx.state.pathPrefix)}/mitm.html`);
           StreamSaver.mitm = uri.toString();
 
-          // Convert from axios to fetch
-          const axiosOptions = Object.assign({}, options);
-          const url = axiosOptions.url;
-          delete axiosOptions.url;
-          if (typeof axiosOptions.data !== 'undefined') {
-            axiosOptions.body = axiosOptions.data;
-            delete axiosOptions.data;
-          }
-          // Use fetch because stacRequest uses axios
-          // and axios doesn't support responseType: 'stream'
-          const res = await fetch(url, axiosOptions);
-          // todo: use getErrorMessage / getErrorCode instead?
-          if (res.status >= 400) {
-            if ([401, 403].includes(res.status) && !noRetry && cx.state.authConfig && !cx.getters['auth/isLoggedIn']) {
-              // Ask the user to log in and restart the download afterwards
-              cx.commit('auth/addAction', () => cx.dispatch('altDownload', { link, noRetry: true }));
-              await cx.dispatch('auth/requestLogin');
-              return;
-            }
-            let msg;
-            switch (res.status) {
-              case 401:
-                msg = i18n.global.t('errors.unauthorized');
-                break;
-              case 403:
-                msg = i18n.global.t('errors.authFailed');
-                break;
-              case 404:
-                msg = i18n.global.t('errors.notFound');
-                break;
-              case 500:
-                msg = i18n.global.t('errors.serverError');
-                break;
-              default:
-                msg = i18n.global.t('errors.networkError');
-                break;
-            }
-            throw new Error(msg);
+          // Only the fetch adapter of axios can stream the response
+          const response = await cx.dispatch('request', { link, axiosOptions: { adapter: 'fetch', responseType: 'stream' } });
+          // A login during the request may have added credentials to the URL, the download button looks the download up by it
+          if (response.config.url !== href) {
+            cx.commit('finishDownload', href);
+            href = response.config.url;
           }
 
-          const filename = Utils.assetFilename(link, res);
+          const filename = Utils.assetFilename(link, response);
           const fileStream = StreamSaver.createWriteStream(filename);
-          cx.commit('startDownload', { href: options.url, fileStream });
-          await res.body.pipeTo(fileStream);
+          cx.commit('startDownload', { href, fileStream });
+          await response.data.pipeTo(fileStream);
         } catch (error) {
           if (error instanceof DOMException && error.name === 'AbortError') {
             // When the download was aborted, we don't want to show an error
             return;
           }
-          cx.commit('showGlobalError', { error });
+          // Error responses are streamed too, read them for the error message
+          const data = error?.response?.data;
+          if (data instanceof ReadableStream) {
+            const text = await new Response(data).text().catch(() => '');
+            try {
+              error.response.data = JSON.parse(text);
+            } catch {
+              error.response.data = text;
+            }
+          }
+          cx.commit('showGlobalError', error?.isAxiosError ? { message: getErrorMessage(error), error } : { error });
         } finally {
-          cx.commit('finishDownload', options.url);
+          cx.commit('finishDownload', href);
         }
       },
     },
