@@ -8,6 +8,7 @@ const TRACE_BUFFER = 200;
 let channel = null;
 let ready = null;
 let prepareRequest = (url) => ({ url, headers: {} });
+let translate = () => null;
 
 function tracingEnabled() {
   try {
@@ -34,16 +35,21 @@ function recordTrace(trace) {
  *
  * @param {object} config
  * @param {function(string): {url: string, headers: object}} config.prepareRequest - Returns the URL and headers for a data request
+ * @param {function(string, object, number=): string} [config.translate] - Translates the texts of the API for users
  * @param {object} [config.options] - Options of the API, see DEFAULT_OPTIONS in api.js
  */
-export function connect({ prepareRequest: prepare, options = {} }) {
+export function connect({ prepareRequest: prepare, translate: translateFn, options = {} }) {
   if (typeof prepare === 'function') {
     prepareRequest = prepare;
+  }
+  if (typeof translateFn === 'function') {
+    translate = translateFn;
   }
   if (!ready) {
     const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'stac-geoparquet' });
     channel = new Channel(worker);
     channel.handle('prepareRequest', url => prepareRequest(url));
+    channel.handle('translate', (key, params, plural) => translate(key, params, plural));
     ready = channel.call('init', [options]);
   }
   return ready;
@@ -60,6 +66,16 @@ export async function request(req, signal = null) {
   const res = await channel.call('request', [req], signal);
   recordTrace(res.trace);
   return res;
+}
+
+/**
+ * Describes the files of a source for users, see StacGeoParquetApi.describe.
+ *
+ * @param {string} source
+ */
+export async function describe(source) {
+  await ready;
+  return channel.call('describe', [source]);
 }
 
 /**

@@ -1082,7 +1082,7 @@ function getStore(config, router) {
             }
             if (cx.state.stacGeoParquet && data.isCollection && !data.getApiItemsLink() && !isVirtualUrl(url)) {
               // Items that are only available in stac-geoparquet are shown through the emulated API
-              const itemsLink = getVirtualItemsLink(data, url);
+              const itemsLink = getVirtualItemsLink(data, url, i18n.global.t('stacGeoParquet.links.items'));
               if (itemsLink) {
                 data.links.push(itemsLink);
               }

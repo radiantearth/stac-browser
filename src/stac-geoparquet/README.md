@@ -60,6 +60,10 @@ Their Collections are served at `/collections` (with collection search: `bbox`, 
   They are used as long as size and ETag or Last-Modified of the file are the same (one HEAD request), and not at all without these headers.
 - Row groups are skipped with their statistics (min/max), also for sorting by one property.
 - Requests that would read more than `maxBytesPerRequest` (200 MB) are rejected with HTTP 422.
+  The compressed size of the columns is checked before reading them, so sorted and other requests that need all row groups are rejected right away.
+- Identical requests at the same time continue the same search one after another.
+- Texts for users that the API generates (description of the landing page, link titles, the 422 message) are translated by the page with the messages of STAC Browser.
+  The contents of the file are returned as they are, Collections created from the file have an empty description.
 - Requests can be aborted (STAC Browser does that when the user navigates away while a page loads).
   They stop between their steps, reads that other requests may share keep running.
 

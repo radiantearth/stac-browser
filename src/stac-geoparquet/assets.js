@@ -29,7 +29,7 @@ export function getItemParquetAssets(collection, baseUrl) {
 /**
  * Returns a link to the items of a Collection in the emulated API, if the items are only available in stac-geoparquet.
  */
-export function getVirtualItemsLink(collection, url) {
+export function getVirtualItemsLink(collection, url, title = null) {
   if (getItemParquetAssets(collection, url).length === 0) {
     return null;
   }
@@ -37,6 +37,6 @@ export function getVirtualItemsLink(collection, url) {
     rel: 'items',
     href: toVirtualUrl(url, `/collections/${encodeURIComponent(collection.id)}/items`),
     type: 'application/geo+json',
-    title: 'Items (stac-geoparquet)'
+    ...(title ? { title } : {})
   };
 }

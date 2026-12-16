@@ -98,7 +98,8 @@
       placement="bottom" :title="serviceType" teleport-to="#stac-browser"
       click focus :boundary-padding="10" strategy="fixed"
     >
-      <RootStats />
+      <StacGeoParquetInfo v-if="stacGeoParquetRoot" :url="stacGeoParquetRoot" />
+      <RootStats v-else />
     </b-popover>
     <WidgetHook id="root-end" />
   </b-container>
@@ -127,6 +128,7 @@ import Utils from './utils';
 import { API_LANGUAGE_CONFORMANCE, updateExternals } from './i18n';
 import { getBest, prepareSupported } from 'stac-js/src/locales';
 import BrowserStorage from "./browser-store";
+import { isVirtualUrl } from './stac-geoparquet/url.js';
 import Authentication from "./components/Authentication.vue";
 import Auth from './auth';
 
@@ -161,6 +163,7 @@ export default defineComponent({
     LanguageChooser: defineAsyncComponent(() => import('./components/LanguageChooser.vue')),
     Loading,
     RootStats: defineAsyncComponent(() => import('./components/RootStats.vue')),
+    StacGeoParquetInfo: defineAsyncComponent(() => import('./components/StacGeoParquetInfo.vue')),
     Sidebar: defineAsyncComponent(() => import('./components/Sidebar.vue')),
     StacLink,
     StacSource: defineAsyncComponent(() => import('./components/StacSource.vue'))
@@ -226,7 +229,14 @@ export default defineComponent({
       // todo: This gives false results for a statically hosted OGC API - Records, which may include conformance classes
       return this.getConformanceClasses().length > 0;
     },
+    stacGeoParquetRoot() {
+      const url = this.root?.getAbsoluteUrl();
+      return this.$store.state.stacGeoParquet && isVirtualUrl(url) ? url : null;
+    },
     serviceType() {
+      if (this.stacGeoParquetRoot) {
+        return 'GeoParquet';
+      }
       return this.isApi ? this.$t('index.api') : this.$t('index.catalog');
     },
     back() {

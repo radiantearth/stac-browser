@@ -87,10 +87,36 @@ export function checkAborted(trace) {
   }
 }
 
+function tooExpensive(limits) {
+  const mb = Math.round(limits.maxBytesPerRequest / 1024 / 1024);
+  return new ApiError(
+    422, 'QueryTooExpensive',
+    `This request would need to read more than ${mb} MB, please narrow it down (e.g. with a smaller area or time range)`,
+    ['stacGeoParquet.errors.tooExpensive', { mb }]
+  );
+}
+
 function guard(trace, limits) {
   checkAborted(trace);
   if (trace.counters && trace.counters.bytes > limits.maxBytesPerRequest) {
-    throw new ApiError(422, 'QueryTooExpensive', `This request would need to read more than ${Math.round(limits.maxBytesPerRequest / 1e6)} MB, please narrow it down (e.g. with a smaller area or time range)`);
+    throw tooExpensive(limits);
+  }
+}
+
+// Rejects reads before they start if they would exceed the limit, estimated with the compressed column sizes
+function expectBytes(trace, limits, file, groups, columns) {
+  checkAborted(trace);
+  if (file.whole) {
+    return;
+  }
+  let bytes = 0;
+  for (const g of groups) {
+    for (const name of columns) {
+      bytes += g.sizes[name] || 0;
+    }
+  }
+  if ((trace.counters?.bytes || 0) + bytes > limits.maxBytesPerRequest) {
+    throw tooExpensive(limits);
   }
 }
 
@@ -125,12 +151,20 @@ export class SearchState {
     this.groupIndex = 0;
     this.done = false;
     this.total = undefined;
+    this.pending = Promise.resolve();
   }
 
   /**
    * Makes sure that the matches up to `count` are known (or all if the search is sorted).
+   * Concurrent requests for the same search run one after another, as they continue the same scan.
    */
-  async ensure(count, trace, limits) {
+  ensure(count, trace, limits) {
+    const run = this.pending.then(() => this.ensureNow(count, trace, limits));
+    this.pending = run.catch(() => {});
+    return run;
+  }
+
+  async ensureNow(count, trace, limits) {
     if (this.sortby.length > 0) {
       if (!this.kept || (!this.done && count > this.kept)) {
         await this.sortAll(trace, limits, Math.max(1000, count * 2));
@@ -232,9 +266,11 @@ export class SearchState {
     }
     // A batch of row groups is scanned in parallel, their candidates are queued in file order
     const batch = this.candidates.slice(this.groupIndex, this.groupIndex + limits.parallelReads);
-    this.groupIndex += batch.length;
+    expectBytes(trace, limits, file, batch, this.columns);
     const fileIndex = this.fileIndex;
     const results = await Promise.all(batch.map(g => this.groupCandidates(file, g, trace, limits)));
+    // Only advanced after the batch was read, so that a failed or aborted read doesn't lose row groups
+    this.groupIndex += batch.length;
     results.forEach(({ candidates }, i) => {
       if (candidates.length > 0) {
         this.queue.push({ fileIndex, file, g: batch[i], candidates, pos: 0 });
@@ -248,7 +284,7 @@ export class SearchState {
   async resolveQueued(needed, trace, limits) {
     const entry = this.queue[0];
     const chunk = entry.candidates.slice(entry.pos, entry.pos + Math.max(needed, 1));
-    const matched = await this.resolve(entry.file, entry.g, chunk, trace);
+    const matched = await this.resolve(entry.file, entry.g, chunk, trace, limits);
     // Only advanced after the chunk was resolved, so that a failed read doesn't lose candidates
     entry.pos += chunk.length;
     if (entry.pos >= entry.candidates.length) {
@@ -297,7 +333,7 @@ export class SearchState {
    * Returns the indices (within the row group) of the candidates that match:
    * candidates that overlap the edge of the search box are checked with their geometry.
    */
-  async resolve(file, g, candidates, trace) {
+  async resolve(file, g, candidates, trace, limits) {
     const matched = new Set(candidates.filter(c => c.relation === 'within').map(c => c.i));
     const pending = candidates.filter(c => c.relation === 'partial').map(c => c.i);
     if (pending.length === 0) {
@@ -315,6 +351,9 @@ export class SearchState {
       else {
         runs.push([i, i]);
       }
+    }
+    if (!byPage) {
+      expectBytes(trace, limits, file, [g], ['geometry']);
     }
     trace.count('geometriesChecked', pending.length);
     await Promise.all(runs.map(async ([from, to]) => {
@@ -334,7 +373,7 @@ export class SearchState {
    */
   async scanGroup(file, g, onMatch, trace, limits, extraColumns = []) {
     const { rows, candidates } = await this.groupCandidates(file, g, trace, limits, extraColumns);
-    const matched = await this.resolve(file, g, candidates, trace);
+    const matched = await this.resolve(file, g, candidates, trace, limits);
     for (const c of candidates) {
       if (matched.has(c.i)) {
         trace.count('rowsMatched');
@@ -417,6 +456,7 @@ export class SearchState {
             }
             return !skip;
           });
+          expectBytes(trace, limits, file, batch, [fields[0]]);
           // Batches one after another, so that the next batch can be pruned with the top so far
           // eslint-disable-next-line no-await-in-loop
           await Promise.all(batch.map(async g => {
@@ -430,6 +470,8 @@ export class SearchState {
         total = this.dataset.files.length === 1 ? file.numRows : undefined;
       }
       else {
+        // All row groups are needed, so the request can be rejected right away
+        expectBytes(trace, limits, file, groups, [...new Set([...this.columns, ...fields])]);
         // eslint-disable-next-line no-await-in-loop
         await inParallel(groups, limits.parallelReads, g => this.scanGroup(file, g, (row, index) => add([fields.map(name => sortValue(row[name])), f, index]), trace, limits, fields));
       }

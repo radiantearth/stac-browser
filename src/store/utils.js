@@ -62,13 +62,26 @@ function prepareDataRequest(cx, url) {
   return { url: options.url, headers };
 }
 
+// Configuration of the stac-geoparquet client: data requests follow the same rules as other requests,
+// texts for users are translated with the messages of the UI
+export function stacGeoParquetConfig(cx) {
+  return {
+    prepareRequest: url => prepareDataRequest(cx, url),
+    translate: (key, params = {}, plural = undefined) => {
+      const numberFormat = new Intl.NumberFormat(cx.state.uiLanguage || undefined);
+      const formatted = Object.fromEntries(Object.entries(params || {}).map(([k, v]) => [k, typeof v === 'number' ? numberFormat.format(v) : v]));
+      return plural === undefined ? i18n.global.t(key, formatted) : i18n.global.t(key, formatted, plural);
+    }
+  };
+}
+
 export async function stacRequest(cx, link, checkPermissions = false, axiosOptions = {}) {
   // Get options
   const options = stacRequestOptions(cx, link);
   if (cx.state.stacGeoParquet && isVirtualUrl(options.url)) {
     // Answered by the emulated STAC API for stac-geoparquet, loaded on first use
     const { axiosAdapter } = await import('../stac-geoparquet/client.js');
-    options.adapter = axiosAdapter({ prepareRequest: url => prepareDataRequest(cx, url) });
+    options.adapter = axiosAdapter(stacGeoParquetConfig(cx));
     checkPermissions = false;
   }
   // Execute the request

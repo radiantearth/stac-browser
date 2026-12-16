@@ -35,7 +35,20 @@ test.describe('stac-geoparquet', () => {
   test('a parquet file is redirected to the emulated API and lists its collection', async ({ page, worker }) => {
     await openFile(page, worker);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('items');
+    await expect(page.getByText(`stac-geoparquet file with ${ITEM_COUNT} Items`)).toBeVisible();
     await expect(page.getByRole('link', { name: COLLECTION_ID }).first()).toBeVisible();
+  });
+
+  test('the header shows details about the file instead of the API', async ({ page, worker }) => {
+    await openFile(page, worker);
+    const button = page.locator('#popover-root-btn');
+    await expect(button).toHaveText('GeoParquet');
+    await button.click();
+    const popover = page.locator('#popover-root');
+    // The file, not the virtual URL of the emulated API
+    await expect(popover.getByRole('textbox')).toHaveValue(FILE_URL);
+    await expect(popover).toContainText(String(ITEM_COUNT));
+    await expect(popover).toContainText('eo:cloud_cover');
   });
 
   test('the collection lists its items and the item page shows the full item', async ({ page, worker }) => {
@@ -78,9 +91,14 @@ test.describe('stac-geoparquet', () => {
     const missing = await request(page, `${API}/collections/${COLLECTION_ID}/items/nope`);
     expect(missing.status).toBe(404);
 
+    // Identical requests at the same time continue the same search
+    const same = `${API}/search?limit=2&datetime=2024-01-05T00:00:00Z/2024-01-30T00:00:00Z`;
+    const results = await Promise.all([request(page, same), request(page, same)]);
+    expect(results.map(r => r.data.features.map(f => f.id))).toEqual([['item-4', 'item-5'], ['item-4', 'item-5']]);
+
     const queryables = await request(page, `${API}/queryables`);
-    expect(queryables.data.properties['eo:cloud_cover']).toMatchObject({ type: 'number', minimum: 0, maximum: ITEM_COUNT - 1 });
-    expect(queryables.data.properties.datetime).toMatchObject({ type: 'string', format: 'date-time' });
+    expect(queryables.data.properties['eo:cloud_cover']).toEqual({ type: 'number', minimum: 0, maximum: ITEM_COUNT - 1 });
+    expect(queryables.data.properties.datetime).toEqual({ type: 'string', format: 'date-time' });
   });
 
   test('collections with a collection-mirror asset show their items', async ({ page, worker }) => {

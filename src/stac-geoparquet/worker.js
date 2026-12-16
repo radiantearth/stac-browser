@@ -27,9 +27,16 @@ async function dataFetch(url, init = {}) {
   return fetch(p.url || url, { ...init, headers });
 }
 
+// Texts for users are translated by the page, which has the messages
+function translate(key, params, plural) {
+  return channel.call('translate', [key, params, plural]);
+}
+
 channel.handle('init', options => {
-  api = new StacGeoParquetApi({ fetch: dataFetch, options });
+  api = new StacGeoParquetApi({ fetch: dataFetch, translate, options });
   return true;
 });
 
 channel.handle('request', (request, signal) => api.handle(request, signal));
+
+channel.handle('describe', source => api.describe(source));

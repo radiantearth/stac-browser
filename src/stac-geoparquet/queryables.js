@@ -32,9 +32,12 @@ function range(file, name) {
 }
 
 /**
- * Returns the properties of the queryables (JSON Schema) for the columns of a file.
+ * Returns the properties of the queryables (JSON Schema) for the columns of a dataset.
+ * The schema is the one of the first file, the statistics are only used if it's the only file.
  */
-export function queryableProperties(file) {
+export function queryableProperties(dataset) {
+  const file = dataset.schemaFile;
+  const single = dataset.files.length === 1;
   const properties = {};
   for (const [name, info] of file.columns) {
     if (SKIP.has(name)) {
@@ -45,11 +48,10 @@ export function queryableProperties(file) {
       continue;
     }
     // Columns without any value according to the statistics (e.g. proj:epsg as null type)
-    if (file.groups.length > 0 && file.groups.every(g => g.stats[name]?.nullCount === g.rowEnd - g.rowStart)) {
+    if (single && file.groups.length > 0 && file.groups.every(g => g.stats[name]?.nullCount === g.rowEnd - g.rowStart)) {
       continue;
     }
-    schema.title = name;
-    if (schema.type === 'number' || schema.type === 'integer') {
+    if (single && (schema.type === 'number' || schema.type === 'integer')) {
       const r = range(file, name);
       if (r) {
         // Parquet statistics store 0 as -0 for minimums
@@ -65,11 +67,11 @@ export function queryableProperties(file) {
 /**
  * Columns that can be sorted by: scalar values.
  */
-export function sortableProperties(file) {
+export function sortableProperties(dataset) {
   const properties = {};
-  for (const [name, schema] of Object.entries(queryableProperties(file))) {
+  for (const [name, schema] of Object.entries(queryableProperties(dataset))) {
     if (schema.type !== 'array') {
-      properties[name] = { title: schema.title, type: schema.type, ...(schema.format ? { format: schema.format } : {}) };
+      properties[name] = { type: schema.type, ...(schema.format ? { format: schema.format } : {}) };
     }
   }
   return properties;

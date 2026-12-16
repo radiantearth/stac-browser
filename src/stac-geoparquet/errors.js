@@ -1,13 +1,20 @@
 export class ApiError extends Error {
 
-  constructor(status, code, description) {
+  /**
+   * @param {number} status
+   * @param {string} code
+   * @param {string} description - English description
+   * @param {Array|null} [text] - Key and parameters of the translated description for users
+   */
+  constructor(status, code, description, text = null) {
     super(description);
     this.status = status;
     this.code = code;
+    this.text = text;
   }
 
-  toJSON() {
-    return { code: this.code, description: this.message };
+  toJSON(description = this.message) {
+    return { code: this.code, description };
   }
 
 }
