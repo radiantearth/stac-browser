@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The management action "Add Item" is also shown if a collection is opened directly and `transactionsRequirePreflight` is enabled
+- Links to sortables are not listed as additional resources anymore
 
 ## [5.2.2] - 2026-12-15
 

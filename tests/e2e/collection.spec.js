@@ -55,6 +55,21 @@ test.describe('Collection Metadata', () => {
     await expect(page.getByText(new RegExp(start))).toBeVisible();
   });
 
+  test('API - sortables and queryables links are not listed as additional resources', async ({ page, worker }) => {
+    const { api, collection } = createAPI();
+    collection.addLink({ rel: 'http://www.opengis.net/def/rel/ogc/1.0/sortables', href: `${collection.getAbsoluteUrl()}/sortables`, type: 'application/schema+json' });
+    collection.addLink({ rel: 'http://www.opengis.net/def/rel/ogc/1.0/queryables', href: `${collection.getAbsoluteUrl()}/queryables`, type: 'application/schema+json' });
+    collection.addLink({ rel: 'describedby', href: 'https://stac.example/docs.html', type: 'text/html', title: 'Documentation' });
+    await api.createServer(worker);
+
+    await page.goto(collection.getBrowserPath());
+    await waitForBrowserReady(page);
+
+    await expect(page.getByRole('link', { name: /Documentation/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /sortables/i })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /queryables/i })).toHaveCount(0);
+  });
+
   // Regression test for https://github.com/radiantearth/stac-browser/issues/954
   // An open-ended temporal extent ("{0} until present") dropped its start date in
   // non-English languages because interpolation values were passed to vue-i18n as
