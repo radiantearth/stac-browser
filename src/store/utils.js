@@ -58,7 +58,7 @@ export async function stacRequest(cx, link, checkPermissions = false, axiosOptio
   if (checkPermissions) {
     // Don't await this dispatch, we don't want to block the request for permissions check
     // STAC Browser will react on the permissions check through the reactivity
-    cx.dispatch('manager/checkPermissions', options);
+    cx.dispatch('manager/checkPermissions', options.url);
   }
   return response;
 }
