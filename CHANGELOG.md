@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Support for an additional language: Dutch
+- Experimental support for stac-geoparquet files, shown and searchable like a STAC API (option `stacGeoParquet`, disabled by default)
+- Asset action `StacGeoParquet` to browse the items of stac-geoparquet assets
 
 ### Changed
 

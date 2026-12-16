@@ -109,6 +109,9 @@
     "showFavorites": {
       "type": "boolean"
     },
+    "stacGeoParquet": {
+      "type": "boolean"
+    },
     "defaultItemSort": {
       "type": ["string", "null"]
     },

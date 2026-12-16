@@ -1,6 +1,7 @@
 import axios from "axios";
 import { hasText, isObject, size } from 'stac-js/src/utils.js';
 import i18n from '../i18n';
+import { isVirtualUrl } from '../stac-geoparquet/url.js';
 
 export class Loading {
 
@@ -49,9 +50,27 @@ export function stacRequestOptions(cx, link) {
   };
 }
 
+// URL and headers for the data requests of the stac-geoparquet worker, same rules as for other requests
+function prepareDataRequest(cx, url) {
+  const options = stacRequestOptions(cx, url);
+  const headers = {};
+  for (const [key, value] of Object.entries(options.headers || {})) {
+    if (hasText(value)) {
+      headers[key] = value;
+    }
+  }
+  return { url: options.url, headers };
+}
+
 export async function stacRequest(cx, link, checkPermissions = false, axiosOptions = {}) {
   // Get options
   const options = stacRequestOptions(cx, link);
+  if (cx.state.stacGeoParquet && isVirtualUrl(options.url)) {
+    // Answered by the emulated STAC API for stac-geoparquet, loaded on first use
+    const { axiosAdapter } = await import('../stac-geoparquet/client.js');
+    options.adapter = axiosAdapter({ prepareRequest: url => prepareDataRequest(cx, url) });
+    checkPermissions = false;
+  }
   // Execute the request
   const response = await axios(Object.assign(options, axiosOptions));
   // Check permissions via OPTIONS if requested

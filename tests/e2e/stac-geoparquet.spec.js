@@ -1,0 +1,129 @@
+/**
+ * stac-geoparquet: files are shown and searched through the emulated STAC API (option stacGeoParquet).
+ */
+import { test, expect } from './fixtures.js';
+import { configureBrowser, waitForBrowserReady } from './helpers.js';
+import StaticCatalog from '../fixtures/instances/static.js';
+import { COLLECTION_ID, COLLECTIONS_FILE_URL, createCollectionsParquet, FILE_URL, ITEM_COUNT, parquetHandlers } from '../fixtures/stac-geoparquet.js';
+
+const FILE_PATH = '/external/stac.example/data/items.parquet';
+const API = `${FILE_URL}/~`;
+
+// Sends a request through the store, like STAC Browser does for any API
+function request(page, url) {
+  return page.evaluate(async (target) => {
+    const store = document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$store;
+    try {
+      const response = await store.dispatch('request', target);
+      return { status: response.status, data: response.data };
+    } catch (error) {
+      return { status: error.response?.status, data: error.response?.data };
+    }
+  }, url);
+}
+
+async function openFile(page, worker) {
+  await configureBrowser(page, { stacGeoParquet: true });
+  await worker.use(...parquetHandlers());
+  await page.goto(FILE_PATH);
+  await expect(page).toHaveURL(/items\.parquet\/~\/$/);
+  await waitForBrowserReady(page);
+}
+
+test.describe('stac-geoparquet', () => {
+
+  test('a parquet file is redirected to the emulated API and lists its collection', async ({ page, worker }) => {
+    await openFile(page, worker);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('items');
+    await expect(page.getByRole('link', { name: COLLECTION_ID }).first()).toBeVisible();
+  });
+
+  test('the collection lists its items and the item page shows the full item', async ({ page, worker }) => {
+    await openFile(page, worker);
+    await page.goto(`${FILE_PATH}/~/collections/${COLLECTION_ID}`);
+    await waitForBrowserReady(page);
+    await expect(page.getByRole('heading', { name: COLLECTION_ID, level: 1 })).toBeVisible();
+    await expect(page.locator('.items')).toContainText(String(ITEM_COUNT));
+    await page.getByRole('link', { name: 'item-0', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'item-0', level: 1 })).toBeVisible();
+    await expect(page.locator('.assets')).toContainText('data');
+    await expect(page.getByRole('link', { name: 'Original STAC Item' })).toHaveAttribute('href', '/external/stac.example/items/item-0.json');
+  });
+
+  test('item search: paging, filters, sorting and errors', async ({ page, worker }) => {
+    await openFile(page, worker);
+
+    const page1 = await request(page, `${API}/collections/${COLLECTION_ID}/items?limit=12`);
+    expect(page1.status).toBe(200);
+    expect(page1.data.numberMatched).toBe(ITEM_COUNT);
+    expect(page1.data.features.map(f => f.id).slice(0, 2)).toEqual(['item-0', 'item-1']);
+    const next = page1.data.links.find(l => l.rel === 'next');
+    const page2 = await request(page, next.href);
+    expect(page2.data.features[0].id).toBe('item-12');
+
+    const ids = async (query) => (await request(page, `${API}/search?limit=100&${query}`)).data.features.map(f => f.id);
+    // The search box crosses the antimeridian, like item-0
+    expect(await ids('bbox=170,-10,-170,10')).toEqual(['item-0']);
+    // Only touches the geometry of item-1 near its corner
+    expect(await ids('bbox=-139.5,0.5,-139,2')).toEqual(['item-1']);
+    expect(await ids('bbox=-131,2,-129,3')).toEqual([]);
+    expect(await ids('datetime=2024-01-03T00:00:00Z/2024-01-04T23:59:59Z')).toEqual(['item-2', 'item-3']);
+    expect(await ids(`filter=${encodeURIComponent('"eo:cloud_cover" < 3')}`)).toEqual(['item-0', 'item-1', 'item-2']);
+    expect(await ids(`filter=${encodeURIComponent("platform = 'odd' AND \"eo:cloud_cover\" BETWEEN 20 AND 24")}`)).toEqual(['item-21', 'item-23']);
+    expect(await ids('ids=item-5,item-7')).toEqual(['item-5', 'item-7']);
+    expect((await ids('sortby=-datetime')).slice(0, 2)).toEqual(['item-29', 'item-28']);
+
+    const invalid = await request(page, `${API}/search?filter=${encodeURIComponent('unknown = 1')}`);
+    expect(invalid.status).toBe(400);
+    const missing = await request(page, `${API}/collections/${COLLECTION_ID}/items/nope`);
+    expect(missing.status).toBe(404);
+
+    const queryables = await request(page, `${API}/queryables`);
+    expect(queryables.data.properties['eo:cloud_cover']).toMatchObject({ type: 'number', minimum: 0, maximum: ITEM_COUNT - 1 });
+    expect(queryables.data.properties.datetime).toMatchObject({ type: 'string', format: 'date-time' });
+  });
+
+  test('collections with a collection-mirror asset show their items', async ({ page, worker }) => {
+    const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
+    const collection = catalog.addCollection({ url: 'https://stac.example/collection.json' });
+    collection.data.assets.items = { href: FILE_URL, type: 'application/vnd.apache.parquet', roles: ['collection-mirror'] };
+    await catalog.createServer(worker);
+    await worker.use(...parquetHandlers());
+    await configureBrowser(page, { stacGeoParquet: true });
+
+    await page.goto(collection.getBrowserPath());
+    await waitForBrowserReady(page);
+    await expect(page.getByRole('link', { name: 'item-0', exact: true }).first()).toBeVisible();
+    await expect(page.locator('.items')).toContainText(String(ITEM_COUNT));
+  });
+
+  test('files with collections list them, with collection search and links to their items', async ({ page, worker }) => {
+    await configureBrowser(page, { stacGeoParquet: true });
+    await worker.use(...parquetHandlers(), ...parquetHandlers(COLLECTIONS_FILE_URL, createCollectionsParquet()));
+    await page.goto('/external/stac.example/data/collections.parquet');
+    await expect(page).toHaveURL(/collections\.parquet\/~\/$/);
+    await waitForBrowserReady(page);
+    await expect(page.getByRole('link', { name: 'Items in stac-geoparquet' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Another collection' }).first()).toBeVisible();
+
+    const collectionsApi = `${COLLECTIONS_FILE_URL}/~`;
+    const ids = async (query) => (await request(page, `${collectionsApi}/collections?${query}`)).data.collections.map(c => c.id);
+    expect(await ids('q=north')).toEqual(['other']);
+    expect(await ids('bbox=12,52,13,53')).toEqual(['other']);
+    expect(await ids('datetime=2024-01-05T00:00:00Z/2024-01-06T00:00:00Z')).toEqual([COLLECTION_ID]);
+    const landing = await request(page, `${collectionsApi}/`);
+    expect(landing.data.links.filter(l => l.rel === 'child').map(l => l.href)).toEqual(['https://stac.example/catalog.json']);
+
+    await page.getByRole('link', { name: 'Items in stac-geoparquet' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Items in stac-geoparquet', level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'item-0', exact: true }).first()).toBeVisible();
+  });
+
+  test('without the option, parquet files are not handled', async ({ page, worker }) => {
+    await worker.use(...parquetHandlers());
+    await page.goto(FILE_PATH);
+    await waitForBrowserReady(page);
+    await expect(page).not.toHaveURL(/\/~\//);
+  });
+
+});

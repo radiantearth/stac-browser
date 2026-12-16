@@ -204,6 +204,7 @@ import { formatPropertyKey } from '../models/cql2/queryable';
 import CqlLogicalOperator, { CqlNot } from '../models/cql2/operators/logical';
 import { fetchQueryablesForLink, fetchSchemaProperties } from '../search-schemas';
 import { FILTER_FIELDS } from '../store/modules/search';
+import { isVirtualUrl } from '../stac-geoparquet/url.js';
 
 function getDefaults() {
   return {
@@ -348,6 +349,10 @@ export default defineComponent({
       return toMethodMap(this.searchLink);
     },
     canShowExampleCode() {
+      // The emulated API for stac-geoparquet only exists in the browser
+      if (Object.values(this.codeExampleSearchLinks).some(link => isVirtualUrl(link.href))) {
+        return false;
+      }
       return Object.keys(this.codeExampleSearchLinks).length > 0;
     },
     codeExampleQuery() {

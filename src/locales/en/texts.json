@@ -1,5 +1,6 @@
 {
   "actions": {
+    "browseStacGeoParquet": "Browse items",
     "openIn": "Open in {service}"
   },
   "additionalActions": "Additional Actions",
@@ -426,6 +427,7 @@
       "switch": "Switch the language"
     },
     "locatedAt": "The STAC metadata file is located at:",
+    "locatedInStacGeoParquet": "The STAC metadata is read from stac-geoparquet:",
     "manage": "Manage",
     "share": {
       "bsky": "Bluesky",

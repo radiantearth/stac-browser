@@ -1,0 +1,15 @@
+{
+  "name": "stac-geoparquet-benchmarks",
+  "private": true,
+  "type": "module",
+  "description": "Benchmarks for reading stac-geoparquet in the browser",
+  "scripts": {
+    "bench": "node run.js"
+  },
+  "dependencies": {
+    "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
+    "hyparquet": "1.35.1",
+    "hyparquet-compressors": "1.1.5",
+    "stac-wasm": "0.1.0"
+  }
+}

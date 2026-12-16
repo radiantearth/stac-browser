@@ -1,0 +1,395 @@
+// Parquet access through hyparquet: range reads with a shared LRU cache, metadata, statistics and rows.
+import { parquetMetadata, parquetRead, parquetReadObjects, parquetSchema } from 'hyparquet';
+import { compressors } from 'hyparquet-compressors';
+import { ApiError } from './errors.js';
+import { PersistentCache } from './persistent.js';
+import { NO_TRACE } from './trace.js';
+
+const FOOTER_FETCH = 512 * 1024;
+
+const utf8 = new TextDecoder('utf-8', { fatal: true });
+
+const parsers = {
+  // hyparquet decodes all byte arrays as UTF-8 by default, also binary data such as WKB in proj:geometry.
+  // Byte arrays that are no valid UTF-8 stay bytes.
+  stringFromBytes: bytes => {
+    try {
+      return utf8.decode(bytes);
+    } catch {
+      return bytes;
+    }
+  }
+};
+
+const msParsers = {
+  ...parsers,
+  timestampFromMilliseconds: v => Number(v),
+  timestampFromMicroseconds: v => Number(v / 1000n),
+  timestampFromNanoseconds: v => Number(v / 1000000n)
+};
+
+/**
+ * Byte ranges shared by all reads, least recently used ranges are dropped first.
+ */
+export class RangeCache {
+
+  constructor(maxBytes) {
+    this.maxBytes = maxBytes;
+    this.bytes = 0;
+    this.entries = new Map();
+  }
+
+  get(key) {
+    const entry = this.entries.get(key);
+    if (entry) {
+      this.entries.delete(key);
+      this.entries.set(key, entry);
+    }
+    return entry;
+  }
+
+  set(key, promise, size) {
+    this.entries.set(key, { promise, size });
+    this.bytes += size;
+    for (const [k, e] of this.entries) {
+      if (this.bytes <= this.maxBytes) {
+        break;
+      }
+      this.entries.delete(k);
+      this.bytes -= e.size;
+    }
+  }
+
+  delete(key) {
+    const entry = this.entries.get(key);
+    if (entry) {
+      this.entries.delete(key);
+      this.bytes -= entry.size;
+    }
+  }
+
+}
+
+function describe(node) {
+  const el = node.element;
+  const logical = el.logical_type?.type;
+  if (logical === 'LIST' || el.converted_type === 'LIST') {
+    const element = node.children[0]?.children?.[0] ?? node.children[0];
+    return { kind: 'array', items: element ? describe(element) : { kind: 'unknown' } };
+  }
+  if (logical === 'MAP' || el.converted_type === 'MAP' || el.converted_type === 'MAP_KEY_VALUE') {
+    return { kind: 'object' };
+  }
+  if (node.children.length > 0) {
+    return { kind: 'object', fields: node.children.map(c => c.element.name) };
+  }
+  if (logical === 'TIMESTAMP' || el.converted_type === 'TIMESTAMP_MILLIS' || el.converted_type === 'TIMESTAMP_MICROS') {
+    return { kind: 'datetime' };
+  }
+  if (logical === 'DATE' || el.converted_type === 'DATE') {
+    return { kind: 'date' };
+  }
+  if (logical === 'GEOMETRY' || logical === 'GEOGRAPHY') {
+    return { kind: 'geometry' };
+  }
+  switch (el.type) {
+    case 'BOOLEAN':
+      return { kind: 'boolean' };
+    case 'INT32':
+    case 'INT64':
+    case 'INT96':
+      return { kind: 'integer' };
+    case 'FLOAT':
+    case 'DOUBLE':
+      return { kind: 'number' };
+    case 'BYTE_ARRAY':
+    case 'FIXED_LEN_BYTE_ARRAY':
+      if (logical === 'STRING' || el.converted_type === 'UTF8' || logical === 'ENUM' || el.converted_type === 'ENUM') {
+        return { kind: 'string' };
+      }
+      if (logical === 'JSON' || el.converted_type === 'JSON') {
+        return { kind: 'json' };
+      }
+      return { kind: 'binary' };
+    default:
+      return { kind: 'unknown' };
+  }
+}
+
+function statValue(v) {
+  if (v instanceof Date) {
+    return v.getTime();
+  }
+  if (typeof v === 'bigint') {
+    return Number(v);
+  }
+  return v;
+}
+
+export class ParquetFile {
+
+  constructor(url, io, options) {
+    this.url = url;
+    this.io = io;
+    this.options = options;
+    this.byteLength = null;
+    this.metadata = null;
+    this.whole = null;
+  }
+
+  async open(trace = NO_TRACE) {
+    const stat = await this.io.stat(this.url, trace);
+    this.byteLength = stat.length;
+    // Footers and small files are kept across page loads while the file doesn't change
+    const key = stat.version ? `${this.url}|${stat.length}|${stat.version}` : null;
+    if (this.byteLength <= this.options.wholeFileBytes) {
+      // Small files are read at once, all requests are served from memory
+      this.whole = await this.persisted('file', key, () => this.fetchRange(0, this.byteLength, trace), trace);
+      this.metadata = parquetMetadata(this.whole);
+    }
+    else {
+      const footer = await this.persisted('footer', key, () => trace.phase('footer', () => this.readFooter(trace)), trace);
+      this.metadata = parquetMetadata(footer);
+    }
+    const schema = parquetSchema(this.metadata);
+    this.columns = new Map(schema.children.map(node => [node.element.name, describe(node)]));
+    this.numRows = Number(this.metadata.num_rows);
+    this.kv = Object.fromEntries((this.metadata.key_value_metadata || []).map(kv => [kv.key, kv.value]));
+    let rowStart = 0;
+    this.groups = this.metadata.row_groups.map((rg, index) => {
+      const rows = Number(rg.num_rows);
+      const stats = {};
+      for (const chunk of rg.columns) {
+        const md = chunk.meta_data;
+        const s = md?.statistics;
+        if (!md || !s) {
+          continue;
+        }
+        const min = s.min_value ?? s.min;
+        const max = s.max_value ?? s.max;
+        stats[md.path_in_schema.join('.')] = {
+          min: statValue(min),
+          max: statValue(max),
+          nullCount: s.null_count === undefined ? undefined : Number(s.null_count)
+        };
+      }
+      // Columns with offset index can be read page by page, others only as complete column chunks
+      const offsetIndex = new Set(rg.columns.filter(c => c.offset_index_offset !== undefined).map(c => c.meta_data?.path_in_schema[0]));
+      // Compressed bytes per top-level column
+      const sizes = {};
+      for (const c of rg.columns) {
+        const name = c.meta_data?.path_in_schema[0];
+        if (name) {
+          sizes[name] = (sizes[name] || 0) + Number(c.meta_data.total_compressed_size);
+        }
+      }
+      const group = { index, rowStart, rowEnd: rowStart + rows, stats, offsetIndex, sizes };
+      rowStart += rows;
+      return group;
+    });
+    return this;
+  }
+
+  hasColumn(name) {
+    return this.columns.has(name);
+  }
+
+  async persisted(type, key, read, trace) {
+    const hit = await this.io.persistent.get(type, key);
+    if (hit) {
+      trace.count('persistentHits');
+      return hit;
+    }
+    const buffer = await read();
+    this.io.persistent.put(type, key, buffer);
+    return buffer;
+  }
+
+  /**
+   * Reads the end of the file with the metadata: the last 512 KB, and more if the metadata is larger.
+   */
+  async readFooter(trace) {
+    const size = Math.min(FOOTER_FETCH, this.byteLength);
+    let tail = await this.fetchRange(this.byteLength - size, this.byteLength, trace);
+    const view = new DataView(tail);
+    const magic = String.fromCharCode(...new Uint8Array(tail, tail.byteLength - 4, 4));
+    if (tail.byteLength < 8 || magic !== 'PAR1') {
+      throw new ApiError(422, 'UnsupportedSource', `${this.url} is not a Parquet file`);
+    }
+    const needed = view.getUint32(tail.byteLength - 8, true) + 8;
+    if (needed > this.byteLength) {
+      throw new ApiError(422, 'UnsupportedSource', `${this.url} is not a valid Parquet file`);
+    }
+    if (needed > tail.byteLength) {
+      const head = await this.fetchRange(this.byteLength - needed, this.byteLength - size, trace);
+      const merged = new Uint8Array(needed);
+      merged.set(new Uint8Array(head), 0);
+      merged.set(new Uint8Array(tail), head.byteLength);
+      tail = merged.buffer;
+    }
+    return tail.slice(tail.byteLength - needed);
+  }
+
+  fetchRange(start, end, trace) {
+    const key = `${this.url}#${start}-${end}`;
+    const cache = this.io.cache;
+    const hit = cache.get(key);
+    if (hit) {
+      trace.count('cacheHits');
+      return hit.promise;
+    }
+    const promise = new Promise((resolve, reject) => {
+      this.batch = this.batch || [];
+      this.batch.push({ start, end, resolve, reject, trace });
+      if (this.batch.length === 1) {
+        // Ranges requested at the same time are fetched together
+        setTimeout(() => this.flush(), 0);
+      }
+    });
+    cache.set(key, promise, end - start);
+    promise.catch(() => cache.delete(key));
+    return promise;
+  }
+
+  /**
+   * Fetches the pending ranges, ranges that are close to each other with one request
+   * (fewer round trips, e.g. for single rows read through the offset index).
+   */
+  flush() {
+    const pending = this.batch.sort((a, b) => a.start - b.start);
+    this.batch = [];
+    const groups = [];
+    for (const r of pending) {
+      const last = groups[groups.length - 1];
+      if (last && r.start - last.end <= this.options.coalesceGap && Math.max(last.end, r.end) - last.start <= this.options.coalesceMax) {
+        last.end = Math.max(last.end, r.end);
+        last.ranges.push(r);
+      }
+      else {
+        groups.push({ start: r.start, end: r.end, ranges: [r] });
+      }
+    }
+    for (const g of groups) {
+      this.io.fetchRange(this.url, g.start, g.end, g.ranges[0].trace).then(buffer => {
+        for (const r of g.ranges) {
+          r.resolve(buffer.slice(r.start - g.start, r.end - g.start));
+        }
+      }, error => {
+        for (const r of g.ranges) {
+          r.reject(error);
+        }
+      });
+    }
+  }
+
+  asyncBuffer(trace = NO_TRACE) {
+    return {
+      byteLength: this.byteLength,
+      slice: (start, end = this.byteLength) => {
+        if (this.whole) {
+          return this.whole.slice(start, end);
+        }
+        return this.fetchRange(start, end, trace);
+      }
+    };
+  }
+
+  readOptions(trace) {
+    return { file: this.asyncBuffer(trace), metadata: this.metadata, compressors, parsers, useOffsetIndex: true };
+  }
+
+  /**
+   * Reads rows as objects. Columns that don't exist are ignored.
+   */
+  readRows(rowStart, rowEnd, columns, trace = NO_TRACE) {
+    const cols = columns ? columns.filter(c => this.columns.has(c)) : undefined;
+    trace.count('rowGroupsRead', this.groups.filter(g => g.rowStart < rowEnd && g.rowEnd > rowStart).length);
+    return trace.phase('read', () => parquetReadObjects({ ...this.readOptions(trace), columns: cols, rowStart, rowEnd }));
+  }
+
+  /**
+   * Reads one top-level column of a row range, timestamps as milliseconds.
+   */
+  async readColumn(name, rowStart, rowEnd, trace = NO_TRACE) {
+    const values = new Array(rowEnd - rowStart);
+    await trace.phase('read', () => parquetRead({
+      ...this.readOptions(trace),
+      columns: [name],
+      rowStart,
+      rowEnd,
+      parsers: msParsers,
+      onChunk: ({ columnData, rowStart: chunkStart }) => {
+        for (let i = 0; i < columnData.length; i++) {
+          const row = chunkStart + i;
+          if (row >= rowStart && row < rowEnd) {
+            values[row - rowStart] = columnData[i];
+          }
+        }
+      }
+    }));
+    return values;
+  }
+
+}
+
+/**
+ * Network access for Parquet files: byte length and ranges, through the given fetch.
+ */
+export function createIO(fetchFn, cacheBytes, persistentEntries = 0) {
+  return {
+    cache: new RangeCache(cacheBytes),
+    persistent: new PersistentCache(persistentEntries),
+    /**
+     * Size of a file and its version (ETag or Last-Modified, if the server exposes them).
+     */
+    async stat(url, trace) {
+      const lengthOf = res => {
+        const length = Number(res.headers.get('Content-Length'));
+        return res.ok && Number.isFinite(length) && length > 0 ? { length, version: res.headers.get('ETag') || res.headers.get('Last-Modified') } : null;
+      };
+      let status = null;
+      try {
+        trace.count('requests');
+        const res = await fetchFn(url, { method: 'HEAD' });
+        status = res.status;
+        const length = lengthOf(res);
+        if (length) {
+          return length;
+        }
+      } catch {
+        // Some servers answer HEAD requests without CORS headers (e.g. S3 buckets that only allow GET)
+      }
+      // Fall back to a GET request that is aborted after the headers
+      const controller = new AbortController();
+      trace.count('requests');
+      try {
+        const res = await fetchFn(url, { signal: controller.signal });
+        status = res.status;
+        const length = lengthOf(res);
+        controller.abort();
+        if (length) {
+          return length;
+        }
+      } catch (error) {
+        if (error?.name !== 'AbortError') {
+          throw new ApiError(502, 'SourceUnavailable', `The file ${url} can't be read: ${error.message}`);
+        }
+      }
+      throw new ApiError(502, 'SourceUnavailable', status && status >= 400 ? `The file ${url} can't be read (HTTP ${status})` : `The size of ${url} is unknown`);
+    },
+    async fetchRange(url, start, end, trace) {
+      trace.count('requests');
+      const res = await fetchFn(url, { headers: { Range: `bytes=${start}-${end - 1}` } });
+      if (!res.ok) {
+        throw new ApiError(502, 'SourceUnavailable', `The file ${url} can't be read (HTTP ${res.status})`);
+      }
+      const buffer = await res.arrayBuffer();
+      trace.count('bytes', buffer.byteLength);
+      if (res.status === 200 && buffer.byteLength > end - start) {
+        // The server ignored the Range header
+        return buffer.slice(start, end);
+      }
+      return buffer;
+    }
+  };
+}
