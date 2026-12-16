@@ -1174,8 +1174,9 @@ function getStore(config, router) {
         }
       },
       async loadApiItems(cx, args) {
-        let { link, stac, show, filters } = args;
-        let collectionId = stac instanceof STAC ? stac.id : '';
+        // collection: the Collection the items belong to, if the link is given instead of stac (e.g. for pages and filters)
+        let { link, stac, show, filters, collection = stac } = args;
+        let collectionId = collection instanceof STAC ? collection.id : '';
         cx.commit('loadingApiItems', { id: collectionId, loading: new Loading(show) });
         try {
           let baseUrl = cx.state.url;

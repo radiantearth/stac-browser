@@ -337,7 +337,7 @@ export default defineComponent({
     },
     async paginateItems(link) {
       try {
-        await this.$store.dispatch('loadApiItems', {link, show: true, filters: this.filters});
+        await this.$store.dispatch('loadApiItems', {link, collection: this.data, show: true, filters: this.filters});
       } catch (error) {
         this.$store.commit('showGlobalError', {
           error,
@@ -351,7 +351,7 @@ export default defineComponent({
         this.$store.commit('resetApiItems', this.data.getApiItemsLink());
       }
       try {
-        await this.$store.dispatch('loadApiItems', {link: this.data.getApiItemsLink(), show: true, filters});
+        await this.$store.dispatch('loadApiItems', {link: this.data.getApiItemsLink(), collection: this.data, show: true, filters});
       } catch (error) {
         let msg = reset ? this.$t('errors.loadItems') : this.$t('errors.loadFilteredItems');
         this.$store.commit('showGlobalError', {

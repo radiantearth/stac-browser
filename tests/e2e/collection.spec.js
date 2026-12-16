@@ -647,6 +647,24 @@ test.describe('STAC Collection item search', () => {
     await expect(alert).not.toContainText('status code 400');
   });
 
+  test('the items show a loading indicator while they are filtered', async ({ page, worker }) => {
+    const { api, collection } = createAPIWithSearch();
+    await api.createServer(worker);
+    await page.goto(collection.getBrowserPath());
+    await page.getByRole('button', { name: /show filters/i }).click();
+
+    // Delays the response, which is then served by the API
+    await worker.use(http.get('https://stac.example/api/collections/collection1/items', async () => {
+      await new Promise(resolve => {
+        setTimeout(resolve, 1500);
+      });
+    }));
+    await page.getByRole('button', { name: /submit/i }).click();
+    const loading = page.locator('.items .loading');
+    await expect(loading).toBeVisible();
+    await expect(loading).toBeHidden();
+  });
+
   test('configured default sort is not reported as unapplied filter change', async ({ page, worker }) => {
     const { api, collection } = createAPIWithSearch();
     api.root.addConformsTo('https://api.stacspec.org/v1.0.0/ogcapi-features#sort');
