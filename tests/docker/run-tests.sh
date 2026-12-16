@@ -140,21 +140,22 @@ assert_encoding() {
 
 wait_for_server "$container_id" 8080 "$path_prefix"
 
-assert_response "$container_id" 8080 "/browser/" "200 "
-assert_response "$container_id" 8080 "/browser/runtime-config.js" "200 "
+bare_prefix="${path_prefix%/}"
+assert_response "$container_id" 8080 "$path_prefix" "200 "
+assert_response "$container_id" 8080 "${path_prefix}runtime-config.js" "200 "
 # Single-page application routes are served by index.html
-assert_response "$container_id" 8080 "/browser/collections/example" "200 "
+assert_response "$container_id" 8080 "${path_prefix}collections/example" "200 "
 # The bare prefix redirects to the prefix with trailing slash, keeping the query string
-assert_response "$container_id" 8080 "/browser" "301 /browser/"
-assert_response "$container_id" 8080 "/browser?a=1&b=2" "301 /browser/?a=1&b=2"
+assert_response "$container_id" 8080 "$bare_prefix" "301 $path_prefix"
+assert_response "$container_id" 8080 "${bare_prefix}?a=1&b=2" "301 ${path_prefix}?a=1&b=2"
 # Nothing is served outside of the prefix
 assert_response "$container_id" 8080 "/" "404 "
 assert_response "$container_id" 8080 "/other" "404 "
 
-assert_encoding "$container_id" 8080 "/browser/" "gzip"
-assert_encoding "$container_id" 8080 "/browser/" "zstd"
+assert_encoding "$container_id" 8080 "$path_prefix" "gzip"
+assert_encoding "$container_id" 8080 "$path_prefix" "zstd"
 
-spa_page="$(docker exec "$container_id" curl --silent "http://localhost:8080/browser/collections/example")"
+spa_page="$(docker exec "$container_id" curl --silent "http://localhost:8080${path_prefix}collections/example")"
 if [[ "$spa_page" != *'id="stac-browser-base"'* ]]; then
   echo "Expected index.html for a single-page application route" >&2
   exit 1
