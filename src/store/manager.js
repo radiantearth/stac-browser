@@ -1,4 +1,3 @@
-import axios from "axios";
 import { Loading } from './utils';
 
 export const TRANSACTION_ITEM_CONFORMANCE = [
@@ -173,8 +172,8 @@ export default function getStore(config) {
       }
     },
     actions: {
-      async checkPermissions(cx, options) {
-        const url = options.url ? permissionKey(options.url) : null;
+      async checkPermissions(cx, url) {
+        url = url ? permissionKey(url) : null;
         if (
           !url ||
           !cx.getters.transactionsAllowInternal ||
@@ -189,13 +188,12 @@ export default function getStore(config) {
 
         cx.commit('setPermissions', { url, permissions: new Loading() });
         try {
-          options = structuredClone(options);
-          // The permission key has all query parameters removed, but authentication may be
-          // passed via query parameters, so request the URL with the credentials restored.
-          options.url = cx.rootGetters.getRequestUrl(url);
-          options.method = 'options';
-          options.headers.Accept = '*/*';
-          const response = await axios(options);
+          // The request action restores the query parameters (e.g. credentials) that the permission key omits.
+          // No login prompt (noRetry): without permissions, the management UI is just hidden.
+          const response = await cx.dispatch('request', {
+            link: { href: url, method: 'OPTIONS', headers: { Accept: '*/*' } },
+            noRetry: true
+          }, { root: true });
           // The `Allow` header is a comma-separated list of HTTP methods, e.g. "GET, PUT, DELETE".
           // axios exposes it either as a string or (rarely) as an array, so normalize both.
           let allow = response.headers?.allow;
