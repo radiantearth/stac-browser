@@ -650,4 +650,62 @@ test.describe('Management - OPTIONS preflight', () => {
     await openManageMenu(page);
     await expect(page.getByRole('menuitem', { name: 'Add Collection' })).toBeVisible();
   });
+
+  test('the items listing is preflighted when a collection is opened directly', async ({ page, worker }) => {
+    const { api, collection } = createItemApi();
+    const itemsLink = collection.data.links.find(link => link.rel === 'items');
+    itemsLink.headers = { 'X-Link': 'link' };
+    await api.createServer(worker);
+    await mockOptions(worker, itemsLink.href, ['GET', 'POST']);
+    await enablePreflight(page);
+
+    // On a direct page load, the items are requested before the root catalog
+    // (and its conformance classes) are loaded
+    const optionsRequest = page.waitForRequest(req => req.method() === 'OPTIONS' && req.url().startsWith(itemsLink.href));
+    await page.goto(collection.getBrowserPath());
+    await waitForBrowserReady(page);
+
+    expect((await optionsRequest).headers()['x-link']).toBe('link');
+    await openManageMenu(page);
+    await expect(page.getByRole('menuitem', { name: 'Add Item' })).toBeVisible();
+  });
+
+  test('the preflight sends the headers of the listing link, but not its body', async ({ page, worker }) => {
+    const { api, collection } = createItemApi();
+    const itemsLink = collection.data.links.find(link => link.rel === 'items');
+    Object.assign(itemsLink, { method: 'POST', body: { foo: 'bar' }, headers: { 'X-Link': 'link' } });
+    await api.createServer(worker);
+    await worker.use(http.post(itemsLink.href, () => HttpResponse.json({ type: 'FeatureCollection', features: [], links: [] })));
+    await mockOptions(worker, itemsLink.href, ['GET', 'POST']);
+    await enablePreflight(page);
+
+    await page.goto(api.root.getBrowserPath());
+    await waitForBrowserReady(page);
+    // In-app navigation: the root catalog is known, so the listing request triggers the preflight
+    const optionsRequest = page.waitForRequest(req => req.method() === 'OPTIONS' && req.url().startsWith(itemsLink.href));
+    await page.evaluate(path => {
+      document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$router.push(path);
+    }, collection.getBrowserPath());
+
+    const request = await optionsRequest;
+    expect(request.headers()['x-link']).toBe('link');
+    expect(request.postData()).toBeNull();
+  });
+
+  test('a failed preflight does not ask for a login', async ({ page, worker }) => {
+    const { api, item } = createItemApi();
+    await api.createServer(worker);
+    await worker.use(http.options(item.getAbsoluteUrl(), () => HttpResponse.json({ code: 401, description: 'Unauthorized' }, { status: 401 })));
+    await enablePreflight(page);
+    await configureBrowser(page, { authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' } });
+
+    const optionsResponse = page.waitForResponse(res => res.request().method() === 'OPTIONS' && res.url().startsWith(item.getAbsoluteUrl()));
+    await page.goto(item.getBrowserPath());
+    await waitForBrowserReady(page);
+    expect((await optionsResponse).status()).toBe(401);
+
+    await expect(page.getByRole('heading', { name: new RegExp(item.data.id, 'i') })).toBeVisible();
+    await expect(page.locator('#stac-browser-auth-modal')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /manage/i })).toHaveCount(0);
+  });
 });
