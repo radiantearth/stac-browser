@@ -1,4 +1,4 @@
-import { hierarchical, pagination, queryables } from "stac-js/src/relationtypes.js";
+import { hierarchical, pagination, queryables, sortables } from "stac-js/src/relationtypes.js";
 import { stacNavigation, hidden } from "../relationTypes.config.js";
 
 // STAC relation types
@@ -29,7 +29,7 @@ export const stacBrowserSpecialHandling = [
   'edit-form',
   'icon', // Other v
   'license',
-].concat(hierarchical).concat(pagination).concat(queryables).concat(hidden);
+].concat(hierarchical).concat(pagination).concat(queryables).concat(sortables).concat(hidden);
 
 // OGC APIs
 export const ogcRelPrefix = 'http://www.opengis.net/def/rel/ogc/1.0/';
