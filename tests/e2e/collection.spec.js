@@ -4,6 +4,7 @@
  * Verifies rendering a STAC collection: metadata fields, spatial extent map,
  * item listing, and detail controls.
  */
+import { http, HttpResponse } from 'msw';
 import { test, expect } from './fixtures.js';
 import { clearClipboard, configureBrowser, readClipboard, waitForBrowserReady } from './helpers.js';
 import { commitToStore } from '../helpers/store.js';
@@ -631,6 +632,21 @@ test.describe('STAC Collection item search', () => {
     expect(url.searchParams.get('datetime')).toBe('2021-03-04T10:20:30.000Z/2021-03-05T11:22:33.999Z');
   });
     
+  test('a failed filter request shows the error description of the API', async ({ page, worker }) => {
+    const { api, collection } = createAPIWithSearch();
+    await api.createServer(worker);
+    await page.goto(collection.getBrowserPath());
+    await page.getByRole('button', { name: /show filters/i }).click();
+
+    await worker.use(http.get('https://stac.example/api/collections/collection1/items', () => {
+      return HttpResponse.json({ code: 'InvalidFilter', description: 'The filter is not valid' }, { status: 400 });
+    }));
+    await page.getByRole('button', { name: /submit/i }).click();
+    const alert = page.locator('.global-error');
+    await expect(alert).toContainText('The filter is not valid');
+    await expect(alert).not.toContainText('status code 400');
+  });
+
   test('configured default sort is not reported as unapplied filter change', async ({ page, worker }) => {
     const { api, collection } = createAPIWithSearch();
     api.root.addConformsTo('https://api.stacspec.org/v1.0.0/ogcapi-features#sort');

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Links to sortables are not listed as additional resources anymore
 - Downloads with a request body (e.g. `POST`) send the body as JSON instead of `[object Object]`
 - Failed downloads show the error message of the server instead of a network error
+- Error messages show the description of STAC API errors instead of the HTTP status code, e.g. when filtering items failed
 
 ## [5.2.2] - 2026-12-15
 
