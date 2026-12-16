@@ -139,17 +139,27 @@ export class ParquetFile {
 
   async open(trace = NO_TRACE) {
     const stat = await this.io.stat(this.url, trace);
-    this.byteLength = stat.length;
     // Footers and small files are kept across page loads while the file doesn't change
     const key = stat.version ? `${this.url}|${stat.length}|${stat.version}` : null;
-    if (this.byteLength <= this.options.wholeFileBytes) {
-      // Small files are read at once, all requests are served from memory
-      this.whole = await this.persisted('file', key, () => this.fetchRange(0, this.byteLength, trace), trace);
-      this.metadata = parquetMetadata(this.whole);
+    let encoded = stat.encoded;
+    if (!encoded) {
+      this.byteLength = stat.length;
+      try {
+        await this.readMetadata(key, trace);
+      } catch (error) {
+        // The server may compress the file without exposing Content-Encoding, then the ranges refer to the compressed data
+        if (!(error instanceof ApiError) || error.code !== 'UnsupportedSource' || stat.length > this.options.maxBytesPerRequest) {
+          throw error;
+        }
+        encoded = true;
+      }
     }
-    else {
-      const footer = await this.persisted('footer', key, () => trace.phase('footer', () => this.readFooter(trace)), trace);
-      this.metadata = parquetMetadata(footer);
+    if (encoded) {
+      // Ranges of compressed responses refer to the compressed data, so the file can only be read as a whole
+      this.whole = await this.persisted('decoded', key, () => this.io.fetchAll(this.url, trace), trace);
+      this.byteLength = this.whole.byteLength;
+      this.checkMagic(this.whole);
+      this.metadata = parquetMetadata(this.whole);
     }
     const schema = parquetSchema(this.metadata);
     this.columns = new Map(schema.children.map(node => [node.element.name, describe(node)]));
@@ -203,6 +213,27 @@ export class ParquetFile {
     const buffer = await read();
     this.io.persistent.put(type, key, buffer);
     return buffer;
+  }
+
+  async readMetadata(key, trace) {
+    if (this.byteLength <= this.options.wholeFileBytes) {
+      // Small files are read at once, all requests are served from memory
+      this.whole = await this.persisted('file', key, () => this.fetchRange(0, this.byteLength, trace), trace);
+      this.checkMagic(this.whole);
+      this.metadata = parquetMetadata(this.whole);
+    }
+    else {
+      const footer = await this.persisted('footer', key, () => trace.phase('footer', () => this.readFooter(trace)), trace);
+      this.metadata = parquetMetadata(footer);
+    }
+  }
+
+  checkMagic(buffer) {
+    const text = (start) => String.fromCharCode(...new Uint8Array(buffer, start, 4));
+    if (buffer.byteLength < 12 || text(0) !== 'PAR1' || text(buffer.byteLength - 4) !== 'PAR1') {
+      this.whole = null;
+      throw new ApiError(422, 'UnsupportedSource', `${this.url} is not a Parquet file`);
+    }
   }
 
   /**
@@ -340,12 +371,15 @@ export function createIO(fetchFn, cacheBytes, persistentEntries = 0) {
     cache: new RangeCache(cacheBytes),
     persistent: new PersistentCache(persistentEntries),
     /**
-     * Size of a file and its version (ETag or Last-Modified, if the server exposes them).
+     * Size of a file, its version (ETag or Last-Modified, if the server exposes them)
+     * and whether it's compressed for the transfer (if the server exposes Content-Encoding).
      */
     async stat(url, trace) {
       const lengthOf = res => {
         const length = Number(res.headers.get('Content-Length'));
-        return res.ok && Number.isFinite(length) && length > 0 ? { length, version: res.headers.get('ETag') || res.headers.get('Last-Modified') } : null;
+        const encoding = res.headers.get('Content-Encoding');
+        const encoded = Boolean(encoding) && encoding !== 'identity';
+        return res.ok && Number.isFinite(length) && length > 0 ? { length, encoded, version: res.headers.get('ETag') || res.headers.get('Last-Modified') } : null;
       };
       let status = null;
       try {
@@ -376,6 +410,17 @@ export function createIO(fetchFn, cacheBytes, persistentEntries = 0) {
         }
       }
       throw new ApiError(502, 'SourceUnavailable', status && status >= 400 ? `The file ${url} can't be read (HTTP ${status})` : `The size of ${url} is unknown`);
+    },
+    async fetchAll(url, trace) {
+      trace.count('requests');
+      // Not from the HTTP cache, which may return the bytes of earlier range requests
+      const res = await fetchFn(url, { cache: 'no-store' });
+      if (!res.ok) {
+        throw new ApiError(502, 'SourceUnavailable', `The file ${url} can't be read (HTTP ${res.status})`);
+      }
+      const buffer = await res.arrayBuffer();
+      trace.count('bytes', buffer.byteLength);
+      return buffer;
     },
     async fetchRange(url, start, end, trace) {
       trace.count('requests');

@@ -4,7 +4,7 @@
 import { test, expect } from './fixtures.js';
 import { configureBrowser, waitForBrowserReady } from './helpers.js';
 import StaticCatalog from '../fixtures/instances/static.js';
-import { COLLECTION_ID, COLLECTIONS_FILE_URL, createCollectionsParquet, FILE_URL, ITEM_COUNT, parquetHandlers } from '../fixtures/stac-geoparquet.js';
+import { COLLECTION_ID, COLLECTIONS_FILE_URL, createCollectionsParquet, createStacGeoParquet, FILE_URL, ITEM_COUNT, parquetHandlers } from '../fixtures/stac-geoparquet.js';
 
 const FILE_PATH = '/external/stac.example/data/items.parquet';
 const API = `${FILE_URL}/~`;
@@ -113,6 +113,12 @@ test.describe('stac-geoparquet', () => {
     await waitForBrowserReady(page);
     await expect(page.getByRole('link', { name: 'item-0', exact: true }).first()).toBeVisible();
     await expect(page.locator('.items')).toContainText(String(ITEM_COUNT));
+
+    // The asset links to its items
+    await page.getByRole('button', { name: /^items collection-mirror/ }).click();
+    await page.getByRole('button', { name: 'Browse items' }).click();
+    await expect(page).toHaveURL(/\/external\/stac\.example\/data\/items\.parquet\/~\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('items');
   });
 
   test('files with collections list them, with collection search and links to their items', async ({ page, worker }) => {
@@ -135,6 +141,15 @@ test.describe('stac-geoparquet', () => {
     await page.getByRole('link', { name: 'Items in stac-geoparquet' }).first().click();
     await expect(page.getByRole('heading', { name: 'Items in stac-geoparquet', level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'item-0', exact: true }).first()).toBeVisible();
+  });
+
+  test('files that the server compresses for the transfer are read completely', async ({ page, worker }) => {
+    await configureBrowser(page, { stacGeoParquet: true });
+    await worker.use(...parquetHandlers(FILE_URL, createStacGeoParquet(), { compressed: true }));
+    await page.goto(FILE_PATH);
+    await waitForBrowserReady(page);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('items');
+    await expect(page.getByRole('link', { name: COLLECTION_ID }).first()).toBeVisible();
   });
 
   test('without the option, parquet files are not handled', async ({ page, worker }) => {

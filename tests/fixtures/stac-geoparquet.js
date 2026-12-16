@@ -5,6 +5,7 @@
  * along the equator (item-i at longitude -150 + i * 10). item-i is from 2024-01-01 + i days
  * and has i % cloud cover.
  */
+import { gzipSync } from 'node:zlib';
 import { http, HttpResponse } from 'msw';
 import { parquetWriteBuffer } from 'hyparquet-writer';
 
@@ -169,27 +170,30 @@ export function createCollectionsParquet() {
 
 /**
  * MSW handlers that serve the file with range requests.
+ * With `compressed`, they behave like servers that compress the file for the transfer without exposing it
+ * (e.g. GitHub Pages): the size and the ranges refer to the compressed data, only complete responses are usable.
  */
-export function parquetHandlers(url = FILE_URL, bytes = createStacGeoParquet()) {
+export function parquetHandlers(url = FILE_URL, bytes = createStacGeoParquet(), { compressed = false } = {}) {
   const headers = {
     'Accept-Ranges': 'bytes',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Expose-Headers': 'Content-Length, Content-Range',
     'Content-Type': 'application/vnd.apache.parquet'
   };
+  const ranged = compressed ? new Uint8Array(gzipSync(bytes)) : bytes;
   return [
-    http.head(url, () => new HttpResponse(null, { status: 200, headers: { ...headers, 'Content-Length': String(bytes.length) } })),
+    http.head(url, () => new HttpResponse(null, { status: 200, headers: { ...headers, 'Content-Length': String(ranged.length) } })),
     http.get(url, ({ request }) => {
       const range = request.headers.get('Range')?.match(/^bytes=(\d+)-(\d*)$/);
       if (!range) {
         return new HttpResponse(bytes, { status: 200, headers: { ...headers, 'Content-Length': String(bytes.length) } });
       }
       const start = Number(range[1]);
-      const end = range[2] ? Math.min(Number(range[2]), bytes.length - 1) : bytes.length - 1;
-      const part = bytes.slice(start, end + 1);
+      const end = range[2] ? Math.min(Number(range[2]), ranged.length - 1) : ranged.length - 1;
+      const part = ranged.slice(start, end + 1);
       return new HttpResponse(part, {
         status: 206,
-        headers: { ...headers, 'Content-Length': String(part.length), 'Content-Range': `bytes ${start}-${end}/${bytes.length}` }
+        headers: { ...headers, 'Content-Length': String(part.length), 'Content-Range': `bytes ${start}-${end}/${ranged.length}` }
       });
     })
   ];

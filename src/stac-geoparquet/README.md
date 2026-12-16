@@ -84,4 +84,3 @@ Their Collections are served at `/collections` (with collection search: `bbox`, 
 ## Tracing
 
 Each response carries a trace. With `localStorage.stacGeoParquetTrace = '1'`, the page logs them to the console and keeps the last 200 in `window.__stacGeoParquetTraces`.
-The benchmarks in `tests/benchmarks/stac-geoparquet` use them.

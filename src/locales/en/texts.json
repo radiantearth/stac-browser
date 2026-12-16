@@ -1,6 +1,5 @@
 {
   "actions": {
-    "browseStacGeoParquet": "Browse items",
     "openIn": "Open in {service}"
   },
   "additionalActions": "Additional Actions",
@@ -480,6 +479,7 @@
   "stacCollection": "Collection | Collections",
   "stacEntity": "resource | resources",
   "stacGeoParquet": {
+    "browseItems": "Browse items",
     "description": {
       "collections": "stac-geoparquet file with {count} Collection | stac-geoparquet file with {count} Collections",
       "items": "stac-geoparquet file with {count} Item | stac-geoparquet file with {count} Items"

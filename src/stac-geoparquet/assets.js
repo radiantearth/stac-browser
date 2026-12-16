@@ -14,6 +14,13 @@ function resolve(href, base) {
 }
 
 /**
+ * Whether an asset is a stac-geoparquet file with the items of a Collection.
+ */
+export function isItemParquetAsset(asset) {
+  return Boolean(asset) && PARQUET_MEDIA_TYPES.includes(asset.type) && Array.isArray(asset.roles) && asset.roles.includes(ITEMS_ROLE);
+}
+
+/**
  * Returns the URLs of the parquet assets of a Collection that contain its items.
  */
 export function getItemParquetAssets(collection, baseUrl) {
@@ -21,7 +28,7 @@ export function getItemParquetAssets(collection, baseUrl) {
     return [];
   }
   return Object.values(collection.assets)
-    .filter(a => a && PARQUET_MEDIA_TYPES.includes(a.type) && Array.isArray(a.roles) && a.roles.includes(ITEMS_ROLE))
+    .filter(isItemParquetAsset)
     .map(a => resolve(a.href, baseUrl))
     .filter(href => href && /^https?:/i.test(href));
 }
