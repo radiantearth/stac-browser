@@ -10,7 +10,7 @@ on:
       - v6
 jobs:
   locales:
-    if: github.head_ref != 'l10n_main'
+    if: github.event.pull_request.head.label != 'radiantearth:l10n_main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v6
@@ -22,7 +22,7 @@ jobs:
         run: npm run i18n:fields
       - uses: infotroph/tree-is-clean@v1
   lint:
-    if: github.head_ref != 'l10n_main'
+    if: github.event.pull_request.head.label != 'radiantearth:l10n_main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v6
