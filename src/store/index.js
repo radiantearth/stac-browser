@@ -211,6 +211,8 @@ function getStore(config, router) {
       allowSelectCatalog: !config.catalogUrl,
       globalRequestQueryParameters: config.requestQueryParameters,
       uiLanguage: config.locale,
+      // Language chosen in the menu, storage or URL, may be available for the data only
+      selectedLanguage: null,
       colorMode: (config.enforcedColorMode && config.enforcedColorMode !== 'auto') ? config.enforcedColorMode : 'light',
       browserReady: false,
     }),
@@ -584,43 +586,27 @@ function getStore(config, router) {
           return url;
         }
       },
-      acceptedLanguages: state => {
-        const languages = {};
-        // Implement in ascending order so that the higher priority entries override previous ones
-        // Wildcard has the lowest priority
-        languages['*'] = 0.1;
-        // The fallback locale for STAC Browser
-        if (hasText(state.fallbackLocale)) {
-          languages[state.fallbackLocale] = 0.2;
-        }
-        // Locales defined by the browser in ascending order
-        // For example, if the browser has "de-CH,de,en" configured,
-        // the priority would be: de-CH (0.8), de (0.7), en (0.6)
-        // The priority never goes below 0.3
-        if (Array.isArray(navigator.languages)) {
-          navigator.languages.forEach((locale, i) => languages[locale] = 0.8 - Math.min((i * 0.1), 0.5));
-        }
-        if (hasText(state.locale)) {
-          // Add the more generic locale code as well.
-          // For example, 'de' in addition to 'de-CH'.
-          if (state.locale.includes('-')) {
-            languages[state.locale.substring(0, 2)] = 0.9;
+      // Languages for the data, most preferred first:
+      // the chosen language, the languages of the browser, the UI locale, the fallback locale
+      preferredLanguages: state => {
+        const languages = [];
+        if (hasText(state.selectedLanguage)) {
+          languages.push(state.selectedLanguage);
+          if (state.selectedLanguage.includes('-')) {
+            languages.push(state.selectedLanguage.substring(0, 2));
           }
-          // The currently selected locale has the highest priority
-          languages[state.locale] = 1;
         }
-        return Object.entries(languages)
-          .sort((a, b) => {
-            if (a[1] > b[1]) {
-              return -1;
-            }
-            else if (a[1] < b[1]) {
-              return 1;
-            }
-            return 0;
-          })
-          .map(([l, q]) => q >= 1 ? l : `${l};q=${q.toFixed(1)}`)
-          .join(',');
+        if (Array.isArray(navigator.languages)) {
+          languages.push(...navigator.languages);
+        }
+        languages.push(state.locale, state.fallbackLocale);
+        return [...new Set(languages.filter(l => hasText(l)))];
+      },
+      acceptedLanguages: (state, getters) => {
+        const languages = getters.preferredLanguages
+          .map((l, i) => i === 0 ? l : `${l};q=${Math.max(1 - (i * 0.1), 0.2).toFixed(1)}`);
+        languages.push('*;q=0.1');
+        return languages.join(',');
       }
     },
     mutations: {
@@ -653,6 +639,9 @@ function getStore(config, router) {
               state[key] = value;
           }
         }
+      },
+      selectedLanguage(state, language) {
+        state.selectedLanguage = language;
       },
       languages(state, { uiLanguage, dataLanguage }) {
         if (typeof uiLanguage !== 'undefined') {
@@ -928,11 +917,15 @@ function getStore(config, router) {
         }
         await Promise.all(promises);
       },
-      async switchLocale(cx, { locale, userSelected }) {
-        if (locale === cx.state.locale) {
+      async switchLocale(cx, { locale, userSelected, detected }) {
+        const selectedLanguage = detected ? cx.state.selectedLanguage : locale;
+        // A language that is only available for the data shows the UI in the fallback locale
+        const uiLocale = cx.state.supportedLocales.includes(locale) ? locale : cx.state.fallbackLocale;
+        const localeChanged = uiLocale !== cx.state.locale;
+        if (!localeChanged && selectedLanguage === cx.state.selectedLanguage) {
           return;
         }
-        await cx.dispatch('config', { locale });
+        cx.commit('selectedLanguage', selectedLanguage);
 
         // Persist the user selected locale in local storage if configured to do so
         if (cx.state.storeLocale && userSelected) {
@@ -940,24 +933,21 @@ function getStore(config, router) {
           storage.set('locale', locale);
         }
 
-        // Detect Locale for UI and data
-        const uiLanguage = getBest(cx.state.supportedLocales, locale, cx.state.fallbackLocale);
-        const dataLanguage = detectDataLanguage(cx.state.data, locale, uiLanguage);
-
-        // Load messages
-        await loadMessages(uiLanguage);
-
-        // Update dependencies that require the locale to be set (e.g. stac-fields)
-        await updateExternals(uiLanguage, cx.state.fallbackLocale);
+        let uiLanguage;
+        if (localeChanged) {
+          await cx.dispatch('config', { locale: uiLocale });
+          uiLanguage = getBest(cx.state.supportedLocales, uiLocale, cx.state.fallbackLocale);
+          await loadMessages(uiLanguage);
+          // Update dependencies that require the locale to be set (e.g. stac-fields)
+          await updateExternals(uiLanguage, cx.state.fallbackLocale);
+        }
 
         // Update store and URL
+        const dataLanguage = detectDataLanguage(cx.state.data, cx.getters.preferredLanguages);
         cx.commit('languages', { dataLanguage, uiLanguage });
-        cx.commit('setQueryParameter', { type: 'state', key: 'language', value: locale });
-      },
-      // eslint-disable-next-line require-await
-      async switchDataLocale(cx, { locale }) {
-        const dataLanguage = detectDataLanguage(cx.state.data, locale, cx.state.uiLanguage);
-        cx.commit('languages', { dataLanguage });
+        if (!detected) {
+          cx.commit('setQueryParameter', { type: 'state', key: 'language', value: locale });
+        }
       },
       async loadBackground(cx, count) {
         let urls = cx.state.queue.slice(0, count);
@@ -1072,7 +1062,7 @@ function getStore(config, router) {
 
             if (loading.show) {
               // If we prefer another language abort redirect to the new language
-              let localeLink = data.getLocaleLink(cx.state.dataLanguage);
+              let localeLink = data.getLocaleLink(detectDataLanguage(data, cx.getters.preferredLanguages));
               if (localeLink) {
                 router.replace(cx.getters.toBrowserPath(localeLink));
                 return;

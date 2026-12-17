@@ -1,15 +1,23 @@
 <template>
-  <b-dropdown variant="header" right :title="$t('source.language.switch')">
+  <b-dropdown variant="header" right>
     <template #button-content>
-      <b-icon-flag /><span class="button-label">{{ $t('source.language.label', {currentLanguage}) }}</span>
+      <span :title="$t('source.language.switch')">
+        <b-icon-flag /><span class="button-label">{{ $t('source.language.label', {currentLanguage}) }}</span>
+      </span>
     </template>
     <b-dropdown-item v-for="l of languages" :key="l.code" class="lang-item" @click="setLocale(l.code)">
-      <b-icon-check :class="{hide: currentLocale !== l.code}" />
+      <b-icon-check :class="{hide: isMixed || currentLocale !== l.code}" />
       <span class="title">
         <span :lang="l.code">{{ l.native }}</span>
         <template v-if="l.global && l.global !== l.native"> / <span lang="en">{{ l.global }}</span></template>
       </span>
-      <b-icon-exclamation-triangle v-if="supportsLanguageExt && (!l.ui || !l.data)" :title="l.ui ? $t('source.language.onlyUI') : $t('source.language.onlyData')" class="ms-2" />
+      <template v-if="supportsLanguageExt && (!l.ui || !l.data)">
+        <b-icon-info-circle :id="`language-info-${l.code}`" :class="['info', 'ms-3', l.ui ? 'text-body-tertiary' : 'text-success']" aria-hidden="true" />
+        <span class="visually-hidden">{{ getPartialHint(l) }}</span>
+        <b-popover :target="`language-info-${l.code}`" placement="auto" teleport-to="#stac-browser" hover focus>
+          {{ getPartialHint(l) }}
+        </b-popover>
+      </template>
     </b-dropdown-item>
   </b-dropdown>
 </template>
@@ -17,18 +25,19 @@
 <script>
 
 import { STAC } from 'stac-js';
-import { getBest, prepareSupported } from 'stac-js/src/locales';
+import parseLocale, { getBest, prepareSupported } from 'stac-js/src/locales';
 
-import { BDropdown, BDropdownItem } from 'bootstrap-vue-next';
+import { BDropdown, BDropdownItem, BPopover } from 'bootstrap-vue-next';
 
 import { getDataLanguages, STAC_LANGUAGE_EXT } from '../i18n';
-import { isObject } from 'stac-js/src/utils.js';
+import { hasText, isObject } from 'stac-js/src/utils.js';
 
 export default {
   name: 'LanguageChooser',
   components: {
     BDropdown,
     BDropdownItem,
+    BPopover,
   },
   props: {
     data: {
@@ -42,6 +51,10 @@ export default {
     currentLocale: {
       type: String,
       required: true
+    },
+    uiLanguage: {
+      type: String,
+      default: null
     }
   },
   emits: ['setLocale'],
@@ -64,14 +77,24 @@ export default {
     supportsLanguageExt() {
       return this.data instanceof STAC && this.data.supportsExtension(STAC_LANGUAGE_EXT);
     },
+    shownDataLanguage() {
+      const lang = this.data instanceof STAC ? this.data.getMetadata('language') : null;
+      return isObject(lang) && hasText(lang.code) ? lang.code : null;
+    },
+    hasAlternativeDataLanguages() {
+      return getDataLanguages(this.data).length > 1;
+    },
+    isMixed() {
+      if (!this.shownDataLanguage || !this.uiLanguage || !this.hasAlternativeDataLanguages) {
+        return false;
+      }
+      return parseLocale(this.shownDataLanguage)?.language !== parseLocale(this.uiLanguage)?.language;
+    },
     currentLanguage() {
-      let lang = this.languages.find(l => l.code === this.currentLocale);
-      if (lang) {
-        return lang.native;
+      if (this.isMixed) {
+        return `${this.getNativeName(this.uiLanguage)} + ${this.getNativeName(this.shownDataLanguage)}`;
       }
-      else {
-        return '-';
-      }
+      return this.getNativeName(this.currentLocale);
     },
     languages() {
       let languages = [];
@@ -127,6 +150,13 @@ export default {
     },
   },
   methods: {
+    getPartialHint(lang) {
+      return lang.ui ? this.$t('source.language.onlyUI') : this.$t('source.language.onlyData');
+    },
+    getNativeName(code) {
+      const lang = this.languages.find(l => l.code === code);
+      return lang ? lang.native : '-';
+    },
     setLocale(locale) {
       this.$emit('setLocale', locale);
     }
@@ -135,8 +165,9 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.lang-item > .dropdown-item {
+.lang-item :deep(.dropdown-item) {
   display: flex;
+  align-items: center;
   svg.hide {
     opacity: 0;
   }

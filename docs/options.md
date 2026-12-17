@@ -397,6 +397,7 @@ The language given here must be present in `supportedLocales`.
 
 The language to use if individual phrases are not available in the default language, defaults to `en` (English).
 The language given here must be present in `supportedLocales`.
+It's also preferred for data that is available in several languages, if none of the user's languages is available.
 
 ### supportedLocales
 

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Data that is available in several languages is shown in the first of the browser's languages that it supports, e.g. in English for a browser set to German and English if there's no German version; a language chosen in the language chooser always comes first
+- The language chooser shows both languages if the data is available in several languages and shown in a different language than the user interface, e.g. "English + Nederlands"
+- The language chooser marks languages that are only available for the data or the user interface with an info icon instead of a warning sign
+
 ### Fixed
 
 - Links to sortables are not listed as additional resources anymore
@@ -16,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Items of a Collection show a loading indicator while they are filtered or paged
 - Items without `self` link in filtered or paged lists of a Collection get URLs below the Collection instead of the root of the server
 - Descenders of page titles are not cut off anymore
+- Catalogs that are available in several languages open in the language of the user interface also after selecting them on the start page or switching from another catalog
+- Menu entries of the language chooser and the favorites export don't show the tooltip of their button anymore
 
 ## [5.2.2] - 2026-12-15
 
