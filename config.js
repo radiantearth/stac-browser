@@ -30,7 +30,8 @@ export default {
 //  "pt-BR",
     "id",
     "pl",
-    "sv"
+    "sv",
+    "nl"
   ],
   apiCatalogPriority: null,
   useTileLayerAsFallback: false,
