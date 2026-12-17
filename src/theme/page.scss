@@ -8,10 +8,13 @@ body {
   margin-top: var(--sb-header-margin);
 }
 
+$header-shadow-offset: 0.125rem;
+$header-shadow-blur: 0.25rem;
+
 @if $header-position == sticky {
-  // Keeps scroll targets clear of the sticky header, --sb-header-height is set in StacBrowser.vue
+  // Keeps scroll targets clear of the sticky header and its shadow, --sb-header-height is set in StacBrowser.vue
   html {
-    scroll-padding-top: calc(var(--sb-header-margin) + var(--sb-header-height, 0px));
+    scroll-padding-top: calc(var(--sb-header-margin) + var(--sb-header-height, 0px) + #{$header-shadow-offset + $header-shadow-blur});
   }
 }
 
@@ -68,7 +71,7 @@ svg {
 
       &.scrolled {
         border-bottom-color: var(--bs-border-color);
-        box-shadow: var(--bs-box-shadow-inset), 0 0.125rem 0.25rem rgba(0, 0, 0, 0.15);
+        box-shadow: var(--bs-box-shadow-inset), 0 $header-shadow-offset $header-shadow-blur rgba(0, 0, 0, 0.15);
       }
 
       // On small screens, slide the site row out of view when scrolling down
