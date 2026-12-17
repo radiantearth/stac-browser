@@ -9,47 +9,9 @@ import { LruMap, readPositions, SearchState } from './query.js';
 import { queryableProperties, sortableProperties } from './queryables.js';
 import { parseSearch, searchKey, toExpression, toToken } from './search.js';
 import { Trace } from './trace.js';
+import { BASE_CONFORMANCE, COLLECTION_SEARCH_CONFORMANCE, CQL2_CONFORMANCE, FEATURES_CONFORMANCE, SEARCH_CONFORMANCE } from './conformance.js';
 import { PARTIAL_HEADER, splitVirtualUrl, toVirtualUrl } from './url.js';
 
-export const CQL2_CONFORMANCE = [
-  'http://www.opengis.net/spec/cql2/1.0/conf/cql2-text',
-  'http://www.opengis.net/spec/cql2/1.0/conf/cql2-json',
-  'http://www.opengis.net/spec/cql2/1.0/conf/basic-cql2',
-  'http://www.opengis.net/spec/cql2/1.0/conf/advanced-comparison-operators',
-  'http://www.opengis.net/spec/cql2/1.0/conf/case-insensitive-comparison',
-  'http://www.opengis.net/spec/cql2/1.0/conf/accent-insensitive-comparison',
-  'http://www.opengis.net/spec/cql2/1.0/conf/array-functions',
-  'http://www.opengis.net/spec/cql2/1.0/conf/arithmetic'
-];
-
-const COLLECTION_SEARCH_CONFORMANCE = [
-  'https://api.stacspec.org/v1.0.0/collection-search',
-  'https://api.stacspec.org/v1.0.0-rc.1/collection-search#free-text'
-];
-
-const BASE_CONFORMANCE = [
-  'https://api.stacspec.org/v1.0.0/core',
-  'https://api.stacspec.org/v1.0.0/collections'
-];
-
-// Items of Collections
-const FEATURES_CONFORMANCE = [
-  'https://api.stacspec.org/v1.0.0/ogcapi-features',
-  'https://api.stacspec.org/v1.0.0/ogcapi-features#sort',
-  'https://api.stacspec.org/v1.0.0/ogcapi-features#filter',
-  'http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/core',
-  'http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/geojson',
-  'http://www.opengis.net/spec/ogcapi-features-3/1.0/conf/filter',
-  'http://www.opengis.net/spec/ogcapi-features-3/1.0/conf/features-filter',
-  ...CQL2_CONFORMANCE
-];
-
-// Item search across Collections, only for files with Items
-const SEARCH_CONFORMANCE = [
-  'https://api.stacspec.org/v1.0.0/item-search',
-  'https://api.stacspec.org/v1.0.0/item-search#sort',
-  'https://api.stacspec.org/v1.0.0/item-search#filter'
-];
 
 // Items in stac-geoparquet of a Collection in a file with Collections, if it has no items link of its own
 function mirrorAssets(collection, base) {
@@ -204,10 +166,24 @@ export class StacGeoParquetApi {
     this.searches = new LruMap(50);
   }
 
+  // Whether the credentials for the files of a dataset are still the same as when they were opened
+  async sameScopes(dataset) {
+    for (const file of dataset.files) {
+      // eslint-disable-next-line no-await-in-loop
+      if (file.scope !== undefined && file.scope !== await this.env.io.scope(file.url)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   async dataset(source, trace) {
     // Datasets (and everything they cache) are only reused with the same credentials
     const key = `${await this.env.io.scope(source)}\n${source}`;
     let dataset = this.datasets.get(key);
+    if (dataset && !(await this.sameScopes(dataset))) {
+      dataset = null;
+    }
     if (!dataset) {
       dataset = new Dataset(source, this.env);
       dataset.key = key;
@@ -296,6 +272,9 @@ export class StacGeoParquetApi {
     }
     const key = `${ctx.dataset.key}\n${cid}`;
     let dataset = this.datasets.get(key);
+    if (dataset && !(await this.sameScopes(dataset))) {
+      dataset = null;
+    }
     if (!dataset) {
       dataset = new Dataset(ctx.source, this.env, { collection: c, files });
       dataset.key = key;
@@ -616,7 +595,9 @@ export class StacGeoParquetApi {
   itemLinks(ctx, item, originalTitle, fileUrl) {
     const mirror = ctx.dataset.mirror;
     const cid = mirror ?? item.collection ?? [...ctx.dataset.collections.keys()][0];
-    const original = item.links.find(l => l?.rel === 'self' && typeof l.href === 'string');
+    const self = item.links.find(l => l?.rel === 'self' && typeof l.href === 'string');
+    // A copy, absolutize() changes the links
+    const original = self ? { ...self } : null;
     let base = fileUrl;
     try {
       base = original ? new URL(original.href, fileUrl).toString() : fileUrl;
@@ -627,7 +608,7 @@ export class StacGeoParquetApi {
     const own = item.links.filter(l => l && !STRUCTURAL_RELS.has(l.rel));
     if (original) {
       const title = original.title || originalTitle;
-      own.push({ ...original, rel: 'alternate', type: original.type || GEOJSON, ...(title ? { title } : {}) });
+      own.push({ ...original, href: base, rel: 'alternate', type: original.type || GEOJSON, ...(title ? { title } : {}) });
     }
     const src = mirror === undefined ? ctx.dataset.sourceCollection : null;
     const collectionHref = src ? ctx.source : this.link(ctx, `/collections/${enc(cid)}`);
@@ -745,7 +726,8 @@ export class StacGeoParquetApi {
     if (!collections || collections.length > 0) {
       const byCollection = Boolean(collections) && dataset.filtersByCollectionColumn();
       const expression = toExpression({ ...search, collections }, byCollection);
-      const key = `${dataset.key}|${searchKey(search, collections)}`;
+      // Per dataset instance, so that searches of a dataset that was opened again are not reused
+      const key = `${dataset.id}|${searchKey(search, collections)}`;
       let state = this.searches.get(key);
       if (state) {
         trace.count('cacheHits');

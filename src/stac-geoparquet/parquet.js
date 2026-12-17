@@ -29,6 +29,38 @@ function tooLarge(url, maxBytes) {
   );
 }
 
+/**
+ * Reads a response body, but at most maxBytes of it (after decoding).
+ */
+async function readLimited(res, url, maxBytes) {
+  if (!res.body || !Number.isFinite(maxBytes)) {
+    return res.arrayBuffer();
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let length = 0;
+  for (;;) {
+    // eslint-disable-next-line no-await-in-loop
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    length += value.length;
+    if (length > maxBytes) {
+      reader.cancel().catch(() => {});
+      throw tooLarge(url, maxBytes);
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return bytes.buffer;
+}
+
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 
 const parsers = {
@@ -474,7 +506,7 @@ export function createIO(fetchFn, cacheBytes, persistentEntries = 0, prepare = n
       if (!res.ok) {
         throw sourceError(url, res.status);
       }
-      const buffer = await res.arrayBuffer();
+      const buffer = await readLimited(res, url, maxBytes);
       trace.count('bytes', buffer.byteLength);
       return buffer;
     },
@@ -492,7 +524,8 @@ export function createIO(fetchFn, cacheBytes, persistentEntries = 0, prepare = n
           throw tooLarge(url, maxBytes);
         }
       }
-      const buffer = await res.arrayBuffer();
+      // The body may be larger than its Content-Length if the server compresses it
+      const buffer = res.status === 200 ? await readLimited(res, url, maxBytes) : await res.arrayBuffer();
       trace.count('bytes', buffer.byteLength);
       if (res.status === 200 && buffer.byteLength > end - start) {
         // The server ignored the Range header

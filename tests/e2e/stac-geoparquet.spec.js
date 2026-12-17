@@ -115,6 +115,12 @@ test.describe('stac-geoparquet', () => {
     await expect(page.getByRole('link', { name: 'item-0', exact: true }).first()).toBeVisible();
     await expect(page.locator('.items')).toContainText(String(ITEM_COUNT));
 
+    // The items can be filtered like those of the emulated API
+    await page.getByRole('button', { name: /show filters/i }).click();
+    await expect(page.getByLabel(/spatial extent/i)).toBeVisible();
+    await expect(page.getByPlaceholder(/select date range/i)).toBeVisible();
+    await expect(page.locator('.sort .multiselect')).toBeVisible();
+
     // The asset links to its items
     await page.getByRole('button', { name: /^items collection-mirror/ }).click();
     await page.getByRole('button', { name: 'Browse items' }).click();

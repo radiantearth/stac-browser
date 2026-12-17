@@ -19,7 +19,8 @@ import { TYPES } from "../components/ApiCapabilitiesMixin";
 import BrowserStorage from "../browser-store.js";
 import search, { freshSearchState } from './modules/search.js';
 import { isParquetFileUrl, isVirtualUrl, PARTIAL_HEADER, splitVirtualUrl, toVirtualUrl } from '../stac-geoparquet/url.js';
-import { getVirtualItemsLink } from '../stac-geoparquet/assets.js';
+import { getVirtualItemsLink, getVirtualSchemaLinks } from '../stac-geoparquet/assets.js';
+import { FEATURES_CONFORMANCE } from '../stac-geoparquet/conformance.js';
 
 // A stac-geoparquet file is served by the emulated STAC API under its virtual URL
 function toCatalogUrl(url, stacGeoParquet) {
@@ -1086,7 +1087,9 @@ function getStore(config, router) {
               // Items that are only available in stac-geoparquet are shown through the emulated API
               const itemsLink = getVirtualItemsLink(data, url, i18n.global.t('stacGeoParquet.links.items'));
               if (itemsLink) {
-                data.links.push(itemsLink);
+                data.links.push(itemsLink, ...getVirtualSchemaLinks(data, url));
+                // The item filters of the Collection are those of the emulated items endpoint
+                cx.commit('setConformanceClasses', { url, classes: FEATURES_CONFORMANCE });
               }
             }
             cx.commit('loaded', { url, data });

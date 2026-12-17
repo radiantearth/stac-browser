@@ -34,6 +34,17 @@ export function getItemParquetAssets(collection, baseUrl) {
 }
 
 /**
+ * Returns the links to the queryables and sortables of the items of a Collection in the emulated API.
+ */
+export function getVirtualSchemaLinks(collection, url) {
+  const path = `/collections/${encodeURIComponent(collection.id)}`;
+  return [
+    { rel: 'http://www.opengis.net/def/rel/ogc/1.0/queryables', href: toVirtualUrl(url, `${path}/queryables`), type: 'application/schema+json' },
+    { rel: 'http://www.opengis.net/def/rel/ogc/1.0/sortables', href: toVirtualUrl(url, `${path}/sortables`), type: 'application/schema+json' }
+  ];
+}
+
+/**
  * Returns a link to the items of a Collection in the emulated API, if the items are only available in stac-geoparquet.
  */
 export function getVirtualItemsLink(collection, url, title = null) {

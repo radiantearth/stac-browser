@@ -6,6 +6,8 @@ import { tooExpensive } from './query.js';
 import { ParquetFile } from './parquet.js';
 import { NO_TRACE } from './trace.js';
 
+let nextId = 1;
+
 function fileName(url) {
   const path = url.replace(/[?#].*$/, '').replace(/\/+$/, '');
   return decodeURIComponent(path.substring(path.lastIndexOf('/') + 1));
@@ -33,6 +35,7 @@ export class Dataset {
     this.source = source;
     this.env = env;
     this.preset = preset;
+    this.id = nextId++;
     this.files = [];
     this.sourceCollection = null;
     this.collections = null;
@@ -76,7 +79,7 @@ export class Dataset {
     const first = await this.file(0, trace);
     // Files with Collections and Catalogs have the required column "content" (stac-geoparquet PR #52),
     // files with Items have none
-    this.kind = first.hasColumn('content') ? 'collections' : 'items';
+    this.kind = first.hasColumn('content') && !this.typeIsFeature(first) ? 'collections' : 'items';
     if (this.kind === 'collections') {
       await this.loadCollectionRows(trace);
     }
@@ -84,6 +87,13 @@ export class Dataset {
       await this.loadCollections(trace);
     }
     return this;
+  }
+
+  /**
+   * Whether the statistics of the type column say that all rows are Items (which may have a content property).
+   */
+  typeIsFeature(file) {
+    return file.groups.length > 0 && file.groups.every(g => g.stats.type?.min === 'Feature' && g.stats.type?.max === 'Feature');
   }
 
   /**

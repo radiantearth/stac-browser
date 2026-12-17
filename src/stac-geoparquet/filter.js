@@ -73,7 +73,7 @@ function likeToRegExp(pattern) {
 const removeAccents = s => s.normalize('NFD').replace(/\p{Mn}/gu, '');
 
 function compare(a, b) {
-  if (a === null || a === undefined || b === null || b === undefined) {
+  if (a === null || a === undefined || b === null || b === undefined || Number.isNaN(a) || Number.isNaN(b)) {
     return null;
   }
   if (typeof a !== typeof b) {
