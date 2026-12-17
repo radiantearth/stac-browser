@@ -11,7 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Data that is available in several languages is shown in the first of the browser's languages that it supports, e.g. in English for a browser set to German and English if there's no German version; a language chosen in the language chooser always comes first
 - The language chooser shows both languages if the data is available in several languages and shown in a different language than the user interface, e.g. "English + Nederlands"
-- The language chooser marks languages that are only available for the data or the user interface with an info icon instead of a warning sign
 
 ### Fixed
 
