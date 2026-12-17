@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Error messages show the description of STAC API errors instead of the HTTP status code, e.g. when filtering items failed
 - Items of a Collection show a loading indicator while they are filtered or paged
 - Items without `self` link in filtered or paged lists of a Collection get URLs below the Collection instead of the root of the server
+- Descenders of page titles are not cut off anymore
 
 ## [5.2.2] - 2026-12-15
 

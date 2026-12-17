@@ -213,6 +213,7 @@ svg {
             color: var(--sb-h1-color);
             font-weight: $h1-font-weight;
             font-size: $h1-font-size;
+            line-height: normal;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             line-clamp: 2;
