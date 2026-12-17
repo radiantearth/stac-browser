@@ -36,4 +36,15 @@ jobs:
         run: npm run docs:lint
       - name: Lint shell scripts
         run: shellcheck tests/docker/*.sh tests/integration/*.sh docker/docker-entrypoint.sh
+  unit:
+    if: github.event.pull_request.head.label != 'radiantearth:l10n_main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 'lts/*'
+      - uses: actions/checkout@v6
+      - run: npm ci
+      - name: Unit tests
+        run: npm run test:unit
 

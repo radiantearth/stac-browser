@@ -43,11 +43,14 @@ For work on testing fixtures, test fixture documentation can be found [here](tes
 
 Tests are located in the `tests/e2e` directory and follow the naming convention `*.spec.js`.
 
+Unit tests use [Vitest](https://vitest.dev/) with the Vite configuration of STAC Browser. They are located in the `tests/unit` directory and follow the naming convention `*.test.js`.
+
 ## Running Tests
 
 Before running the tests, you have to install a Playwright browser (`npx playwright install`) and Docker.
 
 - `npm test`: Run all tests
+- `npm run test:unit`: Run the unit tests
 - `npm run test:e2e:ui`: Run UI tests in UI mode (interactive)
 - `npm run test:e2e:headed`: Run UI tests in headed mode (see browser)
 - `npm run test:e2e:debug`: Debug UI tests

@@ -246,5 +246,9 @@ export default defineConfig(async ({ mode }) => {
         ? { clientFiles: ["./src/**/*.vue"] }
         : undefined,
     },
+    // Unit tests with vitest, the e2e tests in tests/e2e run with Playwright
+    test: {
+      include: ["tests/unit/**/*.test.js"],
+    },
   });
 });
