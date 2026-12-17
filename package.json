@@ -17,8 +17,9 @@
     "docs:lint": "remark --frail *.md docs/*.md",
     "check:action-urls": "node helpers/check-action-urls.js",
     "test:docker": "bash tests/docker/run-tests.sh",
-    "test": "npm run test:integration && npm run test:e2e",
+    "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
     "test:integration": "bash tests/integration/run-tests.sh",
+    "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
@@ -114,7 +115,8 @@
     "unplugin-vue-components": "^31.0.0",
     "vite": "^7.3.6",
     "vite-plugin-ejs": "^1.7.0",
-    "vite-plugin-node-polyfills": "^0.28.0"
+    "vite-plugin-node-polyfills": "^0.28.0",
+    "vitest": "^5.1.2"
   },
   "optionalDependencies": {
     "ol-mapbox-style": "^13.2.0"
