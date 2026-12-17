@@ -570,8 +570,9 @@ function getStore(config, router) {
           relative = absoluteUrl;
         }
         else {
-          // The catalog of an emulated stac-geoparquet API is located where its source is
-          const catalogUrl = (state.stacGeoParquet && splitVirtualUrl(state.catalogUrl)?.source) || state.catalogUrl;
+          // For requests, the catalog of an emulated stac-geoparquet API is located where its source is.
+          // Browser paths are relative to the virtual URL, so files next to the source are external for navigation.
+          const catalogUrl = (whitelist && state.stacGeoParquet && splitVirtualUrl(state.catalogUrl)?.source) || state.catalogUrl;
           relative = absoluteUrl.relativeTo(catalogUrl);
           if (relative.equals(absoluteUrl)) {
             return true;
@@ -583,7 +584,8 @@ function getStore(config, router) {
       getRequestUrl: (state, getters) => (url, baseUrl = null, addLocalQueryParams = false) => {
         try {
           let absoluteUrl = toAbsolute(url, baseUrl ? baseUrl : state.url, false);
-          if (!getters.isExternalUrl(absoluteUrl)) {
+          // Requests to an emulated stac-geoparquet API get the params with the requests for their files
+          if (!getters.isExternalUrl(absoluteUrl) && !(state.stacGeoParquet && isVirtualUrl(absoluteUrl.toString()))) {
             // Check whether private params are present and add them if the URL is part of the catalog
             addQueryIfNotExists(absoluteUrl, state.privateQueryParameters);
             // Check if we need to add global request params

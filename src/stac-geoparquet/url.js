@@ -55,8 +55,9 @@ export function toVirtualUrl(source, path = '/') {
 
 /**
  * Whether the URL points to a parquet file directly (by file extension), not to a virtual API.
+ * URLs with a query string are excluded, virtual URLs can't contain one for the source.
  */
 export function isParquetFileUrl(url) {
   const parts = parse(url);
-  return Boolean(parts) && !isVirtualUrl(url) && PARQUET_FILE.test(parts.path);
+  return Boolean(parts) && !parts.query && !isVirtualUrl(url) && PARQUET_FILE.test(parts.path);
 }

@@ -594,7 +594,12 @@ export class StacGeoParquetApi {
    */
   itemLinks(ctx, item, originalTitle, fileUrl) {
     const mirror = ctx.dataset.mirror;
-    const cid = mirror ?? item.collection ?? [...ctx.dataset.collections.keys()][0];
+    // The items of a Collection's mirror belong to it, also if the rows say otherwise
+    const owner = mirror ?? ctx.dataset.sourceCollection?.id;
+    const cid = owner ?? item.collection ?? [...ctx.dataset.collections.keys()][0];
+    if (owner !== undefined) {
+      item.collection = owner;
+    }
     const self = item.links.find(l => l?.rel === 'self' && typeof l.href === 'string');
     // A copy, absolutize() changes the links
     const original = self ? { ...self } : null;

@@ -211,7 +211,8 @@ export function evaluate(node, get) {
       }
       const has = (list, x) => list.some(y => compare(x, y) === 0);
       switch (node.op) {
-        case 'a_equals': return a.length === b.length && a.every((x, i) => compare(x, b[i]) === 0);
+        // CQL2 compares the arrays as sets
+        case 'a_equals': return a.every(x => has(b, x)) && b.every(x => has(a, x));
         case 'a_contains': return b.every(x => has(a, x));
         case 'a_containedBy': return a.every(x => has(b, x));
         default: return a.some(x => has(b, x));

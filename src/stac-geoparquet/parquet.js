@@ -275,7 +275,10 @@ export class ParquetFile {
       return hit;
     }
     const buffer = await read();
-    this.io.persistent.put(type, key, buffer);
+    // Large files that the server compressed for the transfer are only kept for the page
+    if (buffer.byteLength <= this.options.wholeFileBytes) {
+      this.io.persistent.put(type, key, buffer);
+    }
     return buffer;
   }
 
@@ -314,6 +317,14 @@ export class ParquetFile {
     const needed = view.getUint32(tail.byteLength - 8, true) + 8;
     if (needed > this.byteLength) {
       throw new ApiError(422, 'UnsupportedSource', `${this.url} is not a valid Parquet file`);
+    }
+    if (needed > this.options.maxBytesPerRequest) {
+      const mb = Math.round(this.options.maxBytesPerRequest / 1024 / 1024);
+      throw new ApiError(
+        422, 'QueryTooExpensive',
+        `The metadata of the file ${this.url} is larger than ${mb} MB`,
+        ['stacGeoParquet.errors.metadataTooLarge', { file: this.url, mb }]
+      );
     }
     if (needed > tail.byteLength) {
       const head = await this.fetchRange(this.byteLength - needed, this.byteLength - size, trace);

@@ -86,6 +86,8 @@ test.describe('stac-geoparquet', () => {
     expect(await ids(`filter=${encodeURIComponent("platform = 'odd' AND \"eo:cloud_cover\" BETWEEN 20 AND 24")}`)).toEqual(['item-21', 'item-23']);
     expect(await ids('ids=item-5,item-7')).toEqual(['item-5', 'item-7']);
     expect((await ids('sortby=-datetime')).slice(0, 2)).toEqual(['item-29', 'item-28']);
+    // Arrays are compared as sets
+    expect(await ids(`filter=${encodeURIComponent("A_EQUALS(('a', 'b'), ('b', 'a'))")}`)).toHaveLength(ITEM_COUNT);
 
     const invalid = await request(page, `${API}/search?filter=${encodeURIComponent('unknown = 1')}`);
     expect(invalid.status).toBe(400);
@@ -105,6 +107,8 @@ test.describe('stac-geoparquet', () => {
   test('collections with a collection-mirror asset show their items', async ({ page, worker }) => {
     const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
     const collection = catalog.addCollection({ url: 'https://stac.example/collection.json' });
+    // The rows say that the items belong to another Collection
+    collection.data.id = 'static-mirror';
     collection.data.assets.items = { href: FILE_URL, type: 'application/vnd.apache.parquet', roles: ['collection-mirror'] };
     await catalog.createServer(worker);
     await worker.use(...parquetHandlers());
@@ -120,6 +124,12 @@ test.describe('stac-geoparquet', () => {
     await expect(page.getByLabel(/spatial extent/i)).toBeVisible();
     await expect(page.getByPlaceholder(/select date range/i)).toBeVisible();
     await expect(page.locator('.sort .multiselect')).toBeVisible();
+
+    const items = await request(page, 'https://stac.example/collection.json/~/collections/static-mirror/items?limit=1');
+    expect(items.data.features[0].collection).toBe('static-mirror');
+    const self = items.data.features[0].links.find(l => l.rel === 'self').href;
+    expect(self).toBe('https://stac.example/collection.json/~/collections/static-mirror/items/item-0');
+    expect((await request(page, self)).status).toBe(200);
 
     // The asset links to its items
     await page.getByRole('button', { name: /^items collection-mirror/ }).click();
@@ -164,6 +174,24 @@ test.describe('stac-geoparquet', () => {
     await expect(page.getByRole('link', { name: COLLECTION_ID }).first()).toBeVisible();
   });
 
+  test('configured query parameters are sent with the file requests, not to the emulated API', async ({ page, worker }) => {
+    const tokens = [];
+    page.on('request', req => {
+      if (req.url().startsWith(FILE_URL)) {
+        tokens.push(new URL(req.url()).searchParams.get('token'));
+      }
+    });
+    await configureBrowser(page, { stacGeoParquet: true, requestQueryParameters: { token: 'secret' } });
+    await worker.use(...parquetHandlers());
+    await page.goto('/');
+    await waitForBrowserReady(page);
+    const res = await request(page, `${API}/collections/${COLLECTION_ID}/items?limit=2`);
+    expect(res.status).toBe(200);
+    expect(res.data.features.map(f => f.id)).toEqual(['item-0', 'item-1']);
+    expect(tokens.length).toBeGreaterThan(0);
+    expect(tokens.every(t => t === 'secret')).toBe(true);
+  });
+
   test('authentication errors of the source are kept, so that users can log in', async ({ page, worker }) => {
     const url = 'https://stac.example/data/private.parquet';
     await configureBrowser(page, { stacGeoParquet: true });
@@ -184,6 +212,14 @@ test.describe('stac-geoparquet', () => {
     expect(res.data.features.map(f => f.id)).toEqual(['item-1', 'item-2']);
     const trace = await page.evaluate(() => window.__stacGeoParquetTraces.filter(t => t.url.includes('/search?')).pop());
     expect(trace.counters.rowGroupsPruned).toBe(2);
+  });
+
+  test('parquet URLs with a query string are not redirected', async ({ page, worker }) => {
+    await configureBrowser(page, { stacGeoParquet: true });
+    await worker.use(...parquetHandlers());
+    await page.goto(`${FILE_PATH}?download=1`);
+    await waitForBrowserReady(page);
+    await expect(page).not.toHaveURL(/\/~\//);
   });
 
   test('without the option, parquet files are not handled', async ({ page, worker }) => {

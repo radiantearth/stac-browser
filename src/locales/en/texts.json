@@ -485,6 +485,7 @@
       "items": "stac-geoparquet file with {count} Item | stac-geoparquet file with {count} Items"
     },
     "errors": {
+      "metadataTooLarge": "The metadata of the file {file} is larger than {mb} MB.",
       "tooExpensive": "This request would need to read more than {mb} MB. Please narrow it down, e.g. with a smaller area or time range.",
       "tooLarge": "The file {file} can't be read in parts and is larger than {mb} MB."
     },

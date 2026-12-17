@@ -8,8 +8,10 @@
         <dt>{{ translateFields('Format') }}</dt>
         <dd>{{ format }}</dd>
       </template>
-      <dt>{{ countLabel }}</dt>
-      <dd>{{ formatNumber(count) }}</dd>
+      <template v-if="count !== null">
+        <dt>{{ countLabel }}</dt>
+        <dd>{{ formatNumber(count) }}</dd>
+      </template>
       <template v-for="file in info.files" :key="file.url">
         <template v-if="info.fileCount > 1">
           <dt>{{ translateFields('File') }}</dt>
@@ -89,7 +91,14 @@ export default defineComponent({
       return parts.join(', ');
     },
     count() {
-      return this.info.kind === 'collections' ? this.info.collections : this.info.files.reduce((sum, f) => sum + f.rows, 0);
+      if (this.info.kind === 'collections') {
+        return this.info.collections;
+      }
+      // Files are opened when they are needed, the total is only known if all are open
+      if (this.info.files.length < this.info.fileCount) {
+        return null;
+      }
+      return this.info.files.reduce((sum, f) => sum + f.rows, 0);
     },
     countLabel() {
       return this.info.kind === 'collections' ? this.$t('stacCollection', 2) : this.$t('stacItem', 2);
@@ -114,7 +123,9 @@ export default defineComponent({
             this.info = info;
           }
         } catch (error) {
-          this.error = error;
+          if (source === this.source) {
+            this.error = error;
+          }
         }
       }
     }
