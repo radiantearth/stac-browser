@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Support for an additional language: Dutch
+
 ### Fixed
 
 - Links to sortables are not listed as additional resources anymore

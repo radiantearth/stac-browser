@@ -1,0 +1,512 @@
+{
+  "actions": {
+    "openIn": "Openen in {service}"
+  },
+  "additionalActions": "Meer acties",
+  "additionalResources": "Aanvullende bronnen",
+  "anonymized": {
+    "title": "Geanonimiseerd"
+  },
+  "assets": {
+    "alternate": {
+      "main": "Voorkeur"
+    },
+    "copyUrl": {
+      "generic": "URL kopiëren",
+      "withSource": "URL voor {source} kopiëren"
+    },
+    "currentlyShown": "Deze asset wordt nu weergegeven.",
+    "definition": "Items bieden deze asset aan onder de sleutel {key}. Mogelijk bevatten niet alle items deze asset.",
+    "download": {
+      "generic": "Downloaden",
+      "withSource": "Downloaden van {source}"
+    },
+    "hideFromMap": "Verbergen op kaart",
+    "inItems": "Asset in items | Assets in items",
+    "role": {
+      "data": "Data",
+      "metadata": "Metadata"
+    },
+    "showOnMap": "Tonen op kaart",
+    "showThumbnail": "Miniatuur tonen",
+    "shown": "weergegeven"
+  },
+  "authentication": {
+    "button": {
+      "login": "Inloggen",
+      "logout": "Uitloggen",
+      "title": "Inloggegevens invoeren of bijwerken"
+    },
+    "chooseMethod": "Kies een authenticatiemethode",
+    "description": "Voor de opgevraagde pagina is authenticatie vereist. Vul je inloggegevens in het onderstaande tekstveld in.",
+    "loggedOut": "Je bent uitgelogd. Je kunt dit venster nu sluiten.",
+    "password": "Wachtwoord",
+    "required": "Authenticatie vereist",
+    "schemeTypes": {
+      "apiKey": "API-sleutel",
+      "http": "HTTP {scheme}",
+      "oauth2": "OAuth 2",
+      "openIdConnect": "OpenID Connect",
+      "s3": "S3",
+      "signedUrl": "Ondertekende URL"
+    },
+    "title": "Authenticatie",
+    "unauthorized": "Je hebt geen toegang tot deze data. Log in om verder te gaan.",
+    "unsupported": "Niet ondersteund",
+    "unsupportedLong": "De authenticatiemethode {method} wordt helaas niet ondersteund door STAC Browser.",
+    "user": "Gebruiker"
+  },
+  "browse": "Bladeren",
+  "cancel": "Annuleren",
+  "catalog": {
+    "license": "Licentie",
+    "temporalExtent": "Periode"
+  },
+  "catalogs": {
+    "filterByTitle": "Catalogi filteren op titel",
+    "filterByTitleAndMore": "Catalogi filteren op titel, beschrijving of trefwoorden",
+    "loadMore": "Meer laden...",
+    "noMatches": "Geen catalogi gevonden die aan de zoekcriteria voldoen."
+  },
+  "checkbox": {
+    "false": "nee",
+    "true": "ja"
+  },
+  "close": "Sluiten",
+  "copy": "Kopiëren",
+  "copyErrors": {
+    "permission": "Kopiëren is niet gelukt. Controleer de machtigingen van de browser.",
+    "unsupported": "Het klembord is niet beschikbaar in deze browser."
+  },
+  "default": "Standaard",
+  "defaultWithValue": "Standaard ({value})",
+  "deprecated": "Uitgefaseerd",
+  "deprecation": {
+    "fallbackTitle": "Tonen",
+    "latestVersion": "Nieuwste versie:",
+    "otherVersionsNotice": "Dit onderdeel ({type}) is *niet* uitgefaseerd, maar er zijn andere versies beschikbaar:",
+    "otherVersionsTitle": "Andere versies beschikbaar",
+    "outdatedTitle": "Verouderd",
+    "predecessorVersion": "Vorige versie:",
+    "successorVersion": "Volgende versie:",
+    "warning": "Let op: dit onderdeel ({type}) is uitgefaseerd en kan op elk moment worden verwijderd. Stap zo snel mogelijk over op een alternatief en gebruik het niet in nieuwe projecten."
+  },
+  "description": "Beschrijving",
+  "errors": {
+    "apiListRequested": "Het verzoek is ongeldig. Directe verzoeken naar de endpoints /collections en .../items worden momenteel niet ondersteund.",
+    "authFailed": "Het verzoek is mislukt. Mogelijk zijn de opgegeven inloggegevens onjuist.",
+    "badRequest": "Het verzoek is ongeldig. Dit kan komen door ongeldige parameters, bijvoorbeeld in een zoekopdracht, of door een fout in STAC Browser.",
+    "contactProvider": "Neem contact op met de beheerder van de dienst om dit probleem op te lossen.",
+    "default": "De opgevraagde pagina kon niet worden geladen.",
+    "forbidden": "De inloggegevens voor dit verzoek zijn ongeldig, bijvoorbeeld door een verlopen of ongeldig API-token. Geef andere inloggegevens op en probeer het opnieuw.",
+    "invalidJsonObject": "Het antwoord is geen geldig JSON-object.",
+    "invalidStacCollections": "Het antwoord van de API is geen geldige lijst met STAC-collecties.",
+    "invalidStacItems": "Het antwoord van de API is geen geldige lijst met STAC-items.",
+    "labels": {
+      "cause": "Oorzaak:",
+      "code": "Foutcode:",
+      "reason": "Reden:",
+      "requestURL": "Opgevraagde URL:"
+    },
+    "loadApiCollectionsFailed": "De collecties van de API konden niet worden geladen.",
+    "loadApiItemsFailed": "De items van de API konden niet worden geladen.",
+    "loadFilteredItems": "Het laden van de gefilterde lijst met items is helaas mislukt.",
+    "loadItems": "Het laden van de lijst met STAC-items is helaas mislukt.",
+    "missingPermissions": "Met de opgegeven inloggegevens heb je niet de vereiste rechten voor dit verzoek.",
+    "networkError": "Dit probleem kan optreden wanneer servers geen externe toegang via webbrowsers toestaan (bijvoorbeeld als CORS-headers ontbreken). @:errors.contactProvider",
+    "noExternalAccess": "Toegang tot externe catalogi is niet toegestaan!",
+    "notFound": "De opgevraagde resource bestaat niet. @:errors.contactProvider",
+    "serverError": "Er is een probleem opgetreden op de server. @:errors.contactProvider",
+    "title": "Fout",
+    "unauthorized": "Bij het verzoek ontbreken inloggegevens, bijvoorbeeld een API-token. Geef je inloggegevens op en probeer het opnieuw."
+  },
+  "exampleCode": {
+    "title": "Voorbeeldcode",
+    "storeAs": "Code opslaan als:",
+    "installDependencies": "Afhankelijkheden installeren:"
+  },
+  "externalInfo": "Deze inhoud ({type}) is afkomstig van een externe databron.",
+  "favorites": {
+    "add": "Toevoegen aan favorieten",
+    "empty": "Er zijn nog geen favorieten toegevoegd. Gebruik de knop 'Favoriet' op de pagina van een catalogus, collectie of item om favorieten toe te voegen.",
+    "export": "Exporteren",
+    "exportDescription": "Exporteer de favorieten naar een bestand, bijvoorbeeld om ze in een andere browser te importeren.",
+    "exportFormats": {
+      "csv": "CSV",
+      "excel": "Excel",
+      "json": "JSON",
+      "stac": "STAC-catalogus"
+    },
+    "import": "Importeren",
+    "importDescription": "Importeer favorieten uit een eerder geëxporteerd bestand.",
+    "importInvalid": "Het geselecteerde bestand bevat geen favorieten.",
+    "imported": "Aantal nieuwe favorieten geïmporteerd: {count}.",
+    "label": "Favoriet",
+    "localOnly": "Favorieten worden alleen lokaal in deze webbrowser opgeslagen. Ze worden niet gesynchroniseerd tussen apparaten of browsers.",
+    "remove": "Verwijderen uit favorieten",
+    "title": "Favorieten"
+  },
+  "featureExperimental": "Deze functie is nog experimenteel en kan onverwachte resultaten geven!",
+  "features": {
+    "empty": "Geen features beschikbaar.",
+    "noProperties": "Geen eigenschappen opgegeven.",
+    "title": "Feature | Features"
+  },
+  "fullscreen": {
+    "exit": "Volledig scherm sluiten",
+    "exitLabel": "✕",
+    "show": "Openen in volledig scherm",
+    "showLabel": "⛶"
+  },
+  "goBack": {
+    "description": "Terug naar: {type}",
+    "label": "Terug",
+    "refererDescription": "Terug naar de laatst bezochte pagina in de catalogus"
+  },
+  "goToCollection": {
+    "description": "Naar de bijbehorende collectie",
+    "descriptionWithTitle": "@:goToCollection.description: {title}",
+    "label": "Collectie"
+  },
+  "goToParent": {
+    "description": "Naar het bovenliggende niveau",
+    "descriptionWithTitle": "@:goToParent.description: {title}",
+    "label": "Omhoog"
+  },
+  "in": "in {catalog}",
+  "index": {
+    "api": "API",
+    "catalog": "Statische catalogus",
+    "load": "Laden",
+    "selectStacIndex": "... of kies er een uit {stacIndex}:",
+    "specifyCatalog": "Geef een STAC-catalogus of STAC API op...",
+    "urlInvalid": "De URL is ongeldig.",
+    "urlMissingHost": "In de URL ontbreekt een host.",
+    "urlMissingProtocol": "In de URL ontbreekt een protocol."
+  },
+  "items": {
+    "filter": "Filters",
+    "filterChangesNotApplied": "De filters zijn gewijzigd, maar de wijzigingen zijn nog niet toegepast.",
+    "hideFilter": "Filters verbergen",
+    "noTime": "Geen tijd opgegeven",
+    "noneAvailableForCollection": "Geen items beschikbaar voor deze collectie.",
+    "showFilter": "Filters tonen"
+  },
+  "loading": "Laden...",
+  "manage": {
+    "addCollection": "Collectie toevoegen",
+    "addItem": "Item toevoegen",
+    "confirmDeleteTitle": "Verwijderen bevestigen",
+    "confirmDeleteMessage": "Weet je zeker dat je deze STAC-resource wilt verwijderen?",
+    "create": "Aanmaken",
+    "delete": "Verwijderen",
+    "discardDraft": "Herstelde wijzigingen verwerpen",
+    "draftRestored": "Niet-opgeslagen wijzigingen uit een vorige sessie zijn hersteld.",
+    "edit": "Bewerken",
+    "leavePage": "Pagina verlaten",
+    "save": "Opslaan",
+    "noUndo": "Deze actie kan niet ongedaan worden gemaakt.",
+    "unsavedChangesLeave": "Je hebt niet-opgeslagen wijzigingen. Weet je zeker dat je deze pagina wilt verlaten?",
+    "unsavedChangesTitle": "Niet-opgeslagen wijzigingen",
+    "validate": "Valideren"
+  },
+  "map": "Kaart",
+  "mapping": {
+    "attribution": {
+      "collapseLabel": "✕",
+      "description": "Naamsvermeldingen",
+      "label": "i"
+    },
+    "bboxSelect": {
+      "add": "Klik op de kaart om een begrenzingskader toe te voegen.",
+      "eastLon": "Oostelijke lengtegraad",
+      "error": {
+        "incomplete": "Coördinaat ontbreekt",
+        "invalidLat": "Moet tussen -90 en 90 liggen",
+        "invalidLon": "Moet tussen -180 en 180 liggen",
+        "latOrder": "Zuidelijke breedtegraad moet kleiner zijn dan noordelijke breedtegraad",
+        "lonOrder": "Westelijke lengtegraad moet kleiner zijn dan oostelijke lengtegraad"
+      },
+      "northLat": "Noordelijke breedtegraad",
+      "remove": "Klik in het begrenzingskader om het te verwijderen.",
+      "southLat": "Zuidelijke breedtegraad",
+      "westLon": "Westelijke lengtegraad"
+    },
+    "close": "Sluiten",
+    "displayLimit": {
+      "message": "Deze dataset is erg groot. Het weergeven ervan kan de browser vertragen of laten vastlopen.",
+      "showAnyway": "Toch tonen",
+      "title": "Grote dataset"
+    },
+    "fit": "Inzoomen op volledig gebied",
+    "focusHint": "Klik of tik op de kaart om te zoomen en te verschuiven",
+    "layers": {
+      "base": "Achtergrondkaarten",
+      "footprint": "Dekkingsgebied",
+      "moveDown": "Omlaag verplaatsen",
+      "moveUp": "Omhoog verplaatsen",
+      "title": "Kaartlagen",
+      "unnamed": "Naamloos #{id}"
+    },
+    "location": {
+      "description": "Naar je locatie"
+    },
+    "maxLayers": "Er kunnen maximaal {max} lagen tegelijk op de kaart worden getoond. Verberg eerst een laag.",
+    "nobasemap": "Geen achtergrondkaarten beschikbaar.",
+    "nodata": "De metadata bevat geen ruimtelijke informatie.",
+    "zoom": {
+      "in": {
+        "description": "Inzoomen",
+        "label": "+"
+      },
+      "out": {
+        "description": "Uitzoomen",
+        "label": "–"
+      }
+    }
+  },
+  "messageForSchemaError": "{message}, voor schema {schemaPath}",
+  "metadata": {
+    "general": "Algemeen",
+    "title": "Metadata"
+  },
+  "multiselect": {
+    "andMore": "en nog {count}",
+    "deselectLabel": "Druk op Enter om te verwijderen",
+    "keywordsPlaceholder": "Selecteer trefwoorden",
+    "placeholder": "Selecteer een optie",
+    "selectLabel": "Druk op Enter om te selecteren",
+    "selectedLabel": "Geselecteerd"
+  },
+  "open": "Openen",
+  "pagination": {
+    "first": "« Eerste",
+    "last": "Laatste »",
+    "next": "Volgende ›",
+    "previous": "‹ Vorige"
+  },
+  "poweredBy": "Mogelijk gemaakt door {link}",
+  "programming": {
+    "csharp": "C#",
+    "curl": "cURL",
+    "go": "Go",
+    "java": "Java",
+    "javascript": "JavaScript",
+    "python": "Python",
+    "r": "R",
+    "rust": "Rust"
+  },
+  "protocol": {
+    "azure": "Microsoft Azure",
+    "file": "bestandssysteem (lokaal)",
+    "ftp": "FTP",
+    "gcs": "Google Cloud",
+    "oss": "Alibaba Cloud",
+    "s3": {
+      "amazonaws.com": "Amazon S3",
+      "default": "S3"
+    }
+  },
+  "providers": {
+    "email": "E-mail sturen",
+    "homepage": "Naar de website",
+    "role": {
+      "host": "Host",
+      "licensor": "Licentiegever",
+      "processor": "Verwerker",
+      "producer": "Producent"
+    },
+    "title": "Aanbieder | Aanbieders"
+  },
+  "read": {
+    "less": "Minder lezen",
+    "more": "Meer lezen"
+  },
+  "reset": "Wissen",
+  "search": {
+    "addCollections": "Druk op Enter om een collectie toe te voegen",
+    "addDate": "Datum toevoegen",
+    "addFilter": "Filter toevoegen",
+    "additionalFilters": "Aanvullende filters",
+    "addItemIds": "Druk op Enter om een item-ID toe te voegen",
+    "addSearchTerm": "Druk op Enter om een zoekterm toe te voegen",
+    "arrayInput": {
+      "addValue": "Druk op Enter om een waarde toe te voegen",
+      "helpText": "Voer een of meer waarden in"
+    },
+    "arrayContains": "Bevat alle",
+    "arrayContainsDescription": "De lijst bevat alle opgegeven waarden",
+    "arrayContainedBy": "Is deelverzameling van",
+    "arrayContainedByDescription": "De lijst is een deelverzameling van de opgegeven waarden",
+    "arrayEquals": "Komt exact overeen",
+    "arrayEqualsDescription": "De lijst komt exact overeen met de opgegeven waarden (dezelfde elementen, in willekeurige volgorde)",
+    "arrayOverlaps": "Bevat minstens één",
+    "arrayOverlapsDescription": "De lijst bevat minstens één van de opgegeven waarden",
+    "between": "tussen",
+    "betweenOperatorDescription": "Controleert of een numerieke waarde binnen het opgegeven bereik ligt. De grenzen van het bereik tellen mee.",
+    "collectionsRequired": "Selecteer minstens één collectie om naar items te zoeken.",
+    "dateDescription": "Alle tijden zijn in gecoördineerde wereldtijd (UTC).",
+    "disabledDueToSingleDate": "Dit filter is uitgeschakeld omdat de periode van de collectie uit één tijdstip bestaat.",
+    "droppedFilters": "De volgende filters worden hier niet ondersteund en zijn verwijderd: {filters}.",
+    "enterCollections": "Voer een of meer collectie-ID's in...",
+    "enterItemIds": "Voer een of meer item-ID's in...",
+    "enterSearchTerms": "Voer een of meer zoektermen in...",
+    "equalTo": "gelijk aan",
+    "filterBySpatialExtent": "Filteren op gebied",
+    "filterCollection": "Collectie filteren",
+    "freeText": "Zoektermen",
+    "freeTextDescription": "Zoek naar minstens één van de opgegeven termen in velden zoals de titel en de beschrijving.",
+    "greaterThan": "groter dan",
+    "greaterThanEqual": "groter dan of gelijk aan",
+    "in": "komt voor in",
+    "inOperatorDescription": "Controleert of de waarde van het veld een van de opgegeven waarden is.",
+    "itemIds": "Item-ID's",
+    "itemsPerPage": "Items per pagina",
+    "itemsPerPageDescription": "Aantal items dat per pagina wordt opgevraagd, maximaal {maxItems} items.",
+    "lessThan": "kleiner dan",
+    "lessThanEqual": "kleiner dan of gelijk aan",
+    "likeOperatorDescription": "Je kunt jokertekens gebruiken. `_` staat voor één teken, `%` staat voor een willekeurig aantal tekens. Zet een `\\` voor het teken om naar het jokerteken zelf te zoeken.",
+    "logical": {
+      "and": "Voldoet aan alle filters (en)",
+      "or": "Voldoet aan minstens één filter (of)",
+      "not": "Filter omkeren"
+    },
+    "matches": "komt overeen met",
+    "metaDescription": "Doorzoek het data-aanbod van {title}.",
+    "modifyCriteria": "Pas de zoekcriteria aan.",
+    "noFurtherItemsFound": "Geen verdere items beschikbaar.",
+    "noItemsFound": "Geen items gevonden voor de opgegeven filters.",
+    "noOperatorsError": "STAC Browser ondersteunt geen operatoren voor het filter {queryable}.",
+    "noOptions": "Nog niets ingevoerd",
+    "notEqualTo": "niet gelijk aan",
+    "notFullySupported": "Mogelijk worden niet alle opties ondersteund.",
+    "notSupported": "Zoeken naar items wordt niet ondersteund door de API.",
+    "placeholder": "Zoeken...",
+    "removeDate": "Datum verwijderen",
+    "selectCollections": "Selecteer een of meer collecties...",
+    "selectDateRange": "Selecteer een periode",
+    "selectForItemSearch": "Selecteren voor zoeken naar items",
+    "spatialExtent": "Gebied",
+    "tabs": {
+      "collections": "Collecties zoeken",
+      "items": "Items zoeken"
+    },
+    "temporalExtent": "Periode",
+    "title": "Zoeken",
+    "useInItemSearch": "Items zoeken in collectie | Items zoeken in {count} collecties"
+  },
+  "showMore": "Meer tonen...",
+  "sidebar": {
+    "switchCatalog": "Andere catalogus kiezen"
+  },
+  "sort": {
+    "asc": {
+      "label": "Oplopend",
+      "title": "Oplopend sorteren (A-Z)"
+    },
+    "desc": {
+      "label": "Aflopend",
+      "title": "Aflopend sorteren (Z-A)"
+    },
+    "title": "Sorteren"
+  },
+  "source": {
+    "conformanceClasses": "Conformiteitsklassen",
+    "detailsAboutSource": "Details over de STAC-bron",
+    "extension": "Extensie",
+    "externalData": "Externe databron",
+    "fileFormat": "Bestandsformaat",
+    "id": "ID",
+    "invalid": "Ongeldig",
+    "label": "Bron",
+    "language": {
+      "label": "Taal: {currentLanguage}",
+      "onlyData": "Alleen de data is beschikbaar in deze taal!",
+      "onlyUI": "Alleen de gebruikersinterface is beschikbaar in deze taal!",
+      "switch": "Taal wijzigen"
+    },
+    "locatedAt": "Het STAC-metadatabestand staat op:",
+    "manage": "Beheren",
+    "share": {
+      "bsky": "Bluesky",
+      "email": "E-mail",
+      "label": "Delen",
+      "mastodon": "Mastodon.social",
+      "message": "{title} is beschikbaar op {url}",
+      "sharePageWithOthers": "Deel de URL van deze pagina waar je maar wilt:",
+      "title": "Delen",
+      "withOthers": "Deze pagina met anderen delen",
+      "x": "X (Twitter)"
+    },
+    "stacExtension": "STAC-extensie",
+    "stacVersion": "STAC-versie",
+    "statistics": "Statistieken",
+    "title": "Brondata",
+    "valid": "Geldig",
+    "validating": "Valideren...",
+    "validationNA": "n.v.t.",
+    "validationParams": {
+      "additionalProperty": "extra eigenschap",
+      "allowedValue": "toegestane waarde",
+      "allowedValues": "toegestane waarden",
+      "comparison": "vergelijking",
+      "depsCount": "aantal",
+      "exclusive": "exclusief de grenswaarde",
+      "failingKeyword": "sleutelwoord waaraan niet is voldaan",
+      "format": "formaat",
+      "i": "eerste element",
+      "j": "tweede element",
+      "limit": "limiet",
+      "maxContains": "bevat hoogstens",
+      "minContains": "bevat minstens",
+      "missingProperty": "ontbrekende eigenschap",
+      "multipleOf": "veelvoud van",
+      "passingSchemas": "schema's waaraan is voldaan",
+      "pattern": "patroon",
+      "property": "eigenschap",
+      "propertyName": "naam van eigenschap",
+      "type": "type"
+    },
+    "validationReport": {
+      "disclaimer": "Het validatierapport is gebaseerd op schema's, die vaak niet volledig zijn. Daardoor dekken ze mogelijk niet alle aspecten van de STAC-specificatie en de bijbehorende extensies. Het validatierapport is geen garantie dat de STAC-resource volledig aan de specificatie en de extensies voldoet.",
+      "result": "Resultaat",
+      "title": "Validatierapport"
+    }
+  },
+  "stacAssets": "Asset | Assets",
+  "stacCatalog": "Catalogus | Catalogi",
+  "stacCollection": "Collectie | Collecties",
+  "stacEntity": "resource | resources",
+  "stacItem": "Item | Items",
+  "submit": "Verzenden",
+  "switchToDarkMode": "Overschakelen naar donkere modus",
+  "switchToLightMode": "Overschakelen naar lichte modus",
+  "table": {
+    "emptyFilteredText": "Er zijn geen resultaten die aan je zoekopdracht voldoen",
+    "emptyText": "Er zijn geen gegevens om te tonen",
+    "sort": {
+      "asc": "Klik om oplopend te sorteren",
+      "clear": "Klik om de sortering op te heffen",
+      "desc": "Klik om aflopend te sorteren"
+    }
+  },
+  "thumbnails": "Miniaturen",
+  "tree": {
+    "moreCollectionPagesAvailable": "meer pagina's beschikbaar",
+    "noChildren": "Geen onderliggende elementen beschikbaar."
+  },
+  "view": {
+    "list": {
+      "label": "Lijst",
+      "title": "Als lijst tonen"
+    },
+    "tiles": {
+      "label": "Tegels",
+      "title": "Als tegels tonen"
+    },
+    "title": "Weergaveopties"
+  },
+  "widgets": {
+    "featured": "Uitgelicht"
+  }
+}
