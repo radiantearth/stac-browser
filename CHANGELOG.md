@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Links to sortables are not listed as additional resources anymore
 - Downloads with a request body (e.g. `POST`) send the body as JSON instead of `[object Object]`
 - Failed downloads show the error message of the server instead of a network error
+- Downloads with custom headers, header credentials or a request method other than `GET` don't send the media type of the asset and the preferred languages as headers anymore
 - Error messages show the description of STAC API errors instead of the HTTP status code, e.g. when filtering items failed
 - Items of a Collection show a loading indicator while they are filtered or paged
 - Items without `self` link in filtered or paged lists of a Collection get URLs below the Collection instead of the root of the server
