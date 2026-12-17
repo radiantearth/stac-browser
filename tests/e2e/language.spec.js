@@ -44,7 +44,7 @@ function createCatalog(url, title, language, alternates = [], links = []) {
   };
 }
 
-const languageButton = page => page.getByRole('button', { name: /language|sprache|langue/i });
+const languageButton = page => page.getByRole('button', { name: /language|sprache|langue|言語/i });
 const checkedLanguages = page => page.locator('.dropdown-menu.show .lang-item .dropdown-item > svg:first-child:not(.hide)');
 
 test.beforeEach(async ({ worker }) => {
@@ -84,6 +84,23 @@ test.describe('Data language with an English browser', () => {
     await languageButton(page).click();
     await expect(checkedLanguages(page)).toHaveCount(1);
     await expect(checkedLanguages(page).locator('xpath=..')).toContainText('English');
+  });
+
+  test('keeps a language chosen on the start page after selecting a catalog', async ({ page }) => {
+    // see https://github.com/radiantearth/stac-browser/issues/683
+    await page.goto(HOME_PATH);
+    await languageButton(page).click();
+    await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: '日本語' }).click();
+    await expect(languageButton(page)).toContainText('日本語');
+    // Adding the language to the URL would cancel a navigation that starts earlier
+    await expect(page).toHaveURL(/[?&]\.language=ja/);
+
+    await page.locator('#url').fill(NL_URL);
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByRole('heading', { name: 'Test catalog' })).toBeVisible();
+    await expect(page).toHaveURL(/\/external\/lang\.example\/en\/catalog\.json/);
+    await expect(languageButton(page)).toContainText(/言語:\s*日本語 \+ English/);
   });
 
   test('shows only the UI language if the data is not available in other languages', async ({ page }) => {
