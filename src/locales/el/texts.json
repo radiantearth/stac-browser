@@ -1,0 +1,512 @@
+{
+  "actions": {
+    "openIn": ""
+  },
+  "additionalActions": "",
+  "additionalResources": "",
+  "anonymized": {
+    "title": ""
+  },
+  "assets": {
+    "alternate": {
+      "main": ""
+    },
+    "copyUrl": {
+      "generic": "",
+      "withSource": ""
+    },
+    "currentlyShown": "",
+    "definition": "",
+    "download": {
+      "generic": "",
+      "withSource": ""
+    },
+    "hideFromMap": "",
+    "inItems": "",
+    "role": {
+      "data": "",
+      "metadata": ""
+    },
+    "showOnMap": "",
+    "showThumbnail": "",
+    "shown": ""
+  },
+  "authentication": {
+    "button": {
+      "login": "",
+      "logout": "",
+      "title": ""
+    },
+    "chooseMethod": "",
+    "description": "",
+    "loggedOut": "",
+    "password": "",
+    "required": "",
+    "schemeTypes": {
+      "apiKey": "",
+      "http": "",
+      "oauth2": "",
+      "openIdConnect": "",
+      "s3": "",
+      "signedUrl": ""
+    },
+    "title": "",
+    "unauthorized": "",
+    "unsupported": "",
+    "unsupportedLong": "",
+    "user": ""
+  },
+  "browse": "",
+  "cancel": "",
+  "catalog": {
+    "license": "",
+    "temporalExtent": ""
+  },
+  "catalogs": {
+    "filterByTitle": "",
+    "filterByTitleAndMore": "",
+    "loadMore": "",
+    "noMatches": ""
+  },
+  "checkbox": {
+    "false": "",
+    "true": ""
+  },
+  "close": "",
+  "copy": "",
+  "copyErrors": {
+    "permission": "",
+    "unsupported": ""
+  },
+  "default": "",
+  "defaultWithValue": "",
+  "deprecated": "",
+  "deprecation": {
+    "fallbackTitle": "",
+    "latestVersion": "",
+    "otherVersionsNotice": "",
+    "otherVersionsTitle": "",
+    "outdatedTitle": "",
+    "predecessorVersion": "",
+    "successorVersion": "",
+    "warning": ""
+  },
+  "description": "",
+  "errors": {
+    "apiListRequested": "",
+    "authFailed": "",
+    "badRequest": "",
+    "contactProvider": "",
+    "default": "",
+    "forbidden": "",
+    "invalidJsonObject": "",
+    "invalidStacCollections": "",
+    "invalidStacItems": "",
+    "labels": {
+      "cause": "",
+      "code": "",
+      "reason": "",
+      "requestURL": ""
+    },
+    "loadApiCollectionsFailed": "",
+    "loadApiItemsFailed": "",
+    "loadFilteredItems": "",
+    "loadItems": "",
+    "missingPermissions": "",
+    "networkError": "",
+    "noExternalAccess": "",
+    "notFound": "",
+    "serverError": "",
+    "title": "",
+    "unauthorized": ""
+  },
+  "exampleCode": {
+    "title": "",
+    "storeAs": "",
+    "installDependencies": ""
+  },
+  "externalInfo": "",
+  "favorites": {
+    "add": "",
+    "empty": "",
+    "export": "",
+    "exportDescription": "",
+    "exportFormats": {
+      "csv": "",
+      "excel": "",
+      "json": "",
+      "stac": ""
+    },
+    "import": "",
+    "importDescription": "",
+    "importInvalid": "",
+    "imported": "",
+    "label": "",
+    "localOnly": "",
+    "remove": "",
+    "title": ""
+  },
+  "featureExperimental": "",
+  "features": {
+    "empty": "",
+    "noProperties": "",
+    "title": ""
+  },
+  "fullscreen": {
+    "exit": "",
+    "exitLabel": "",
+    "show": "",
+    "showLabel": ""
+  },
+  "goBack": {
+    "description": "",
+    "label": "",
+    "refererDescription": ""
+  },
+  "goToCollection": {
+    "description": "",
+    "descriptionWithTitle": "",
+    "label": ""
+  },
+  "goToParent": {
+    "description": "",
+    "descriptionWithTitle": "",
+    "label": ""
+  },
+  "in": "",
+  "index": {
+    "api": "",
+    "catalog": "",
+    "load": "",
+    "selectStacIndex": "",
+    "specifyCatalog": "",
+    "urlInvalid": "",
+    "urlMissingHost": "",
+    "urlMissingProtocol": ""
+  },
+  "items": {
+    "filter": "",
+    "filterChangesNotApplied": "",
+    "hideFilter": "",
+    "noTime": "",
+    "noneAvailableForCollection": "",
+    "showFilter": ""
+  },
+  "loading": "",
+  "manage": {
+    "addCollection": "",
+    "addItem": "",
+    "confirmDeleteTitle": "",
+    "confirmDeleteMessage": "",
+    "create": "",
+    "delete": "",
+    "discardDraft": "",
+    "draftRestored": "",
+    "edit": "",
+    "leavePage": "",
+    "save": "",
+    "noUndo": "",
+    "unsavedChangesLeave": "",
+    "unsavedChangesTitle": "",
+    "validate": ""
+  },
+  "map": "",
+  "mapping": {
+    "attribution": {
+      "collapseLabel": "",
+      "description": "",
+      "label": ""
+    },
+    "bboxSelect": {
+      "add": "",
+      "eastLon": "",
+      "error": {
+        "incomplete": "",
+        "invalidLat": "",
+        "invalidLon": "",
+        "latOrder": "",
+        "lonOrder": ""
+      },
+      "northLat": "",
+      "remove": "",
+      "southLat": "",
+      "westLon": ""
+    },
+    "close": "",
+    "displayLimit": {
+      "message": "",
+      "showAnyway": "",
+      "title": ""
+    },
+    "fit": "",
+    "focusHint": "",
+    "layers": {
+      "base": "",
+      "footprint": "",
+      "moveDown": "",
+      "moveUp": "",
+      "title": "",
+      "unnamed": ""
+    },
+    "location": {
+      "description": ""
+    },
+    "maxLayers": "",
+    "nobasemap": "",
+    "nodata": "",
+    "zoom": {
+      "in": {
+        "description": "",
+        "label": ""
+      },
+      "out": {
+        "description": "",
+        "label": ""
+      }
+    }
+  },
+  "messageForSchemaError": "",
+  "metadata": {
+    "general": "",
+    "title": ""
+  },
+  "multiselect": {
+    "andMore": "",
+    "deselectLabel": "",
+    "keywordsPlaceholder": "",
+    "placeholder": "",
+    "selectLabel": "",
+    "selectedLabel": ""
+  },
+  "open": "",
+  "pagination": {
+    "first": "",
+    "last": "",
+    "next": "",
+    "previous": ""
+  },
+  "poweredBy": "",
+  "programming": {
+    "csharp": "",
+    "curl": "",
+    "go": "",
+    "java": "",
+    "javascript": "",
+    "python": "",
+    "r": "",
+    "rust": ""
+  },
+  "protocol": {
+    "azure": "",
+    "file": "",
+    "ftp": "",
+    "gcs": "",
+    "oss": "",
+    "s3": {
+      "amazonaws.com": "",
+      "default": ""
+    }
+  },
+  "providers": {
+    "email": "",
+    "homepage": "",
+    "role": {
+      "host": "",
+      "licensor": "",
+      "processor": "",
+      "producer": ""
+    },
+    "title": ""
+  },
+  "read": {
+    "less": "",
+    "more": ""
+  },
+  "reset": "",
+  "search": {
+    "addCollections": "",
+    "addDate": "",
+    "addFilter": "",
+    "additionalFilters": "",
+    "addItemIds": "",
+    "addSearchTerm": "",
+    "arrayInput": {
+      "addValue": "",
+      "helpText": ""
+    },
+    "arrayContains": "",
+    "arrayContainsDescription": "",
+    "arrayContainedBy": "",
+    "arrayContainedByDescription": "",
+    "arrayEquals": "",
+    "arrayEqualsDescription": "",
+    "arrayOverlaps": "",
+    "arrayOverlapsDescription": "",
+    "between": "",
+    "betweenOperatorDescription": "",
+    "collectionsRequired": "",
+    "dateDescription": "",
+    "disabledDueToSingleDate": "",
+    "droppedFilters": "",
+    "enterCollections": "",
+    "enterItemIds": "",
+    "enterSearchTerms": "",
+    "equalTo": "",
+    "filterBySpatialExtent": "",
+    "filterCollection": "",
+    "freeText": "",
+    "freeTextDescription": "",
+    "greaterThan": "",
+    "greaterThanEqual": "",
+    "in": "",
+    "inOperatorDescription": "",
+    "itemIds": "",
+    "itemsPerPage": "",
+    "itemsPerPageDescription": "",
+    "lessThan": "",
+    "lessThanEqual": "",
+    "likeOperatorDescription": "",
+    "logical": {
+      "and": "",
+      "or": "",
+      "not": ""
+    },
+    "matches": "",
+    "metaDescription": "",
+    "modifyCriteria": "",
+    "noFurtherItemsFound": "",
+    "noItemsFound": "",
+    "noOperatorsError": "",
+    "noOptions": "",
+    "notEqualTo": "",
+    "notFullySupported": "",
+    "notSupported": "",
+    "placeholder": "",
+    "removeDate": "",
+    "selectCollections": "",
+    "selectDateRange": "",
+    "selectForItemSearch": "",
+    "spatialExtent": "",
+    "tabs": {
+      "collections": "",
+      "items": ""
+    },
+    "temporalExtent": "",
+    "title": "",
+    "useInItemSearch": ""
+  },
+  "showMore": "",
+  "sidebar": {
+    "switchCatalog": ""
+  },
+  "sort": {
+    "asc": {
+      "label": "",
+      "title": ""
+    },
+    "desc": {
+      "label": "",
+      "title": ""
+    },
+    "title": ""
+  },
+  "source": {
+    "conformanceClasses": "",
+    "detailsAboutSource": "",
+    "extension": "",
+    "externalData": "",
+    "fileFormat": "",
+    "id": "",
+    "invalid": "",
+    "label": "",
+    "language": {
+      "label": "",
+      "onlyData": "",
+      "onlyUI": "",
+      "switch": ""
+    },
+    "locatedAt": "",
+    "manage": "",
+    "share": {
+      "bsky": "",
+      "email": "",
+      "label": "",
+      "mastodon": "",
+      "message": "",
+      "sharePageWithOthers": "",
+      "title": "",
+      "withOthers": "",
+      "x": ""
+    },
+    "stacExtension": "",
+    "stacVersion": "",
+    "statistics": "",
+    "title": "",
+    "valid": "",
+    "validating": "",
+    "validationNA": "",
+    "validationParams": {
+      "additionalProperty": "",
+      "allowedValue": "",
+      "allowedValues": "",
+      "comparison": "",
+      "depsCount": "",
+      "exclusive": "",
+      "failingKeyword": "",
+      "format": "",
+      "i": "",
+      "j": "",
+      "limit": "",
+      "maxContains": "",
+      "minContains": "",
+      "missingProperty": "",
+      "multipleOf": "",
+      "passingSchemas": "",
+      "pattern": "",
+      "property": "",
+      "propertyName": "",
+      "type": ""
+    },
+    "validationReport": {
+      "disclaimer": "",
+      "result": "",
+      "title": ""
+    }
+  },
+  "stacAssets": "",
+  "stacCatalog": "",
+  "stacCollection": "",
+  "stacEntity": "",
+  "stacItem": "",
+  "submit": "",
+  "switchToDarkMode": "",
+  "switchToLightMode": "",
+  "table": {
+    "emptyFilteredText": "",
+    "emptyText": "",
+    "sort": {
+      "asc": "",
+      "clear": "",
+      "desc": ""
+    }
+  },
+  "thumbnails": "",
+  "tree": {
+    "moreCollectionPagesAvailable": "",
+    "noChildren": ""
+  },
+  "view": {
+    "list": {
+      "label": "",
+      "title": ""
+    },
+    "tiles": {
+      "label": "",
+      "title": ""
+    },
+    "title": ""
+  },
+  "widgets": {
+    "featured": ""
+  }
+}
