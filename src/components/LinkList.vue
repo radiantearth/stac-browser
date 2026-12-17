@@ -1,6 +1,8 @@
 <template>
   <section class="links mb-4">
-    <h2 v-if="title">{{ title }}</h2>
+    <SectionHeading v-if="title" :anchor="anchor">
+      {{ title }}
+    </SectionHeading>
     <template v-if="hasGroups">
       <div class="group" v-for="group in groups" :key="group.rel">
         <h4 v-if="group.rel">{{ group.label }}</h4>
@@ -23,15 +25,21 @@ import { ogcRelPrefix } from '../rels';
 import Utils from '../utils';
 import { translateFields } from '../i18n';
 import { mapState } from 'vuex';
+import SectionHeading from './SectionHeading.vue';
 
 
 export default {
   name: "LinkList",
   components: {
-    LinkListEntry
+    LinkListEntry,
+    SectionHeading
   },
   props: {
     title: {
+      type: String,
+      default: null
+    },
+    anchor: {
       type: String,
       default: null
     },

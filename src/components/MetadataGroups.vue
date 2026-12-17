@@ -1,6 +1,8 @@
 <template>
   <section v-if="formattedData.length > 0" class="metadata">
-    <component :is="headerTag" v-if="title">{{ titleText }}</component>
+    <SectionHeading v-if="title" :tag="headerTag" :anchor="anchor">
+      {{ titleText }}
+    </SectionHeading>
     <b-card-group columns :class="`count-${formattedData.length}`">
       <MetadataGroup
         v-for="group in formattedData"
@@ -12,6 +14,7 @@
 </template>
 
 <script>
+import SectionHeading from './SectionHeading.vue';
 import { BCardGroup } from 'bootstrap-vue-next';
 import {
   formatAsset,
@@ -36,6 +39,7 @@ export default {
   components: {
     BCardGroup,
     MetadataGroup,
+    SectionHeading,
   },
   mixins: [
     StacFieldsMixin({}),
@@ -60,6 +64,10 @@ export default {
     headerTag: {
       type: String,
       default: "h2",
+    },
+    anchor: {
+      type: String,
+      default: null,
     },
   },
   data() {

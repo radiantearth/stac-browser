@@ -352,7 +352,7 @@ export default defineComponent({
         }
         query = Utils.stateQueryParametersToObject(this.stateQueryParameters, query);
 
-        this.$router.replace({ query }).catch(error => {
+        this.$router.replace({ query, hash: this.$route.hash }).catch(error => {
           if (!isNavigationFailure(error, NavigationFailureType.duplicated)) {
             throw Error(error);
           }
