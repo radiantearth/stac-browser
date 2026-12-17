@@ -4,12 +4,14 @@ import i18n from "../../i18n";
 
 export default class NASA_AMMOS_3DTiles extends LinkActionPlugin {
 
+  static url = 'https://nasa-ammos.github.io/3DTilesRendererJS/three/index.html';
+
   get show() {
     return this.link.rel === '3d-tiles';
   }
 
   get uri() {
-    let uri = URI("https://nasa-ammos.github.io/3DTilesRendererJS/three/index.html");
+    let uri = URI(this.constructor.url);
     uri.hash(this.link.href);
     return uri;
   }

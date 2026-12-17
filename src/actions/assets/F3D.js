@@ -12,6 +12,8 @@ const F3D_SUPPORTED_TYPES = [
 const F3D_SUPPORTED_FILEEXTS = ['obj', 'ply', 'fbx', 'glb', 'gltf'];
 export default class F3D extends AssetActionPlugin {
 
+  static url = 'https://f3d.app/viewer/';
+
   get show() {
     const suffix = URI(this.asset.href).suffix();
     return this.component.isBrowserProtocol && (
@@ -24,7 +26,7 @@ export default class F3D extends AssetActionPlugin {
     // `https://f3d.app/viewer/#model=${modelUrl}` see PR merged for parsing model url and extension:
     // https://github.com/f3d-app/f3d/pull/1596
     // Could enforce extension to help f3d.app determine the mesh type and loader to use
-    let uri = URI("https://f3d.app/viewer/");
+    let uri = URI(this.constructor.url);
     uri.addQuery("model", this.component.href); 
     uri = uri.toString().replace('?', '#');
     return uri;

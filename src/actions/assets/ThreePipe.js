@@ -12,6 +12,8 @@ const THREEPIPE_SUPPORTED_TYPES = [
 const THREEPIPE_SUPPORTED_FILEEXTS = ['obj', 'ply', 'fbx', 'glb', 'gltf', 'stl', 'usdz'];
 export default class ThreePipe extends AssetActionPlugin {
 
+  static url = 'https://threepipe.org/examples/tweakpane-editor/';
+
   get show() {
     const suffix = URI(this.asset.href).suffix();
     return this.component.isBrowserProtocol && (
@@ -21,7 +23,7 @@ export default class ThreePipe extends AssetActionPlugin {
   }
 
   get uri() {
-    let uri = URI("https://threepipe.org/examples/tweakpane-editor/");
+    let uri = URI(this.constructor.url);
     uri.addQuery("model", this.component.href); 
     return uri;
   }

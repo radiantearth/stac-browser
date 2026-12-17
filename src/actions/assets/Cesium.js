@@ -11,13 +11,15 @@ const OGC3DTILES_SUPPORTED_TYPES = [
 
 export default class Cesium extends AssetActionPlugin {
 
+  static url = 'https://sandcastle.cesium.com/standalone.html';
+
   get show() {
     return this.component.isBrowserProtocol && OGC3DTILES_SUPPORTED_TYPES.includes(this.asset.type);
   }
 
   get uri() {
     // https://sandcastle.cesium.com/standalone.html vs https://sandcastle.cesium.com/index.html
-    let uri = URI("https://sandcastle.cesium.com/standalone.html");
+    let uri = URI(this.constructor.url);
     // Inserted with JSON.stringify, which quotes and escapes it as a JS string literal
     const tileset_url = this.component.href;
     const code_payload = {

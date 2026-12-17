@@ -11,12 +11,14 @@ const OGC3DTILES_SUPPORTED_TYPES = [
 
 export default class NASA_AMMOS_3DTiles extends AssetActionPlugin {
 
+  static url = 'https://nasa-ammos.github.io/3DTilesRendererJS/three/index.html';
+
   get show() {
     return this.component.isBrowserProtocol && OGC3DTILES_SUPPORTED_TYPES.includes(this.asset.type);
   }
 
   get uri() {
-    let uri = URI("https://nasa-ammos.github.io/3DTilesRendererJS/three/index.html");
+    let uri = URI(this.constructor.url);
     uri.hash(this.component.href);
     return uri;
   }

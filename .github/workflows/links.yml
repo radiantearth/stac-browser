@@ -1,0 +1,29 @@
+name: Check links
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Weekly
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check external links in the documentation
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config lychee.toml .
+  actions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 'lts/*'
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the URLs of the actions
+        run: npm run check:action-urls
