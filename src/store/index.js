@@ -992,16 +992,16 @@ function getStore(config, router) {
       // and settles with the result of the retried request after the login.
       // If the user aborts the login or logs out, fails with the original error.
       async request(cx, args) {
-        const { link, axiosOptions, checkPermissions = false, noRetry } = (isObject(args) && args.link) ? args : { link: args };
+        const { link, axiosOptions, checkPermissions = false, download = false, noRetry } = (isObject(args) && args.link) ? args : { link: args };
         try {
-          return await stacRequest(cx, link, checkPermissions, axiosOptions);
+          return await stacRequest(cx, link, checkPermissions, axiosOptions, download);
         } catch (error) {
           if (noRetry || !cx.state.authConfig || cx.getters['auth/isLoggedIn'] || !isAuthenticationError(error)) {
             throw error;
           }
           return await new Promise((resolve, reject) => {
             cx.commit('auth/addAction', {
-              run: () => cx.dispatch('request', { link, axiosOptions, checkPermissions, noRetry: true }).then(resolve, reject),
+              run: () => cx.dispatch('request', { link, axiosOptions, checkPermissions, download, noRetry: true }).then(resolve, reject),
               cancel: () => reject(error)
             });
             cx.dispatch('auth/requestLogin').catch(reject);
@@ -1379,7 +1379,7 @@ function getStore(config, router) {
           StreamSaver.mitm = uri.toString();
 
           // Only the fetch adapter of axios can stream the response
-          const response = await cx.dispatch('request', { link, axiosOptions: { adapter: 'fetch', responseType: 'stream' } });
+          const response = await cx.dispatch('request', { link, download: true, axiosOptions: { adapter: 'fetch', responseType: 'stream' } });
           // A login during the request may have added credentials to the URL, the download button looks the download up by it
           if (response.config.url !== href) {
             cx.commit('finishDownload', href);

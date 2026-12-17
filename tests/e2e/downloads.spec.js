@@ -92,6 +92,40 @@ test.describe('Downloads', () => {
     await expect.poll(() => keys, { timeout: 15000 }).toEqual([null, 'secret']);
   });
 
+  test('a download sends only the credentials and the headers of the asset', async ({ page, worker }) => {
+    // Browsers replace or add some headers (e.g. User-Agent, Accept-Language) before the mock server sees them,
+    // so the headers are recorded where STAC Browser passes them to fetch
+    await page.addInitScript((href) => {
+      window.downloadHeaders = [];
+      const fetch = window.fetch;
+      window.fetch = (input, init) => {
+        const url = input instanceof Request ? input.url : String(input);
+        if (url === href) {
+          const headers = new Headers(input instanceof Request ? input.headers : undefined);
+          new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
+          window.downloadHeaders.push(Object.fromEntries(headers.entries()));
+        }
+        return fetch(input, init);
+      };
+    }, HREF);
+    const download = await openDownload(page, worker, { headers: { 'X-Asset': 'a' } }, {
+      authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' }
+    });
+    await worker.use(http.get(HREF, ({ request }) => {
+      if (request.headers.get('x-api-key') !== 'secret') {
+        return HttpResponse.json({ code: 401, description: 'Unauthorized' }, { status: 401 });
+      }
+      return new HttpResponse('data', { headers: { 'Content-Type': 'application/x-netcdf' } });
+    }));
+
+    await download.click();
+    await submitApiKey(page, 'secret');
+
+    await expect.poll(() => page.evaluate(() => window.downloadHeaders.length), { timeout: 15000 }).toBe(2);
+    const headers = await page.evaluate(() => window.downloadHeaders[1]);
+    expect(headers).toEqual({ 'accept': '*/*', 'x-api-key': 'secret', 'x-asset': 'a' });
+  });
+
   test('a download retried after a login is tracked under the URL with the credentials', async ({ page, worker }) => {
     const download = await openDownload(page, worker, { method: 'POST', body: { foo: 'bar' } }, {
       authConfig: { type: 'apiKey', in: 'query', name: 'key' }
