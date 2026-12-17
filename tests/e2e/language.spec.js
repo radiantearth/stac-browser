@@ -13,13 +13,13 @@ const catalogs = JSON.parse(fs.readFileSync(
 ));
 
 const LANGUAGE_EXT = 'https://stac-extensions.github.io/language/v1.0.0/schema.json';
-const NL_URL = 'https://lang.example/catalog.json';
+const DA_URL = 'https://lang.example/catalog.json';
 const EN_URL = 'https://lang.example/en/catalog.json';
-const NL_ONLY_URL = 'https://lang.example/nl-only/catalog.json';
-const NL_CHILD_URL = 'https://lang.example/child/catalog.json';
+const DA_ONLY_URL = 'https://lang.example/da-only/catalog.json';
+const DA_CHILD_URL = 'https://lang.example/child/catalog.json';
 const EN_CHILD_URL = 'https://lang.example/en/child/catalog.json';
 
-const dutch = { code: 'nl', name: 'Nederlands', alternate: 'Dutch' };
+const danish = { code: 'da', name: 'Dansk', alternate: 'Danish' };
 const english = { code: 'en', name: 'English' };
 const filipino = { code: 'fil-PH', name: 'Filipino' };
 const finnish = { code: 'fi', name: 'Suomi' };
@@ -50,18 +50,18 @@ const checkedLanguages = page => page.locator('.dropdown-menu.show .lang-item .d
 test.beforeEach(async ({ worker }) => {
   await mockStacResource(worker, 'https://stacindex.org/api/catalogs', catalogs);
   const child = (href, title) => [{ rel: 'child', href, type: 'application/json', title }];
-  await mockStacResource(worker, NL_URL, createCatalog(NL_URL, 'Testcatalogus', dutch, [{ url: EN_URL, language: english }], child(NL_CHILD_URL, 'Subcatalogus')));
-  await mockStacResource(worker, EN_URL, createCatalog(EN_URL, 'Test catalog', english, [{ url: NL_URL, language: dutch }], child(EN_CHILD_URL, 'Subcatalog')));
-  await mockStacResource(worker, NL_CHILD_URL, createCatalog(NL_CHILD_URL, 'Subcatalogus', dutch, [{ url: EN_CHILD_URL, language: english }]));
-  await mockStacResource(worker, EN_CHILD_URL, createCatalog(EN_CHILD_URL, 'Subcatalog', english, [{ url: NL_CHILD_URL, language: dutch }]));
-  await mockStacResource(worker, NL_ONLY_URL, createCatalog(NL_ONLY_URL, 'Alleen Nederlands', dutch));
+  await mockStacResource(worker, DA_URL, createCatalog(DA_URL, 'Testkatalog', danish, [{ url: EN_URL, language: english }], child(DA_CHILD_URL, 'Underkatalog')));
+  await mockStacResource(worker, EN_URL, createCatalog(EN_URL, 'Test catalog', english, [{ url: DA_URL, language: danish }], child(EN_CHILD_URL, 'Subcatalog')));
+  await mockStacResource(worker, DA_CHILD_URL, createCatalog(DA_CHILD_URL, 'Underkatalog', danish, [{ url: EN_CHILD_URL, language: english }]));
+  await mockStacResource(worker, EN_CHILD_URL, createCatalog(EN_CHILD_URL, 'Subcatalog', english, [{ url: DA_CHILD_URL, language: danish }]));
+  await mockStacResource(worker, DA_ONLY_URL, createCatalog(DA_ONLY_URL, 'Kun dansk', danish));
 });
 
 test.describe('Data language with an English browser', () => {
   test('redirects to the data in the UI language after selecting a catalog on the start page', async ({ page }) => {
     await page.goto(HOME_PATH);
 
-    await page.getByRole('textbox', { name: /please specify a stac catalog or api/i }).fill(NL_URL);
+    await page.getByRole('textbox', { name: /please specify a stac catalog or api/i }).fill(DA_URL);
     await page.getByRole('button', { name: /^load$/i }).click();
 
     await expect(page.getByRole('heading', { name: 'Test catalog' })).toBeVisible();
@@ -95,7 +95,7 @@ test.describe('Data language with an English browser', () => {
     // Adding the language to the URL would cancel a navigation that starts earlier
     await expect(page).toHaveURL(/[?&]\.language=ja/);
 
-    await page.locator('#url').fill(NL_URL);
+    await page.locator('#url').fill(DA_URL);
     await page.keyboard.press('Enter');
 
     await expect(page.getByRole('heading', { name: 'Test catalog' })).toBeVisible();
@@ -104,22 +104,22 @@ test.describe('Data language with an English browser', () => {
   });
 
   test('shows only the UI language if the data is not available in other languages', async ({ page }) => {
-    await page.goto('/external/lang.example/nl-only/catalog.json');
-    await expect(page.getByRole('heading', { name: 'Alleen Nederlands' })).toBeVisible();
+    await page.goto('/external/lang.example/da-only/catalog.json');
+    await expect(page.getByRole('heading', { name: 'Kun dansk' })).toBeVisible();
 
     await expect(languageButton(page)).toHaveText(/^\s*language:\s*english\s*$/i);
   });
 });
 
-test.describe('Data language with a Dutch browser', () => {
-  test.use({ locale: 'nl-NL' });
+test.describe('Data language with a Danish browser', () => {
+  test.use({ locale: 'da-DK' });
 
   test('keeps the data in the browser language and shows both languages', async ({ page }) => {
     await page.goto('/external/lang.example/catalog.json');
-    await expect(page.getByRole('heading', { name: 'Testcatalogus' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Testkatalog' })).toBeVisible();
     await expect(page).toHaveURL(/\/external\/lang\.example\/catalog\.json/);
 
-    await expect(languageButton(page)).toContainText(/language:\s*english \+ nederlands/i);
+    await expect(languageButton(page)).toContainText(/language:\s*english \+ dansk/i);
     await languageButton(page).click();
     await expect(page.locator('.dropdown-menu.show')).toBeVisible();
     await expect(checkedLanguages(page)).toHaveCount(0);
@@ -127,7 +127,7 @@ test.describe('Data language with a Dutch browser', () => {
 
   test('switches the data to the UI language when choosing the current language', async ({ page }) => {
     await page.goto('/external/lang.example/catalog.json');
-    await expect(page.getByRole('heading', { name: 'Testcatalogus' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Testkatalog' })).toBeVisible();
 
     await languageButton(page).click();
     await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: /^\s*English\s*$/ }).click();
@@ -138,11 +138,11 @@ test.describe('Data language with a Dutch browser', () => {
   });
 
   test('prefers the browser languages over the detected UI language in requests', async ({ page, worker }) => {
-    const requests = await recordRequestHeaders(worker, NL_URL);
+    const requests = await recordRequestHeaders(worker, DA_URL);
     await page.goto('/external/lang.example/catalog.json');
-    await expect(page.getByRole('heading', { name: 'Testcatalogus' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Testkatalog' })).toBeVisible();
 
-    expect(requests[0]['accept-language']).toMatch(/^nl-NL,en;q=0\.9,\*;q=0\.1$/);
+    expect(requests[0]['accept-language']).toMatch(/^da-DK,en;q=0\.9,\*;q=0\.1$/);
   });
 });
 
@@ -162,45 +162,45 @@ test.describe('Data language with a German browser', () => {
     await expect(page.getByRole('heading', { name: 'Test catalog' })).toBeVisible();
 
     await languageButton(page).click();
-    await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Nederlands' }).click();
+    await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Dansk' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Testcatalogus' })).toBeVisible();
-    await expect(languageButton(page)).toContainText(/language:\s*english \+ nederlands/i);
+    await expect(page.getByRole('heading', { name: 'Testkatalog' })).toBeVisible();
+    await expect(languageButton(page)).toContainText(/language:\s*english \+ dansk/i);
 
     // The child is not cached yet, so it is loaded and negotiated again
-    await page.getByRole('link', { name: 'Subcatalogus' }).first().click();
-    await expect(page.getByRole('heading', { name: 'Subcatalogus' })).toBeVisible();
+    await page.getByRole('link', { name: 'Underkatalog' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Underkatalog' })).toBeVisible();
     await expect(page).toHaveURL(/\/external\/lang\.example\/child\/catalog\.json/);
-    await expect(languageButton(page)).toContainText(/language:\s*english \+ nederlands/i);
+    await expect(languageButton(page)).toContainText(/language:\s*english \+ dansk/i);
   });
 
   test('restores a stored language that is only available for the data', async ({ page }) => {
     await page.goto('/external/lang.example/catalog.json');
     await expect(page.getByRole('heading', { name: 'Test catalog' })).toBeVisible();
     await languageButton(page).click();
-    await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Nederlands' }).click();
-    await expect(page.getByRole('heading', { name: 'Testcatalogus' })).toBeVisible();
+    await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Dansk' }).click();
+    await expect(page.getByRole('heading', { name: 'Testkatalog' })).toBeVisible();
 
     // Open the catalog again without the language in the URL
     await page.goto('/external/lang.example/en/catalog.json');
 
-    await expect(page.getByRole('heading', { name: 'Testcatalogus' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Testkatalog' })).toBeVisible();
     await expect(page).toHaveURL(/\/external\/lang\.example\/catalog\.json/);
-    await expect(languageButton(page)).toContainText(/language:\s*english \+ nederlands/i);
+    await expect(languageButton(page)).toContainText(/language:\s*english \+ dansk/i);
   });
 
   test('keeps the whole language code of a chosen language when negotiating other catalogs', async ({ page, worker }) => {
-    const nlUrl = 'https://lang.example/fil-source/catalog.json';
+    const daUrl = 'https://lang.example/fil-source/catalog.json';
     const filUrl = 'https://lang.example/fil-source/fil/catalog.json';
     const enUrl = 'https://lang.example/fi-en/catalog.json';
     const fiUrl = 'https://lang.example/fi-en/fi/catalog.json';
-    await mockStacResource(worker, nlUrl, createCatalog(nlUrl, 'Filipijnse bron', dutch, [{ url: filUrl, language: filipino }]));
-    await mockStacResource(worker, filUrl, createCatalog(filUrl, 'Pinagmulan', filipino, [{ url: nlUrl, language: dutch }]));
+    await mockStacResource(worker, daUrl, createCatalog(daUrl, 'Filippinsk kilde', danish, [{ url: filUrl, language: filipino }]));
+    await mockStacResource(worker, filUrl, createCatalog(filUrl, 'Pinagmulan', filipino, [{ url: daUrl, language: danish }]));
     await mockStacResource(worker, enUrl, createCatalog(enUrl, 'English catalog', english, [{ url: fiUrl, language: finnish }]));
     await mockStacResource(worker, fiUrl, createCatalog(fiUrl, 'Suomalainen katalogi', finnish, [{ url: enUrl, language: english }]));
 
     await page.goto('/external/lang.example/fil-source/catalog.json');
-    await expect(page.getByRole('heading', { name: 'Filipijnse bron' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Filippinsk kilde' })).toBeVisible();
     await languageButton(page).click();
     await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Filipino' }).click();
     await expect(page.getByRole('heading', { name: 'Pinagmulan' })).toBeVisible();
@@ -212,13 +212,13 @@ test.describe('Data language with a German browser', () => {
   });
 
   test('switches the UI to the matching language when choosing a regional variant of it', async ({ page, worker }) => {
-    const nlUrl = 'https://lang.example/be/catalog.json';
+    const daUrl = 'https://lang.example/be/catalog.json';
     const frUrl = 'https://lang.example/be/fr/catalog.json';
-    await mockStacResource(worker, nlUrl, createCatalog(nlUrl, 'Belgische catalogus', dutch, [{ url: frUrl, language: belgianFrench }]));
-    await mockStacResource(worker, frUrl, createCatalog(frUrl, 'Catalogue belge', belgianFrench, [{ url: nlUrl, language: dutch }]));
+    await mockStacResource(worker, daUrl, createCatalog(daUrl, 'Belgisk katalog', danish, [{ url: frUrl, language: belgianFrench }]));
+    await mockStacResource(worker, frUrl, createCatalog(frUrl, 'Catalogue belge', belgianFrench, [{ url: daUrl, language: danish }]));
 
     await page.goto('/external/lang.example/be/catalog.json');
-    await expect(page.getByRole('heading', { name: 'Belgische catalogus' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Belgisk katalog' })).toBeVisible();
     await languageButton(page).click();
     await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Belgique' }).click();
 
