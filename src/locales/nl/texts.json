@@ -84,12 +84,12 @@
   "deprecation": {
     "fallbackTitle": "Tonen",
     "latestVersion": "Nieuwste versie:",
-    "otherVersionsNotice": "Deze versie ({type}) is *niet* uitgefaseerd, maar er zijn andere versies beschikbaar:",
+    "otherVersionsNotice": "Dit onderdeel ({type}) is *niet* uitgefaseerd, maar er zijn andere versies beschikbaar:",
     "otherVersionsTitle": "Andere versies beschikbaar",
     "outdatedTitle": "Verouderd",
     "predecessorVersion": "Vorige versie:",
     "successorVersion": "Volgende versie:",
-    "warning": "Let op: deze versie ({type}) is uitgefaseerd en kan op elk moment worden verwijderd. Stap zo snel mogelijk over op een alternatief en gebruik deze versie niet in nieuwe projecten."
+    "warning": "Let op: dit onderdeel ({type}) is uitgefaseerd en kan op elk moment worden verwijderd. Stap zo snel mogelijk over op een alternatief en gebruik het niet in nieuwe projecten."
   },
   "description": "Beschrijving",
   "errors": {
@@ -112,10 +112,10 @@
     "loadApiItemsFailed": "De items van de API konden niet worden geladen.",
     "loadFilteredItems": "Het laden van de gefilterde lijst met items is helaas mislukt.",
     "loadItems": "Het laden van de lijst met STAC-items is helaas mislukt.",
-    "missingPermissions": "De inloggegevens voor dit verzoek geven niet de vereiste rechten.",
+    "missingPermissions": "Met de opgegeven inloggegevens heb je niet de vereiste rechten voor dit verzoek.",
     "networkError": "Dit probleem kan optreden wanneer servers geen externe toegang via webbrowsers toestaan (bijvoorbeeld als CORS-headers ontbreken). @:errors.contactProvider",
     "noExternalAccess": "Toegang tot externe catalogi is niet toegestaan!",
-    "notFound": "De opgevraagde bron bestaat niet. @:errors.contactProvider",
+    "notFound": "De opgevraagde resource bestaat niet. @:errors.contactProvider",
     "serverError": "Er is een probleem opgetreden op de server. @:errors.contactProvider",
     "title": "Fout",
     "unauthorized": "Bij het verzoek ontbreken inloggegevens, bijvoorbeeld een API-token. Geef je inloggegevens op en probeer het opnieuw."
@@ -197,7 +197,7 @@
     "addCollection": "Collectie toevoegen",
     "addItem": "Item toevoegen",
     "confirmDeleteTitle": "Verwijderen bevestigen",
-    "confirmDeleteMessage": "Weet je zeker dat je deze STAC-bron wilt verwijderen?",
+    "confirmDeleteMessage": "Weet je zeker dat je deze STAC-resource wilt verwijderen?",
     "create": "Aanmaken",
     "delete": "Verwijderen",
     "discardDraft": "Herstelde wijzigingen verwerpen",
@@ -345,7 +345,7 @@
     "between": "tussen",
     "betweenOperatorDescription": "Controleert of een numerieke waarde binnen het opgegeven bereik ligt. De grenzen van het bereik tellen mee.",
     "collectionsRequired": "Selecteer minstens één collectie om naar items te zoeken.",
-    "dateDescription": "Alle tijden zijn in Coordinated Universal Time (UTC).",
+    "dateDescription": "Alle tijden zijn in gecoördineerde wereldtijd (UTC).",
     "disabledDueToSingleDate": "Dit filter is uitgeschakeld omdat de periode van de collectie uit één tijdstip bestaat.",
     "droppedFilters": "De volgende filters worden hier niet ondersteund en zijn verwijderd: {filters}.",
     "enterCollections": "Voer een of meer collectie-ID's in...",
@@ -452,7 +452,7 @@
       "comparison": "vergelijking",
       "depsCount": "aantal",
       "exclusive": "exclusief de grenswaarde",
-      "failingKeyword": "niet-vervuld schemawoord",
+      "failingKeyword": "sleutelwoord waaraan niet is voldaan",
       "format": "formaat",
       "i": "eerste element",
       "j": "tweede element",
@@ -468,7 +468,7 @@
       "type": "type"
     },
     "validationReport": {
-      "disclaimer": "Het validatierapport is gebaseerd op schema's, die vaak niet volledig zijn. Daardoor dekken ze mogelijk niet alle aspecten van de STAC-specificatie en de bijbehorende extensies. Het validatierapport is geen garantie dat de STAC-bron volledig aan de specificatie en de extensies voldoet.",
+      "disclaimer": "Het validatierapport is gebaseerd op schema's, die vaak niet volledig zijn. Daardoor dekken ze mogelijk niet alle aspecten van de STAC-specificatie en de bijbehorende extensies. Het validatierapport is geen garantie dat de STAC-resource volledig aan de specificatie en de extensies voldoet.",
       "result": "Resultaat",
       "title": "Validatierapport"
     }
@@ -476,7 +476,7 @@
   "stacAssets": "Asset | Assets",
   "stacCatalog": "Catalogus | Catalogi",
   "stacCollection": "Collectie | Collecties",
-  "stacEntity": "bron | bronnen",
+  "stacEntity": "resource | resources",
   "stacItem": "Item | Items",
   "submit": "Verzenden",
   "switchToDarkMode": "Overschakelen naar donkere modus",
@@ -492,7 +492,7 @@
   },
   "thumbnails": "Miniaturen",
   "tree": {
-    "moreCollectionPagesAvailable": "meer pagina's met collecties beschikbaar",
+    "moreCollectionPagesAvailable": "meer pagina's beschikbaar",
     "noChildren": "Geen onderliggende elementen beschikbaar."
   },
   "view": {
