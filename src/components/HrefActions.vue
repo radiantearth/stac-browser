@@ -10,6 +10,10 @@
         <b-icon-download v-else />
         {{ buttonText }}
       </b-button>
+      <b-button v-if="stacGeoParquetPath && !requiresAuth" variant="primary" :to="stacGeoParquetPath">
+        <b-icon-search class="me-1" />
+        {{ $t('stacGeoParquet.browseItems') }}
+      </b-button>
       <CopyButton variant="primary" :copyText="href" :title="href">
         {{ copyButtonText }}
       </CopyButton>
@@ -51,6 +55,8 @@ import { mapGetters, mapState } from 'vuex';
 import AssetActions from '../../assetActions.config';
 import LinkActions from '../../linkActions.config';
 import AuthUtils from './auth/utils';
+import { isItemParquetAsset } from '../stac-geoparquet/assets.js';
+import { toVirtualUrl } from '../stac-geoparquet/url.js';
 import { browserProtocols } from 'stac-js/src/http';
 import { imageMediaTypes, geojsonMediaType, svgMediaType, wozMediaTypes, zarrMediaTypes } from 'stac-js/src/mediatypes';
 import { getGeoZarrSourceOptionsFromAsset, getWebMapLinks } from 'ol-stac/util.js';
@@ -101,11 +107,18 @@ export default {
     };
   },
   computed: {
-    ...mapState(['downloads', 'requestHeaders', 'buildTileUrlTemplate', 'useTileLayerAsFallback']),
-    ...mapGetters(['getRequestUrl', 'isExternalUrl']),
+    ...mapState(['downloads', 'requestHeaders', 'buildTileUrlTemplate', 'stacGeoParquet', 'useTileLayerAsFallback']),
+    ...mapGetters(['getRequestUrl', 'isExternalUrl', 'toBrowserPath']),
     ...mapGetters('auth', ['isLoggedIn']),
     loading() {
       return Boolean(this.downloads[this.href]);
+    },
+    // The items of stac-geoparquet assets are browsed through the emulated STAC API
+    stacGeoParquetPath() {
+      if (!this.stacGeoParquet || !this.isAsset || !this.isBrowserProtocol || !this.href || !isItemParquetAsset(this.data)) {
+        return null;
+      }
+      return this.toBrowserPath(toVirtualUrl(this.data.getAbsoluteUrl()));
     },
     requiresAuth() {
       return !this.isLoggedIn && this.auth.length > 0;

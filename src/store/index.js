@@ -18,6 +18,14 @@ import parseLocale, { getBest } from 'stac-js/src/locales';
 import { TYPES } from "../components/ApiCapabilitiesMixin";
 import BrowserStorage from "../browser-store.js";
 import search, { freshSearchState } from './modules/search.js';
+import { isParquetFileUrl, isVirtualUrl, PARTIAL_HEADER, splitVirtualUrl, toVirtualUrl } from '../stac-geoparquet/url.js';
+import { getVirtualItemsLink, getVirtualSchemaLinks } from '../stac-geoparquet/assets.js';
+import { FEATURES_CONFORMANCE } from '../stac-geoparquet/conformance.js';
+
+// A stac-geoparquet file is served by the emulated STAC API under its virtual URL
+function toCatalogUrl(url, stacGeoParquet) {
+  return stacGeoParquet && hasText(url) && isParquetFileUrl(url) ? toVirtualUrl(url) : url;
+}
 
 // type is either 'collections' or 'items', depending on which endpoint the list was loaded from
 function updateApiChildrenState(state, stac, type, list, next = false, prev = false) {
@@ -89,22 +97,25 @@ function guessParentUrlFromApiPath(url, levels) {
 
 // Returns the STAC object for the given URL from the cache,
 // otherwise creates it from the given data and adds it to the cache.
-function getOrCreateStac(cx, data, url) {
+function getOrCreateStac(cx, data, url, incomplete = false) {
   let stac = cx.getters.getStac(url);
   if (!stac) {
-    stac = createSTAC(data, url, cx);
+    stac = createSTAC(data, url, cx, incomplete);
     cx.commit('loaded', { url, data: stac });
   }
   return stac;
 }
 
 function getStore(config, router) {
+  config = Object.assign({}, config, { catalogUrl: toCatalogUrl(config.catalogUrl, config.stacGeoParquet) });
   // Loads that show their page once finished. A navigation cancels them, so that
   // a slow load can't replace the page that was navigated to in the meantime.
   const pendingShows = new Set();
   const cancelPendingShows = () => {
     for (const loading of pendingShows) {
       loading.show = false;
+      // Only loads from the emulated stac-geoparquet API can be aborted
+      loading.abortController?.abort();
     }
     pendingShows.clear();
   };
@@ -559,7 +570,10 @@ function getStore(config, router) {
           relative = absoluteUrl;
         }
         else {
-          relative = absoluteUrl.relativeTo(state.catalogUrl);
+          // For requests, the catalog of an emulated stac-geoparquet API is located where its source is.
+          // Browser paths are relative to the virtual URL, so files next to the source are external for navigation.
+          const catalogUrl = (whitelist && state.stacGeoParquet && splitVirtualUrl(state.catalogUrl)?.source) || state.catalogUrl;
+          relative = absoluteUrl.relativeTo(catalogUrl);
           if (relative.equals(absoluteUrl)) {
             return true;
           }
@@ -570,7 +584,8 @@ function getStore(config, router) {
       getRequestUrl: (state, getters) => (url, baseUrl = null, addLocalQueryParams = false) => {
         try {
           let absoluteUrl = toAbsolute(url, baseUrl ? baseUrl : state.url, false);
-          if (!getters.isExternalUrl(absoluteUrl)) {
+          // Requests to an emulated stac-geoparquet API get the params with the requests for their files
+          if (!getters.isExternalUrl(absoluteUrl) && !(state.stacGeoParquet && isVirtualUrl(absoluteUrl.toString()))) {
             // Check whether private params are present and add them if the URL is part of the catalog
             addQueryIfNotExists(absoluteUrl, state.privateQueryParameters);
             // Check if we need to add global request params
@@ -623,10 +638,10 @@ function getStore(config, router) {
               break;
             case 'catalogUrl':
               if (typeof value === 'function') {
-                state.catalogUrl = value();
+                state.catalogUrl = toCatalogUrl(value(), state.stacGeoParquet);
               }
               else if (typeof value === 'string') {
-                state.catalogUrl = value;
+                state.catalogUrl = toCatalogUrl(value, state.stacGeoParquet);
               }
               break;
             case 'crossOriginMedia':
@@ -1019,6 +1034,15 @@ function getStore(config, router) {
 
         url = toAbsolute(url, cx.state.url);
 
+        // stac-geoparquet files are shown through the emulated STAC API
+        if (cx.state.stacGeoParquet && isParquetFileUrl(url)) {
+          url = toVirtualUrl(url);
+          if (show) {
+            await router.replace(cx.getters.toBrowserPath(url));
+            return;
+          }
+        }
+
         // Register before the first await, so that a navigation in the meantime cancels showing the page.
         // Afterwards, check loading.show instead of show.
         let loading = new Loading(show);
@@ -1044,8 +1068,14 @@ function getStore(config, router) {
         const isApiRequest = data instanceof STAC && data._incomplete;
         if (!hasData) {
           cx.commit('loading', { url, loading });
+          let axiosOptions;
+          if (loading.show && cx.state.stacGeoParquet && isVirtualUrl(url)) {
+            // Reading stac-geoparquet can take a while, a navigation stops it
+            loading.abortController = new AbortController();
+            axiosOptions = { signal: loading.abortController.signal };
+          }
           try {
-            const response = await cx.dispatch('request', { link: url, checkPermissions: isApiRequest });
+            const response = await cx.dispatch('request', { link: url, checkPermissions: isApiRequest, axiosOptions });
             if (!isObject(response.data)) {
               throw new BrowserError(i18n.global.t('errors.invalidJsonObject'));
             }
@@ -1054,6 +1084,15 @@ function getStore(config, router) {
               // Might be a request to the /collections or .../items endpoints,
               // which returns an APICollection, not a STAC object.
               throw new BrowserError(i18n.global.t('errors.apiListRequested'));
+            }
+            if (cx.state.stacGeoParquet && data.isCollection && !data.getApiItemsLink() && !isVirtualUrl(url)) {
+              // Items that are only available in stac-geoparquet are shown through the emulated API
+              const itemsLink = getVirtualItemsLink(data, url, i18n.global.t('stacGeoParquet.links.items'));
+              if (itemsLink) {
+                data.links.push(itemsLink, ...getVirtualSchemaLinks(data, url));
+                // The item filters of the Collection are those of the emulated items endpoint
+                cx.commit('setConformanceClasses', { url, classes: FEATURES_CONFORMANCE });
+              }
             }
             cx.commit('loaded', { url, data });
 
@@ -1081,6 +1120,11 @@ function getStore(config, router) {
               await cx.dispatch('loadOgcApiConformance', { url, link: conformanceLink });
             }
           } catch (error) {
+            if (loading.abortController?.signal.aborted) {
+              // Aborted by a navigation: nothing is stored, a later visit loads it again
+              cx.commit('clear', url);
+              return;
+            }
             console.error(error);
             cx.commit('errored', { url, error });
             return;
@@ -1183,6 +1227,8 @@ function getStore(config, router) {
             throw new BrowserError(i18n.global.t('errors.invalidStacItems'));
           }
           else {
+            // Lists of the emulated stac-geoparquet API may contain partial items, the full item is loaded when shown
+            const partial = response.headers?.[PARTIAL_HEADER] === 'true';
             // todo: Convert data to stac-js
             response.data.features = response.data.features.map(item => {
               try {
@@ -1222,7 +1268,7 @@ function getStore(config, router) {
                 else {
                   return null;
                 }
-                return getOrCreateStac(cx, item, url.toString());
+                return getOrCreateStac(cx, item, url.toString(), partial);
               } catch (error) {
                 console.error(error);
                 return null;

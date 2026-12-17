@@ -1,6 +1,7 @@
 import axios from "axios";
 import { hasText, isObject, size } from 'stac-js/src/utils.js';
 import i18n from '../i18n';
+import { isVirtualUrl } from '../stac-geoparquet/url.js';
 
 export class Loading {
 
@@ -49,9 +50,40 @@ export function stacRequestOptions(cx, link) {
   };
 }
 
+// URL and headers for the data requests of the stac-geoparquet worker, same rules as for other requests
+function prepareDataRequest(cx, url) {
+  const options = stacRequestOptions(cx, url);
+  const headers = {};
+  for (const [key, value] of Object.entries(options.headers || {})) {
+    if (hasText(value)) {
+      headers[key] = value;
+    }
+  }
+  return { url: options.url, headers };
+}
+
+// Configuration of the stac-geoparquet client: data requests follow the same rules as other requests,
+// texts for users are translated with the messages of the UI
+export function stacGeoParquetConfig(cx) {
+  return {
+    prepareRequest: url => prepareDataRequest(cx, url),
+    translate: (key, params = {}, plural = undefined) => {
+      const numberFormat = new Intl.NumberFormat(cx.state.uiLanguage || undefined);
+      const formatted = Object.fromEntries(Object.entries(params || {}).map(([k, v]) => [k, typeof v === 'number' ? numberFormat.format(v) : v]));
+      return plural === undefined ? i18n.global.t(key, formatted) : i18n.global.t(key, formatted, plural);
+    }
+  };
+}
+
 export async function stacRequest(cx, link, checkPermissions = false, axiosOptions = {}) {
   // Get options
   const options = stacRequestOptions(cx, link);
+  if (cx.state.stacGeoParquet && isVirtualUrl(options.url)) {
+    // Answered by the emulated STAC API for stac-geoparquet, loaded on first use
+    const { axiosAdapter } = await import('../stac-geoparquet/client.js');
+    options.adapter = axiosAdapter(stacGeoParquetConfig(cx));
+    checkPermissions = false;
+  }
   // Execute the request
   const response = await axios(Object.assign(options, axiosOptions));
   // Check permissions via OPTIONS if requested

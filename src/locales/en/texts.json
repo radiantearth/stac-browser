@@ -426,6 +426,7 @@
       "switch": "Switch the language"
     },
     "locatedAt": "The STAC metadata file is located at:",
+    "locatedInStacGeoParquet": "The STAC metadata is read from stac-geoparquet:",
     "manage": "Manage",
     "share": {
       "bsky": "Bluesky",
@@ -477,6 +478,28 @@
   "stacCatalog": "Catalog | Catalogs",
   "stacCollection": "Collection | Collections",
   "stacEntity": "resource | resources",
+  "stacGeoParquet": {
+    "browseItems": "Browse items",
+    "description": {
+      "collections": "stac-geoparquet file with {count} Collection | stac-geoparquet file with {count} Collections",
+      "items": "stac-geoparquet file with {count} Item | stac-geoparquet file with {count} Items"
+    },
+    "errors": {
+      "metadataTooLarge": "The metadata of the file {file} is larger than {mb} MB.",
+      "tooExpensive": "This request would need to read more than {mb} MB. Please narrow it down, e.g. with a smaller area or time range.",
+      "tooLarge": "The file {file} can't be read in parts and is larger than {mb} MB."
+    },
+    "info": {
+      "compression": "Compression",
+      "rowGroups": "Row groups"
+    },
+    "links": {
+      "items": "Items (stac-geoparquet)",
+      "originalCollection": "Original STAC Collection",
+      "originalItem": "Original STAC Item",
+      "sourceCollection": "STAC Collection"
+    }
+  },
   "stacItem": "Item | Items",
   "submit": "Submit",
   "switchToDarkMode": "Switch to dark mode",

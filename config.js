@@ -59,6 +59,7 @@ export default {
   itemsPerPage: null,
   collectionsPerPage: null,
   maxEntriesPerPage: 1000,
+  stacGeoParquet: false,
   defaultThumbnailSize: null,
   crossOriginMedia: null,
   requestHeaders: {},

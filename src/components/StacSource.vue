@@ -78,7 +78,8 @@
           </b-row>
           <hr>
         </template>
-        <Url id="url" :url="url" :label="$t('source.locatedAt')" />
+        <Url v-if="stacGeoParquetSource" id="url" :url="stacGeoParquetSource" :label="$t('source.locatedInStacGeoParquet')" />
+        <Url v-else id="url" :url="url" :label="$t('source.locatedAt')" />
       </template>
     </b-popover>
     <b-popover
@@ -111,6 +112,7 @@ import Url from './Url.vue';
 import CopyButton from './CopyButton.vue';
 import SocialSharing from './SocialSharing.vue';
 import { getErrorMessage } from '../store/utils.js';
+import { splitVirtualUrl } from '../stac-geoparquet/url.js';
 
 export default {
   name: "StacSource",
@@ -142,6 +144,10 @@ export default {
     ...mapState(['allowSelectCatalog', 'data', 'socialSharing', 'url']),
     ...mapGetters(['isExternalContext', 'toBrowserPath', 'collectionLink', 'parentLink', 'rootLink']),
     ...mapGetters('manager', ['browserPaths', 'canEdit', 'canDelete', 'canManage', 'canAddCollections', 'canAddItems', 'externalCreateLink', 'externalEditLink']),
+    stacGeoParquetSource() {
+      // Pages of the emulated stac-geoparquet API have no file of their own
+      return splitVirtualUrl(this.url)?.source || null;
+    },
     stacVersion() {
       return this.data?.stac_version;
     },

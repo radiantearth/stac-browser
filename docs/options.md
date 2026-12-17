@@ -101,6 +101,7 @@ The override order for the configuration is:
   - [maxEntriesPerPage](#maxentriesperpage)
   - [defaultCollectionSort](#defaultcollectionsort)
   - [defaultItemSort](#defaultitemsort)
+  - [stacGeoParquet](#stacgeoparquet)
 - [Assets](#assets)
   - [preferredAssets](#preferredassets)
   - [showThumbnailsAsAssets](#showthumbnailsasassets)
@@ -722,6 +723,21 @@ So if your property for sorting is "id" you have to use:
 Alternatively, you can use `null` to keep it sorted as in the source (default).
 
 Doesn't apply when the catalog is static and not all information is loaded yet.
+
+### stacGeoParquet
+
+Enables browsing and searching [stac-geoparquet](https://github.com/radiantearth/stac-geoparquet-spec) files if set to `true`.
+Defaults to `false` (experimental).
+
+STAC Browser reads the files directly in the web browser and shows them like a STAC API, including item search with filters.
+The files are read in the background with HTTP range requests, so the servers must support them and allow access through CORS.
+The code for this is only loaded when such a file is opened.
+
+STAC Browser shows a stac-geoparquet file under the URL of the file followed by `/~/`,
+e.g. `https://example.com/items.parquet/~/`, also as [catalogUrl](#catalogurl).
+URLs of files that end with `.parquet` or `.geoparquet` are redirected there.
+Collections with stac-geoparquet assets (media type `application/vnd.apache.parquet` and role `collection-mirror`) show their items from these files.
+Files with Collections, as [proposed for stac-geoparquet](https://github.com/radiantearth/stac-geoparquet-spec/pull/52), are shown as a list of Collections.
 
 ## Assets
 
