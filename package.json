@@ -54,7 +54,7 @@
     "@codemirror/lang-json": "^6.0.2",
     "@codemirror/lint": "^6.9.7",
     "@codemirror/search": "^6.7.1",
-    "@codemirror/view": "~6.43.15",
+    "@codemirror/view": "^6.44.3",
     "@musement/iso-duration": "^1.0.0",
     "@radiantearth/stac-fields": "^1.8.0",
     "@radiantearth/stac-migrate": "^2.2.0",
@@ -120,8 +120,7 @@
   },
   "overrides": {
     "glob": "^14.0.2",
-    "minimatch": "^11.0.1",
-    "rollup": "4.62.5"
+    "minimatch": "^11.0.1"
   },
   "browserslist": [
     "> 1%",
