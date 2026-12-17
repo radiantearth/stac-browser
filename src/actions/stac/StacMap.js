@@ -5,12 +5,14 @@ import BIconMap from '~icons/bi/map';
 
 export default class StacMap extends StacActionPlugin {
 
+  static url = 'https://developmentseed.org/stac-map/';
+
   get show() {
     return this.object.isItem;
   }
 
   get uri() {
-    return URI('https://developmentseed.org/stac-map/').addQuery('href', this.object.getAbsoluteUrl());
+    return URI(this.constructor.url).addQuery('href', this.object.getAbsoluteUrl());
   }
 
   get icon() {

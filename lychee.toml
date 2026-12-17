@@ -1,0 +1,16 @@
+# External link checks for the documentation, see .github/workflows/links.yml
+# Relative links and anchors are checked by `npm run docs:lint`.
+no_progress = true
+scheme = ["https", "http"]
+include_fragments = "none"
+exclude_all_private = true
+
+# Some websites block automated requests
+accept = ["200..=299", "403", "429"]
+max_retries = 2
+timeout = 20
+
+# github.com answers 503 to bursts of requests for HTML pages
+[hosts."github.com"]
+concurrency = 2
+request_interval = "500ms"

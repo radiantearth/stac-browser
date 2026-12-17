@@ -4,13 +4,15 @@ import i18n from "../../i18n";
 
 export default class Cesium extends LinkActionPlugin {
 
+  static url = 'https://sandcastle.cesium.com/standalone.html';
+
   get show() {
     return this.link.rel === '3d-tiles';
   }
 
   get uri() {
     // https://sandcastle.cesium.com/standalone.html vs https://sandcastle.cesium.com/index.html
-    let uri = URI("https://sandcastle.cesium.com/standalone.html");
+    let uri = URI(this.constructor.url);
     // Inserted with JSON.stringify, which quotes and escapes it as a JS string literal
     const tileset_url = this.link.href;
     const code_payload = {

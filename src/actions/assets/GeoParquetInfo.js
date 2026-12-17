@@ -9,12 +9,14 @@ const mediaType = [
 
 export default class GeoParquetInfo extends AssetActionPlugin {
 
+  static url = 'https://geoparquet.info';
+
   get show() {
     return this.component.isBrowserProtocol && mediaType.includes(this.asset.type);
   }
 
   get uri() {
-    const uri = URI("https://geoparquet.info");
+    const uri = URI(this.constructor.url);
     uri.query({url: this.component.href});
     return uri;
   }

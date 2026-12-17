@@ -145,6 +145,9 @@ All interfaces look as follows:
 - `get icon() : Vue`
   - Returns a Vue component that should be the icon for the button. Defaults to the `box-arrow-up-right` icon, see the [Bootstrap Icons list](https://icones.js.org/collection/bi) for other icons that can be imported through `~icons/bi/<name>` (via [unplugin-icons](https://github.com/unplugin/unplugin-icons)).
 
+- `static url : string`
+  - The base URL of the external service that the action opens, without the asset, object or link URL. Use it in `uri` through `this.constructor.url`. For the actions shipped with STAC Browser, a weekly CI job checks that these URLs still work.
+
 Each action should at least implement custom behaviour for `uri`, `show` and `text`.
 
 It is recommended to inspect the existing actions to get an impression of what is possible and how it is implemented.

@@ -430,8 +430,8 @@ If you want to avoid this, disable this setting.
 
 ## Mapping
 
-All the mapping-related options are passed through to [ol-stac](https://m-mohr.github.io/ol-stac/).
-More information on these configuration options may be found in the [ol-stac documentation](https://m-mohr.github.io/ol-stac/en/latest/apidoc/module-ol_layer_STAC-STACLayer.html).
+All the mapping-related options are passed through to [ol-stac](https://moregeo-it.github.io/ol-stac/).
+More information on these configuration options may be found in the [ol-stac documentation](https://moregeo-it.github.io/ol-stac/en/latest/apidoc/module-ol_layer_STAC-STACLayer.html).
 
 ### buildTileUrlTemplate
 
@@ -444,7 +444,7 @@ If the option `useTileLayerAsFallback` is set to `true`, the tile server is only
 
 You can enable this option by providing a function with a single parameter that returns a tile server template url.
 The given function can optionally be async (i.e. return a Promise).
-The parameter passed into the function is an [Asset object](https://m-mohr.github.io/stac-js/latest/#asset) as defined in stac-js.
+The parameter passed into the function is an [Asset object](https://moregeo-it.github.io/stac-js/latest/#asset) as defined in stac-js.
 
 **Example**:
 
@@ -580,15 +580,15 @@ getSourceOptions: async (type, options) => {
 ### getStacLayerOptions
 
 A function that can customize the options of the individual OpenLayers layers that
-[ol-stac](https://m-mohr.github.io/ol-stac/) creates for the assets and links of a STAC object.
-It is passed through to the [`getLayerOptions` option of the ol-stac `STACLayer`](https://m-mohr.github.io/ol-stac/en/latest/apidoc/module-ol-stac_layer_STAC-STACLayer.html)
+[ol-stac](https://moregeo-it.github.io/ol-stac/) creates for the assets and links of a STAC object.
+It is passed through to the [`getLayerOptions` option of the ol-stac `STACLayer`](https://moregeo-it.github.io/ol-stac/en/latest/apidoc/module-ol_layer_STAC-STACLayer.html)
 and is called right before each individual layer is created:
 
 ```js
 getStacLayerOptions(type, options, reference) => options | Promise<options>
 ```
 
-- `type` is the [layer type](https://m-mohr.github.io/ol-stac/en/latest/apidoc/module-ol-stac_layer_type-LayerType.html)
+- `type` is the [layer type](https://moregeo-it.github.io/ol-stac/en/latest/apidoc/module-ol_layer_type-LayerType.html)
   that is going to be created (compare with `String(type)`, e.g. `'WebGLTile'` for GeoTIFF and GeoZarr layers).
 - `options` are the assembled layer options.
 - `reference` is the STAC Asset or Link the layer is created for.
@@ -597,7 +597,7 @@ The function can be asynchronous, e.g. to load a style definition that is refere
 STAC metadata, which only delays the creation of the individual layer.
 
 This allows to customize the map rendering per asset or link, for example to provide a
-[style](https://openlayers.org/en/latest/apidoc/module-ol_layer_WebGLTile.js.html#~Style)
+[style](https://openlayers.org/en/latest/apidoc/module-ol_layer_WebGLTile.html#~Style)
 for GeoTIFF or GeoZarr layers (e.g. rescaling single-band data that would otherwise render
 without contrast).
 
