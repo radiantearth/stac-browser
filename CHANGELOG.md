@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Support for an additional language: Dutch
+
 ### Changed
 
 - Data that is available in several languages is shown in the first of the browser's languages that it supports, e.g. in English for a browser set to German and English if there's no German version; a language chosen in the language chooser always comes first
@@ -24,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Catalogs that are available in several languages open in the language of the user interface also after selecting them on the start page or switching from another catalog
 - Menu entries of the language chooser and the favorites export don't show the tooltip of their button anymore
 - A stored language that is only available for the data is restored when STAC Browser is opened again
+- Scrolling to the map or to lists keeps them clear of the shadow of the header and scrolls to the top of the page instead of a few pixels below it
 
 ## [5.2.2] - 2026-12-15
 

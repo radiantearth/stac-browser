@@ -17,6 +17,7 @@ The following languages are currently supported:
 - Spanish `es`
 - English `en` (International `en`, US `en-US`, UK `en-GB`)
 - French `fr` (Canada `fr-CA`, France `fr`, Switzerland `fr-CH`)
+- Dutch `nl`
 - Indonesian `id`
 - Italian `it` (Italy `it`, Switzerland `it-CH`)
 - Romanian `ro`
@@ -44,6 +45,7 @@ The following contributors kindly provide the translations:
 - [@uba](https://github.com/uba): `pt-BR`
 - [@lovisasandgren](https://github.com/lovisasandgren): `sv`
 - [@gtitov](https://github.com/gtitov): `ru`
+- [@ivorbosloper](https://github.com/ivorbosloper): `nl`
 
 ## Adding a new language
 

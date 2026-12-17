@@ -361,15 +361,15 @@ test.describe('Item view - Asset actions', () => {
     const showOnMap = asset.getByRole('button', { name: /show on map/i });
     await expect(showOnMap).toBeVisible();
 
-    // Scroll the top of the map behind the sticky header
+    // Scroll the button to the bottom of the viewport, which moves the top of the map behind the sticky header.
+    // Relative to the button, so that it doesn't depend on the height of the header (fonts differ by OS).
     const map = page.locator('.maps-preview');
     const isBelowStickyHeader = () => map.evaluate(el => {
       const header = document.querySelector('#stac-browser > header').getBoundingClientRect();
       return el.getBoundingClientRect().top >= header.bottom;
     });
-    await map.evaluate(el => {
-      const header = document.querySelector('#stac-browser > header').getBoundingClientRect();
-      window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - header.bottom + 100, behavior: 'instant' });
+    await showOnMap.evaluate(el => {
+      window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().bottom - window.innerHeight + 10, behavior: 'instant' });
     });
     await expect(showOnMap).toBeInViewport({ ratio: 1 });
     expect(await isBelowStickyHeader()).toBe(false);
