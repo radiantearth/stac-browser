@@ -14,7 +14,7 @@ import auth from './auth.js';
 import favorites from './favorites.js';
 import manager from './manager.js';
 import { addQueryIfNotExists, getErrorMessage, hasAuthority, isAuthenticationError, Loading, stacRequest, stacRequestOptions } from './utils';
-import { getBest } from 'stac-js/src/locales';
+import parseLocale, { getBest } from 'stac-js/src/locales';
 import { TYPES } from "../components/ApiCapabilitiesMixin";
 import BrowserStorage from "../browser-store.js";
 import search, { freshSearchState } from './modules/search.js';
@@ -591,10 +591,7 @@ function getStore(config, router) {
       preferredLanguages: state => {
         const languages = [];
         if (hasText(state.selectedLanguage)) {
-          languages.push(state.selectedLanguage);
-          if (state.selectedLanguage.includes('-')) {
-            languages.push(state.selectedLanguage.substring(0, 2));
-          }
+          languages.push(state.selectedLanguage, parseLocale(state.selectedLanguage)?.language);
         }
         if (Array.isArray(navigator.languages)) {
           languages.push(...navigator.languages);
@@ -920,7 +917,7 @@ function getStore(config, router) {
       async switchLocale(cx, { locale, userSelected, detected }) {
         const selectedLanguage = detected ? cx.state.selectedLanguage : locale;
         // A language that is only available for the data shows the UI in the fallback locale
-        const uiLocale = cx.state.supportedLocales.includes(locale) ? locale : cx.state.fallbackLocale;
+        const uiLocale = getBest(cx.state.supportedLocales, locale, cx.state.fallbackLocale);
         const localeChanged = uiLocale !== cx.state.locale;
         if (!localeChanged && selectedLanguage === cx.state.selectedLanguage) {
           return;

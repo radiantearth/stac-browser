@@ -21,6 +21,9 @@ const EN_CHILD_URL = 'https://lang.example/en/child/catalog.json';
 
 const dutch = { code: 'nl', name: 'Nederlands', alternate: 'Dutch' };
 const english = { code: 'en', name: 'English' };
+const filipino = { code: 'fil-PH', name: 'Filipino' };
+const finnish = { code: 'fi', name: 'Suomi' };
+const belgianFrench = { code: 'fr-BE', name: 'Français (Belgique)' };
 
 function createCatalog(url, title, language, alternates = [], links = []) {
   return {
@@ -41,7 +44,7 @@ function createCatalog(url, title, language, alternates = [], links = []) {
   };
 }
 
-const languageButton = page => page.getByRole('button', { name: /language|sprache/i });
+const languageButton = page => page.getByRole('button', { name: /language|sprache|langue/i });
 const checkedLanguages = page => page.locator('.dropdown-menu.show .lang-item .dropdown-item > svg:first-child:not(.hide)');
 
 test.beforeEach(async ({ worker }) => {
@@ -167,5 +170,42 @@ test.describe('Data language with a German browser', () => {
     await expect(page.getByRole('heading', { name: 'Testcatalogus' })).toBeVisible();
     await expect(page).toHaveURL(/\/external\/lang\.example\/catalog\.json/);
     await expect(languageButton(page)).toContainText(/language:\s*english \+ nederlands/i);
+  });
+
+  test('keeps the whole language code of a chosen language when negotiating other catalogs', async ({ page, worker }) => {
+    const nlUrl = 'https://lang.example/fil-source/catalog.json';
+    const filUrl = 'https://lang.example/fil-source/fil/catalog.json';
+    const enUrl = 'https://lang.example/fi-en/catalog.json';
+    const fiUrl = 'https://lang.example/fi-en/fi/catalog.json';
+    await mockStacResource(worker, nlUrl, createCatalog(nlUrl, 'Filipijnse bron', dutch, [{ url: filUrl, language: filipino }]));
+    await mockStacResource(worker, filUrl, createCatalog(filUrl, 'Pinagmulan', filipino, [{ url: nlUrl, language: dutch }]));
+    await mockStacResource(worker, enUrl, createCatalog(enUrl, 'English catalog', english, [{ url: fiUrl, language: finnish }]));
+    await mockStacResource(worker, fiUrl, createCatalog(fiUrl, 'Suomalainen katalogi', finnish, [{ url: enUrl, language: english }]));
+
+    await page.goto('/external/lang.example/fil-source/catalog.json');
+    await expect(page.getByRole('heading', { name: 'Filipijnse bron' })).toBeVisible();
+    await languageButton(page).click();
+    await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Filipino' }).click();
+    await expect(page.getByRole('heading', { name: 'Pinagmulan' })).toBeVisible();
+
+    // fil must not be shortened to fi (Finnish)
+    await page.goto('/external/lang.example/fi-en/catalog.json');
+    await expect(page.getByRole('heading', { name: 'English catalog' })).toBeVisible();
+    await expect(page).toHaveURL(/\/external\/lang\.example\/fi-en\/catalog\.json/);
+  });
+
+  test('switches the UI to the matching language when choosing a regional variant of it', async ({ page, worker }) => {
+    const nlUrl = 'https://lang.example/be/catalog.json';
+    const frUrl = 'https://lang.example/be/fr/catalog.json';
+    await mockStacResource(worker, nlUrl, createCatalog(nlUrl, 'Belgische catalogus', dutch, [{ url: frUrl, language: belgianFrench }]));
+    await mockStacResource(worker, frUrl, createCatalog(frUrl, 'Catalogue belge', belgianFrench, [{ url: nlUrl, language: dutch }]));
+
+    await page.goto('/external/lang.example/be/catalog.json');
+    await expect(page.getByRole('heading', { name: 'Belgische catalogus' })).toBeVisible();
+    await languageButton(page).click();
+    await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Belgique' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Catalogue belge' })).toBeVisible();
+    await expect(languageButton(page)).toHaveText(/^\s*langue:\s*français\s*$/i);
   });
 });
