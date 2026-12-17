@@ -153,4 +153,19 @@ test.describe('Data language with a German browser', () => {
     await expect(page).toHaveURL(/\/external\/lang\.example\/child\/catalog\.json/);
     await expect(languageButton(page)).toContainText(/language:\s*english \+ nederlands/i);
   });
+
+  test('restores a stored language that is only available for the data', async ({ page }) => {
+    await page.goto('/external/lang.example/catalog.json');
+    await expect(page.getByRole('heading', { name: 'Test catalog' })).toBeVisible();
+    await languageButton(page).click();
+    await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Nederlands' }).click();
+    await expect(page.getByRole('heading', { name: 'Testcatalogus' })).toBeVisible();
+
+    // Open the catalog again without the language in the URL
+    await page.goto('/external/lang.example/en/catalog.json');
+
+    await expect(page.getByRole('heading', { name: 'Testcatalogus' })).toBeVisible();
+    await expect(page).toHaveURL(/\/external\/lang\.example\/catalog\.json/);
+    await expect(languageButton(page)).toContainText(/language:\s*english \+ nederlands/i);
+  });
 });

@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Descenders of page titles are not cut off anymore
 - Catalogs that are available in several languages open in the language of the user interface also after selecting them on the start page or switching from another catalog
 - Menu entries of the language chooser and the favorites export don't show the tooltip of their button anymore
+- A stored language that is only available for the data is restored when STAC Browser is opened again
 
 ## [5.2.2] - 2026-12-15
 

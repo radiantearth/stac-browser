@@ -591,7 +591,7 @@ export default defineComponent({
           }
         }
       }
-      if (locale && this.supportedLocalesFromVueX.includes(locale)) {
+      if (locale) {
         this.switchLocale({locale, userSelected: !detected, detected});
       }
     },
