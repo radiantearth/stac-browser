@@ -4,8 +4,9 @@ files:
       - config.json
       - custom.json
     translation: /src/locales/%locale%/%original_file_name%
+commit_message: "New translations %original_file_name% (%language%)"
+append_commit_message: false
 pull_request_title: "Update translations"
 pull_request_labels: [
-  "i18n / l10n",
-  "CI run required"
+  "i18n / l10n"
 ]

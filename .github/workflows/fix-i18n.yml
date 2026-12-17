@@ -2,12 +2,17 @@ name: Fix CrowdIn commits
 on:
   pull_request:
     types:
-      - unlabeled
+      - opened
+      - synchronize
+      - reopened
 permissions:
   contents: write
+concurrency:
+  group: fix-i18n-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   deploy:
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'l10n_main2' && github.event.pull_request.base.ref == 'main' && github.event.label.name == 'CI run required' }}
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'l10n_main' && github.event.pull_request.base.ref == 'main' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v6
@@ -17,7 +22,6 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{github.event.pull_request.head.ref}}
-      - run: npm ci
       - run: node helpers/fix-crowdin.js
       - name: Commit changes
         run: |
