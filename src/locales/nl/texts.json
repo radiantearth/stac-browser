@@ -214,7 +214,7 @@
   "mapping": {
     "attribution": {
       "collapseLabel": "✕",
-      "description": "Bronvermeldingen",
+      "description": "Naamsvermeldingen",
       "label": "i"
     },
     "bboxSelect": {
