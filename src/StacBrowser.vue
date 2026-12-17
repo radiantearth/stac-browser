@@ -38,7 +38,7 @@
               </b-button>
               <LanguageChooser
                 v-if="supportedLocalesFromVueX.length > 1"
-                :data="data" :currentLocale="localeFromVueX" :locales="supportedLocalesFromVueX"
+                :data="data" :currentLocale="localeFromVueX" :uiLanguage="uiLanguage" :locales="supportedLocalesFromVueX"
                 @set-locale="locale => switchLocale({locale, userSelected: true})"
               />
               <b-button
@@ -173,7 +173,6 @@ export default defineComponent({
       colorMode: null,
       sidebar: null,
       error: null,
-      onDataLoaded: null,
       isNavigatingLocale: false,
       scrolled: false,
       hideSite: false,
@@ -181,7 +180,7 @@ export default defineComponent({
     };
   },
   computed: {
-    ...mapState(['allowSelectCatalog', 'browserReady', 'data', 'dataLanguage', 'downloads', 'globalError', 'loading', 'stateQueryParameters', 'url']),
+    ...mapState(['allowSelectCatalog', 'browserReady', 'data', 'dataLanguage', 'downloads', 'globalError', 'loading', 'stateQueryParameters', 'uiLanguage', 'url']),
     ...mapState({
       allowExternalAccessFromVueX: 'allowExternalAccess',
       showFavoritesFromVueX: 'showFavorites',
@@ -393,14 +392,6 @@ export default defineComponent({
         }
       }
     },
-    data(data) {
-      if (!this.onDataLoaded) {
-        return;
-      }
-      if (data instanceof STAC) {
-        this.onDataLoaded();
-      }
-    },
     enforcedColorModeFromVueX: {
       immediate: true,
       handler(value) {
@@ -474,10 +465,6 @@ export default defineComponent({
       if (failure || to.path === from.path) {
         return;
       }
-
-      // Reset the callback for updating the data locale
-      // see https://github.com/radiantearth/stac-browser/issues/683
-      this.onDataLoaded = null;
 
       // Handle catalog change: https://github.com/radiantearth/stac-browser/issues/250
       let resetOp = 'resetPage';
@@ -554,7 +541,7 @@ export default defineComponent({
     this.headerObserver?.disconnect();
   },
   methods: {
-    ...mapActions(['switchLocale', 'switchDataLocale']),
+    ...mapActions(['switchLocale']),
     ...mapMutations('auth', ['addAction']),
     ...mapActions('auth', ['requestLogin', 'requestLogout']),
     observeHeaderHeight() {
@@ -587,6 +574,7 @@ export default defineComponent({
     },
     detectLocale() {
       let locale;
+      let detected = false;
       if (this.storeLocaleFromVueX) {
         const storage = new BrowserStorage();
         locale = storage.get('locale');
@@ -598,20 +586,13 @@ export default defineComponent({
           const best = getBest(supported, l, null);
           if (best) {
             locale = best;
+            detected = true;
             break;
           }
         }
       }
-      if (locale && this.supportedLocalesFromVueX.includes(locale)) {
-        // This may only change the UI language, but does not change the data language if the data is not loaded yet
-        this.switchLocale({locale});
-        if (!this.data) {
-          // Thus try switching the (data) language again once the data is loaded.
-          this.onDataLoaded = () => {
-            this.switchDataLocale({locale});
-            this.onDataLoaded = null;
-          };
-        }
+      if (locale) {
+        this.switchLocale({locale, userSelected: !detected, detected});
       }
     },
     parseQuery(route) {

@@ -2,7 +2,7 @@ import { createI18n } from 'vue-i18n';
 import CONFIG from './merged-config';
 import { default as Fields } from '@radiantearth/stac-fields/I18N';
 import { isObject, size } from 'stac-js/src/utils.js';
-import { getBest } from 'stac-js/src/locales';
+import { getBest, prepareSupported } from 'stac-js/src/locales';
 
 export const API_LANGUAGE_CONFORMANCE = ['https://api.stacspec.org/v1.*/language'];
 export const STAC_LANGUAGE_EXT = 'https://stac-extensions.github.io/language/v1.*/schema.json';
@@ -134,12 +134,23 @@ export function getDataLanguages(data) {
   return dataLanguages.filter(lang => isObject(lang) && typeof lang.code === 'string');
 }
 
-export function detectDataLanguage(data, locale, fallback) {
-  // Locale for data
-  const dataLanguages = getDataLanguages(data);
-  const dataLanguageCodes = dataLanguages.map(l => l.code);
-  const dataLanguageFallback = dataLanguages.length > 0 ? dataLanguages[0].code : fallback;
-  return getBest(dataLanguageCodes, locale, dataLanguageFallback);
+export function detectDataLanguage(data, preferences) {
+  if (!data) {
+    return null;
+  }
+  const own = data.getMetadata('language');
+  // Without its own language, the data can't tell whether a link leads to a better language
+  if (!isObject(own) || typeof own.code !== 'string') {
+    return preferences[0] || null;
+  }
+  const supported = prepareSupported(getDataLanguages(data).map(l => l.code));
+  for (const locale of preferences) {
+    const best = getBest(supported, locale, null);
+    if (best) {
+      return best;
+    }
+  }
+  return own.code;
 }
 
 // Initializes and updates any external dependencies that also need to be localized, e.g. stac-fields.

@@ -7,9 +7,9 @@
           <b-button variant="warning" :title="$t('favorites.importDescription')" @click="openImportDialog">
             <b-icon-box-arrow-in-down /> {{ $t('favorites.import') }}
           </b-button>
-          <b-dropdown size="sm" variant="warning" :title="$t('favorites.exportDescription')" :disabled="favorites.length === 0">
+          <b-dropdown size="sm" variant="warning" :disabled="favorites.length === 0">
             <template #button-content>
-              <b-icon-box-arrow-up /> {{ $t('favorites.export') }}
+              <span :title="$t('favorites.exportDescription')"><b-icon-box-arrow-up /> {{ $t('favorites.export') }}</span>
             </template>
             <b-dropdown-item v-for="format in ['json', 'csv', 'excel', 'stac']" :key="format" @click="exportFavorites(format)">
               {{ $t(`favorites.exportFormats.${format}`) }}
