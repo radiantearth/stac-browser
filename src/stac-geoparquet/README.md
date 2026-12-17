@@ -43,7 +43,7 @@ Files with Collections and Catalogs as proposed in [stac-geoparquet-spec#52](htt
 Their Collections are served at `/collections` (with collection search: `bbox`, `datetime`, `q`), the rows are read completely and kept in memory.
 
 - A Collection is the JSON in `content` with the other columns on top. `geometry`, `bbox`, `start_datetime` and `end_datetime` duplicate the extent and are ignored.
-- The `items` link of a Collection is kept. Without it, a `collection-mirror` asset leads to the emulated API of that file.
+- The `items` link of a Collection is kept. Without it, the items of its `collection-mirror` assets are served below the Collection (`/collections/{id}/items`), with queryables and sortables.
 - Catalogs are linked from the landing page only if they have a `self` link, as the proposal defines no other location for them.
 - Relative hrefs are resolved against the `self` link of the row as in STAC, otherwise against the file.
 
@@ -58,6 +58,8 @@ Their Collections are served at `/collections` (with collection search: `bbox`, 
   Otherwise, or if the item can't be loaded (CORS, errors, other ID), the row is read.
 - Footers of large files and complete small files are kept across page loads in the Cache API (`persistentEntries`, 30 entries).
   They are used as long as size and ETag or Last-Modified of the file are the same (one HEAD request), and not at all without these headers.
+  Files that are read with credentials or whose server forbids caching (`Cache-Control: no-store` or `private`) are not kept.
+- Datasets, searches and read ranges in memory are only reused with the same credentials.
 - Row groups are skipped with their statistics (min/max), also for sorting by one property.
 - Requests that would read more than `maxBytesPerRequest` (200 MB) are rejected with HTTP 422.
   The compressed size of the columns is checked before reading them, so sorted and other requests that need all row groups are rejected right away.

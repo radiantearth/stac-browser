@@ -18,7 +18,7 @@ import parseLocale, { getBest } from 'stac-js/src/locales';
 import { TYPES } from "../components/ApiCapabilitiesMixin";
 import BrowserStorage from "../browser-store.js";
 import search, { freshSearchState } from './modules/search.js';
-import { isParquetFileUrl, isVirtualUrl, PARTIAL_HEADER, toVirtualUrl } from '../stac-geoparquet/url.js';
+import { isParquetFileUrl, isVirtualUrl, PARTIAL_HEADER, splitVirtualUrl, toVirtualUrl } from '../stac-geoparquet/url.js';
 import { getVirtualItemsLink } from '../stac-geoparquet/assets.js';
 
 // A stac-geoparquet file is served by the emulated STAC API under its virtual URL
@@ -569,7 +569,9 @@ function getStore(config, router) {
           relative = absoluteUrl;
         }
         else {
-          relative = absoluteUrl.relativeTo(state.catalogUrl);
+          // The catalog of an emulated stac-geoparquet API is located where its source is
+          const catalogUrl = (state.stacGeoParquet && splitVirtualUrl(state.catalogUrl)?.source) || state.catalogUrl;
+          relative = absoluteUrl.relativeTo(catalogUrl);
           if (relative.equals(absoluteUrl)) {
             return true;
           }

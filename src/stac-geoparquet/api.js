@@ -4,7 +4,7 @@ import { matchesCollection, parseCollectionSearch } from './collections.js';
 import { Dataset } from './dataset.js';
 import { ApiError, notFound } from './errors.js';
 import { rowToItem } from './convert.js';
-import { createIO } from './parquet.js';
+import { createIO, sourceError } from './parquet.js';
 import { LruMap, readPositions, SearchState } from './query.js';
 import { queryableProperties, sortableProperties } from './queryables.js';
 import { parseSearch, searchKey, toExpression, toToken } from './search.js';
@@ -32,14 +32,11 @@ const BASE_CONFORMANCE = [
   'https://api.stacspec.org/v1.0.0/collections'
 ];
 
-// For files with Items
-const ITEMS_CONFORMANCE = [
+// Items of Collections
+const FEATURES_CONFORMANCE = [
   'https://api.stacspec.org/v1.0.0/ogcapi-features',
   'https://api.stacspec.org/v1.0.0/ogcapi-features#sort',
   'https://api.stacspec.org/v1.0.0/ogcapi-features#filter',
-  'https://api.stacspec.org/v1.0.0/item-search',
-  'https://api.stacspec.org/v1.0.0/item-search#sort',
-  'https://api.stacspec.org/v1.0.0/item-search#filter',
   'http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/core',
   'http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/geojson',
   'http://www.opengis.net/spec/ogcapi-features-3/1.0/conf/filter',
@@ -47,14 +44,38 @@ const ITEMS_CONFORMANCE = [
   ...CQL2_CONFORMANCE
 ];
 
+// Item search across Collections, only for files with Items
+const SEARCH_CONFORMANCE = [
+  'https://api.stacspec.org/v1.0.0/item-search',
+  'https://api.stacspec.org/v1.0.0/item-search#sort',
+  'https://api.stacspec.org/v1.0.0/item-search#filter'
+];
+
+// Items in stac-geoparquet of a Collection in a file with Collections, if it has no items link of its own
+function mirrorAssets(collection, base) {
+  const hasItemsLink = Array.isArray(collection.links) && collection.links.some(l => l?.rel === 'items' && typeof l.href === 'string');
+  return hasItemsLink ? [] : getItemParquetAssets(collection, base);
+}
+
+function collectionBase(collection, source) {
+  // Relative hrefs are resolved against the self link as in STAC, without it against the source
+  const self = Array.isArray(collection.links) ? collection.links.find(l => l?.rel === 'self' && typeof l.href === 'string') : null;
+  return self ? new URL(self.href, source).toString() : source;
+}
+
 /**
  * Conformance classes of a dataset: searching for collections only makes sense if there are several.
  */
 export function conformance(dataset) {
+  let items = [...FEATURES_CONFORMANCE, ...SEARCH_CONFORMANCE];
+  if (dataset.kind === 'collections') {
+    const mirrored = [...dataset.collections.values()].some(c => mirrorAssets(c, collectionBase(c, dataset.source)).length > 0);
+    items = mirrored ? FEATURES_CONFORMANCE : [];
+  }
   return [
     ...BASE_CONFORMANCE,
     ...(dataset.collections.size > 1 ? COLLECTION_SEARCH_CONFORMANCE : []),
-    ...(dataset.kind === 'collections' ? [] : ITEMS_CONFORMANCE)
+    ...items
   ];
 }
 
@@ -133,7 +154,7 @@ function sniffer(fetchFn) {
     trace.count('requests');
     const res = await fetchFn(url, { headers: { Range: 'bytes=0-3' }, signal: controller.signal });
     if (!res.ok) {
-      throw new ApiError(502, 'SourceUnavailable', `The source ${url} can't be read (HTTP ${res.status})`);
+      throw sourceError(url, res.status);
     }
     const reader = res.body.getReader();
     let bytes = new Uint8Array(0);
@@ -158,22 +179,23 @@ export class StacGeoParquetApi {
   /**
    * @param {object} config
    * @param {function(string, RequestInit=): Promise<Response>} config.fetch - Fetch for all data requests
+   * @param {function(string): Promise<{url: string, headers: object}>} [config.prepare] - URL and headers that fetch uses for a URL
    * @param {function(string, object=, number=): Promise<string>} [config.translate] - Texts for users in their language
    * @param {object} [config.options] - See DEFAULT_OPTIONS
    */
-  constructor({ fetch: fetchFn, translate = null, options = {} }) {
+  constructor({ fetch: fetchFn, prepare = null, translate = null, options = {} }) {
     this.options = { ...DEFAULT_OPTIONS, ...options };
     this.fetch = fetchFn;
     this.translate = translate;
     this.env = {
-      io: createIO(fetchFn, this.options.cacheBytes, this.options.persistentEntries),
+      io: createIO(fetchFn, this.options.cacheBytes, this.options.persistentEntries, prepare, this.options.maxBytesPerRequest),
       options: this.options,
       sniff: sniffer(fetchFn),
       fetchJson: async (url, trace) => {
         trace.count('requests');
         const res = await fetchFn(url, { headers: { Accept: JSON_TYPE } });
         if (!res.ok) {
-          throw new ApiError(502, 'SourceUnavailable', `The source ${url} can't be read (HTTP ${res.status})`);
+          throw sourceError(url, res.status);
         }
         return res.json();
       }
@@ -183,15 +205,18 @@ export class StacGeoParquetApi {
   }
 
   async dataset(source, trace) {
-    let dataset = this.datasets.get(source);
+    // Datasets (and everything they cache) are only reused with the same credentials
+    const key = `${await this.env.io.scope(source)}\n${source}`;
+    let dataset = this.datasets.get(key);
     if (!dataset) {
       dataset = new Dataset(source, this.env);
-      this.datasets.set(source, dataset);
+      dataset.key = key;
+      this.datasets.set(key, dataset);
     }
     try {
       return await dataset.init(trace);
     } catch (error) {
-      this.datasets.delete(source);
+      this.datasets.delete(key);
       throw error;
     }
   }
@@ -258,6 +283,34 @@ export class StacGeoParquetApi {
   }
 
   /**
+   * The Items of a Collection in a file with Collections, read from its collection-mirror assets.
+   */
+  async mirrorDataset(ctx, cid, trace) {
+    const c = ctx.dataset.collections.get(cid);
+    if (!c) {
+      throw notFound(`Collection ${cid}`);
+    }
+    const files = mirrorAssets(c, collectionBase(c, ctx.source));
+    if (files.length === 0) {
+      throw notFound('Resource');
+    }
+    const key = `${ctx.dataset.key}\n${cid}`;
+    let dataset = this.datasets.get(key);
+    if (!dataset) {
+      dataset = new Dataset(ctx.source, this.env, { collection: c, files });
+      dataset.key = key;
+      dataset.mirror = cid;
+      this.datasets.set(key, dataset);
+    }
+    try {
+      return await dataset.init(trace);
+    } catch (error) {
+      this.datasets.delete(key);
+      throw error;
+    }
+  }
+
+  /**
    * Handles a request for a virtual URL.
    *
    * @param {{method?: string, url: string, body?: any}} request
@@ -293,7 +346,7 @@ export class StacGeoParquetApi {
     const { source } = parts;
     const segments = parts.path.split('/').filter(s => s.length > 0).map(s => decodeURIComponent(s));
     const params = Object.fromEntries(new URLSearchParams(parts.query));
-    const dataset = await this.dataset(source, trace);
+    let dataset = await this.dataset(source, trace);
     const ctx = { dataset, source, url, trace, t };
 
     if (method !== 'GET' && !(method === 'POST' && segments.length === 1 && segments[0] === 'search')) {
@@ -307,7 +360,12 @@ export class StacGeoParquetApi {
       throw notFound('Resource');
     }
     if (dataset.kind === 'collections') {
-      return this.routeCollectionsFile(ctx, segments, params);
+      if (first !== 'collections' || cid === undefined || third === undefined) {
+        return this.routeCollectionsFile(ctx, segments, params);
+      }
+      // The items, queryables and sortables of a Collection come from its collection-mirror assets
+      dataset = await this.mirrorDataset(ctx, cid, trace);
+      ctx.dataset = dataset;
     }
     switch (first) {
       case 'conformance':
@@ -469,12 +527,14 @@ export class StacGeoParquetApi {
   async collection(ctx, cid) {
     const c = ctx.dataset.collections.get(cid);
     const links = Array.isArray(c.links) ? c.links.filter(l => l && typeof l.href === 'string') : [];
+    const collectionsFile = ctx.dataset.kind === 'collections';
     // Queryables and sortables of the API the Collection comes from don't apply to the file
-    const replaced = rel => ctx.dataset.kind !== 'collections' && (rel === QUERYABLES_REL || rel === SORTABLES_REL);
-    const own = links.filter(l => !STRUCTURAL_RELS.has(l.rel) && !replaced(l.rel));
-    // Relative hrefs are resolved against the self link as in STAC, without it against the source
+    const replaced = rel => !collectionsFile && (rel === QUERYABLES_REL || rel === SORTABLES_REL);
+    // Members of a Collection from a file with Collections are kept, they are not served from the file
+    const member = rel => collectionsFile && (rel === 'item' || rel === 'child');
+    const own = links.filter(l => (!STRUCTURAL_RELS.has(l.rel) || member(l.rel)) && !replaced(l.rel));
     const self = links.find(l => l.rel === 'self');
-    const base = self ? new URL(self.href, ctx.source).toString() : ctx.source;
+    const base = collectionBase(c, ctx.source);
     const abs = l => ({ ...l, href: new URL(l.href, base).toString() });
     own.splice(0, own.length, ...own.map(abs));
     let assets = c.assets;
@@ -483,27 +543,23 @@ export class StacGeoParquetApi {
     }
     if (self) {
       const title = self.title || await ctx.t('stacGeoParquet.links.originalCollection');
-      own.push({ ...abs(self), rel: 'alternate', ...(title ? { title } : {}) });
+      own.push({ ...self, href: base, rel: 'alternate', ...(title ? { title } : {}) });
     }
-    if (ctx.dataset.kind === 'collections') {
+    if (collectionsFile) {
       const items = links.find(l => l.rel === 'items');
       if (items) {
         own.push(abs(items));
       }
-      else {
-        // Items that are only available in stac-geoparquet
-        const parquet = getItemParquetAssets(c, base)[0];
-        if (parquet) {
-          // Queryables and sortables of the API the Collection comes from don't apply to the file
-          const path = `/collections/${enc(cid)}`;
-          own.splice(0, own.length, ...own.filter(l => l.rel !== QUERYABLES_REL && l.rel !== SORTABLES_REL));
-          const title = await ctx.t('stacGeoParquet.links.items');
-          own.push(
-            { ...getVirtualItemsLink(c, base, title), href: toVirtualUrl(parquet, `${path}/items`) },
-            { rel: QUERYABLES_REL, href: toVirtualUrl(parquet, `${path}/queryables`), type: 'application/schema+json' },
-            { rel: SORTABLES_REL, href: toVirtualUrl(parquet, `${path}/sortables`), type: 'application/schema+json' }
-          );
-        }
+      else if (mirrorAssets(c, base).length > 0) {
+        // Items that are only available in stac-geoparquet, served below this Collection
+        const path = `/collections/${enc(cid)}`;
+        own.splice(0, own.length, ...own.filter(l => l.rel !== QUERYABLES_REL && l.rel !== SORTABLES_REL));
+        const title = await ctx.t('stacGeoParquet.links.items');
+        own.push(
+          { ...getVirtualItemsLink(c, base, title), href: this.link(ctx, `${path}/items`) },
+          { rel: QUERYABLES_REL, href: this.link(ctx, `${path}/queryables`), type: 'application/schema+json' },
+          { rel: SORTABLES_REL, href: this.link(ctx, `${path}/sortables`), type: 'application/schema+json' }
+        );
       }
     }
     return { ...c, assets, links: [...this.collectionLinks(ctx, cid), ...own] };
@@ -551,18 +607,29 @@ export class StacGeoParquetApi {
     };
   }
 
-  itemLinks(ctx, item, originalTitle) {
-    const cid = item.collection ?? [...ctx.dataset.collections.keys()][0];
-    const original = item.links.find(l => l?.rel === 'self');
-    if (original?.href) {
-      absolutize(item, original.href);
+  /**
+   * @param {object} ctx
+   * @param {object} item
+   * @param {string|null} originalTitle - Title of the link to the original item
+   * @param {string} fileUrl - The file the item was read from, relative hrefs are resolved against it if there's no self link
+   */
+  itemLinks(ctx, item, originalTitle, fileUrl) {
+    const mirror = ctx.dataset.mirror;
+    const cid = mirror ?? item.collection ?? [...ctx.dataset.collections.keys()][0];
+    const original = item.links.find(l => l?.rel === 'self' && typeof l.href === 'string');
+    let base = fileUrl;
+    try {
+      base = original ? new URL(original.href, fileUrl).toString() : fileUrl;
+    } catch {
+      // Invalid self link: relative hrefs are resolved against the file
     }
+    absolutize(item, base);
     const own = item.links.filter(l => l && !STRUCTURAL_RELS.has(l.rel));
-    if (original?.href) {
+    if (original) {
       const title = original.title || originalTitle;
       own.push({ ...original, rel: 'alternate', type: original.type || GEOJSON, ...(title ? { title } : {}) });
     }
-    const src = ctx.dataset.sourceCollection;
+    const src = mirror === undefined ? ctx.dataset.sourceCollection : null;
     const collectionHref = src ? ctx.source : this.link(ctx, `/collections/${enc(cid)}`);
     const srcRoot = src?.links?.find(l => l?.rel === 'root')?.href;
     let rootHref = this.link(ctx, '/');
@@ -576,14 +643,15 @@ export class StacGeoParquetApi {
       { rel: 'collection', href: collectionHref, type: JSON_TYPE },
       ...own
     ];
-    if (!item.collection) {
+    if (!item.collection || mirror !== undefined) {
       item.collection = cid;
     }
     return item;
   }
 
   async findItem(dataset, cid, iid, trace) {
-    const known = dataset.idIndex.get(iid);
+    // IDs are only unique within a Collection
+    const known = dataset.collections.size === 1 ? dataset.idIndex.get(iid) : null;
     if (known) {
       trace.count('cacheHits');
       return known;
@@ -605,14 +673,14 @@ export class StacGeoParquetApi {
     if (this.options.hydrateItems && !dataset.files[position[0]].whole) {
       const item = await trace.phase('hydrate', () => this.hydrateItem(dataset, position, iid, trace));
       if (item) {
-        return this.itemLinks(ctx, item, originalTitle);
+        return this.itemLinks(ctx, item, originalTitle, dataset.files[position[0]].url);
       }
     }
-    const [row] = await readPositions(dataset, [position], undefined, trace);
+    const [row] = await readPositions(dataset, [position], undefined, trace, this.options);
     if (String(row?.id) !== iid) {
       throw notFound(`Item ${iid}`);
     }
-    return this.itemLinks(ctx, rowToItem(row), originalTitle);
+    return this.itemLinks(ctx, rowToItem(row), originalTitle, dataset.files[position[0]].url);
   }
 
   /**
@@ -620,7 +688,7 @@ export class StacGeoParquetApi {
    * for files without page index. Returns null if that's not possible.
    */
   async hydrateItem(dataset, position, iid, trace) {
-    const [row] = await readPositions(dataset, [position], ['id', 'links'], trace);
+    const [row] = await readPositions(dataset, [position], ['id', 'links'], trace, this.options);
     if (String(row?.id) !== iid || !Array.isArray(row.links)) {
       return null;
     }
@@ -677,7 +745,7 @@ export class StacGeoParquetApi {
     if (!collections || collections.length > 0) {
       const byCollection = Boolean(collections) && dataset.filtersByCollectionColumn();
       const expression = toExpression({ ...search, collections }, byCollection);
-      const key = `${dataset.source}|${searchKey(search, collections)}`;
+      const key = `${dataset.key}|${searchKey(search, collections)}`;
       let state = this.searches.get(key);
       if (state) {
         trace.count('cacheHits');
@@ -697,9 +765,9 @@ export class StacGeoParquetApi {
 
     const partial = !dataset.files.every(f => f.whole);
     const columns = partial ? this.options.partialColumns : undefined;
-    const rows = await readPositions(dataset, matches, columns, trace);
+    const rows = await readPositions(dataset, matches, columns, trace, this.options);
     const originalTitle = await ctx.t('stacGeoParquet.links.originalItem');
-    const features = rows.map(row => this.itemLinks(ctx, rowToItem(row, partial), originalTitle));
+    const features = rows.map((row, i) => this.itemLinks(ctx, rowToItem(row, partial), originalTitle, dataset.files[matches[i][0]].url));
 
     const links = [{ rel: 'root', href: this.link(ctx, '/'), type: JSON_TYPE }];
     const page = (rel, newOffset) => {
@@ -717,7 +785,7 @@ export class StacGeoParquetApi {
       links.push(page('prev', Math.max(0, offset - limit)));
     }
     if (collectionId) {
-      const href = dataset.sourceCollection ? ctx.source : this.link(ctx, `/collections/${enc(collectionId)}`);
+      const href = dataset.sourceCollection && dataset.mirror === undefined ? ctx.source : this.link(ctx, `/collections/${enc(collectionId)}`);
       links.push({ rel: 'collection', href, type: JSON_TYPE });
     }
     const data = { type: 'FeatureCollection', features, links, numberReturned: features.length };

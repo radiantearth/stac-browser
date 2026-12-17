@@ -7,6 +7,28 @@ import { NO_TRACE } from './trace.js';
 
 const FOOTER_FETCH = 512 * 1024;
 
+// Headers that don't change what a request returns, they don't separate the caches
+const NEUTRAL_HEADERS = /^(accept|accept-language)$/i;
+
+/**
+ * Error for a failed request to the source: authentication errors keep their status, so that users can log in.
+ */
+export function sourceError(url, status, detail = null) {
+  if (status === 401 || status === 403) {
+    return new ApiError(status, status === 401 ? 'Unauthorized' : 'Forbidden', `The source ${url} requires authentication (HTTP ${status})`);
+  }
+  return new ApiError(502, 'SourceUnavailable', detail || `The source ${url} can't be read (HTTP ${status})`);
+}
+
+function tooLarge(url, maxBytes) {
+  const mb = Math.round(maxBytes / 1024 / 1024);
+  return new ApiError(
+    422, 'QueryTooExpensive',
+    `The file ${url} can't be read in parts and is larger than ${mb} MB`,
+    ['stacGeoParquet.errors.tooLarge', { file: url, mb }]
+  );
+}
+
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 
 const parsers = {
@@ -138,10 +160,17 @@ export class ParquetFile {
   }
 
   async open(trace = NO_TRACE) {
+    // Cached data is only reused with the same credentials
+    this.scope = await this.io.scope(this.url);
     const stat = await this.io.stat(this.url, trace);
-    // Footers and small files are kept across page loads while the file doesn't change
+    // Footers and small files are kept across page loads while the file doesn't change,
+    // but not if they were loaded with credentials or the server doesn't allow it
+    this.persistable = this.scope === '' && stat.cacheable;
     const key = stat.version ? `${this.url}|${stat.length}|${stat.version}` : null;
     let encoded = stat.encoded;
+    if (encoded && stat.length > this.options.maxBytesPerRequest) {
+      throw tooLarge(this.url, this.options.maxBytesPerRequest);
+    }
     if (!encoded) {
       this.byteLength = stat.length;
       try {
@@ -205,6 +234,9 @@ export class ParquetFile {
   }
 
   async persisted(type, key, read, trace) {
+    if (!this.persistable) {
+      return read();
+    }
     const hit = await this.io.persistent.get(type, key);
     if (hit) {
       trace.count('persistentHits');
@@ -262,7 +294,7 @@ export class ParquetFile {
   }
 
   fetchRange(start, end, trace) {
-    const key = `${this.url}#${start}-${end}`;
+    const key = `${this.scope}|${this.url}#${start}-${end}`;
     const cache = this.io.cache;
     const hit = cache.get(key);
     if (hit) {
@@ -366,10 +398,24 @@ export class ParquetFile {
 /**
  * Network access for Parquet files: byte length and ranges, through the given fetch.
  */
-export function createIO(fetchFn, cacheBytes, persistentEntries = 0) {
+export function createIO(fetchFn, cacheBytes, persistentEntries = 0, prepare = null, maxBytes = Infinity) {
   return {
     cache: new RangeCache(cacheBytes),
     persistent: new PersistentCache(persistentEntries),
+    /**
+     * The credentials used for a URL as a string, empty without credentials.
+     */
+    async scope(url) {
+      if (!prepare) {
+        return '';
+      }
+      const p = await prepare(url);
+      const headers = Object.entries(p?.headers || {}).filter(([name]) => !NEUTRAL_HEADERS.test(name)).sort();
+      if ((!p?.url || p.url === url) && headers.length === 0) {
+        return '';
+      }
+      return JSON.stringify([p.url, headers]);
+    },
     /**
      * Size of a file, its version (ETag or Last-Modified, if the server exposes them)
      * and whether it's compressed for the transfer (if the server exposes Content-Encoding).
@@ -379,18 +425,25 @@ export function createIO(fetchFn, cacheBytes, persistentEntries = 0) {
         const length = Number(res.headers.get('Content-Length'));
         const encoding = res.headers.get('Content-Encoding');
         const encoded = Boolean(encoding) && encoding !== 'identity';
-        return res.ok && Number.isFinite(length) && length > 0 ? { length, encoded, version: res.headers.get('ETag') || res.headers.get('Last-Modified') } : null;
+        const cacheable = !/no-store|private/i.test(res.headers.get('Cache-Control') || '');
+        return res.ok && Number.isFinite(length) && length > 0 ? { length, encoded, cacheable, version: res.headers.get('ETag') || res.headers.get('Last-Modified') } : null;
       };
       let status = null;
       try {
         trace.count('requests');
         const res = await fetchFn(url, { method: 'HEAD' });
         status = res.status;
+        if (status === 401 || status === 403) {
+          throw sourceError(url, status);
+        }
         const length = lengthOf(res);
         if (length) {
           return length;
         }
-      } catch {
+      } catch (error) {
+        if (error instanceof ApiError) {
+          throw error;
+        }
         // Some servers answer HEAD requests without CORS headers (e.g. S3 buckets that only allow GET)
       }
       // Fall back to a GET request that is aborted after the headers
@@ -406,17 +459,20 @@ export function createIO(fetchFn, cacheBytes, persistentEntries = 0) {
         }
       } catch (error) {
         if (error?.name !== 'AbortError') {
-          throw new ApiError(502, 'SourceUnavailable', `The file ${url} can't be read: ${error.message}`);
+          throw sourceError(url, null, `The file ${url} can't be read: ${error.message}`);
         }
       }
-      throw new ApiError(502, 'SourceUnavailable', status && status >= 400 ? `The file ${url} can't be read (HTTP ${status})` : `The size of ${url} is unknown`);
+      if (status && status >= 400) {
+        throw sourceError(url, status);
+      }
+      throw sourceError(url, null, `The size of ${url} is unknown`);
     },
     async fetchAll(url, trace) {
       trace.count('requests');
       // Not from the HTTP cache, which may return the bytes of earlier range requests
       const res = await fetchFn(url, { cache: 'no-store' });
       if (!res.ok) {
-        throw new ApiError(502, 'SourceUnavailable', `The file ${url} can't be read (HTTP ${res.status})`);
+        throw sourceError(url, res.status);
       }
       const buffer = await res.arrayBuffer();
       trace.count('bytes', buffer.byteLength);
@@ -426,7 +482,15 @@ export function createIO(fetchFn, cacheBytes, persistentEntries = 0) {
       trace.count('requests');
       const res = await fetchFn(url, { headers: { Range: `bytes=${start}-${end - 1}` } });
       if (!res.ok) {
-        throw new ApiError(502, 'SourceUnavailable', `The file ${url} can't be read (HTTP ${res.status})`);
+        throw sourceError(url, res.status);
+      }
+      if (res.status === 200) {
+        // The server ignored the Range header and sends the whole file, which is only read if it's small enough
+        const length = Number(res.headers.get('Content-Length'));
+        if (!(length > 0) || length > maxBytes) {
+          res.body?.cancel().catch(() => {});
+          throw tooLarge(url, maxBytes);
+        }
       }
       const buffer = await res.arrayBuffer();
       trace.count('bytes', buffer.byteLength);

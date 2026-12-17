@@ -47,7 +47,18 @@ export function connect({ prepareRequest: prepare, translate: translateFn, optio
   }
   if (!ready) {
     const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'stac-geoparquet' });
-    channel = new Channel(worker);
+    const current = new Channel(worker);
+    channel = current;
+    // If the worker can't be loaded or fails, pending calls fail and the next request starts a new worker
+    worker.addEventListener('error', event => {
+      event.preventDefault?.();
+      worker.terminate();
+      current.rejectAll(new Error(`The stac-geoparquet worker failed: ${event.message || 'unknown error'}`));
+      if (channel === current) {
+        channel = null;
+        ready = null;
+      }
+    });
     channel.handle('prepareRequest', url => prepareRequest(url));
     channel.handle('translate', (key, params, plural) => translate(key, params, plural));
     ready = channel.call('init', [options]);

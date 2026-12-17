@@ -44,7 +44,8 @@ export function toJson(value, key = '') {
     return Array.from(value, v => toJson(v));
   }
   if (Array.isArray(value)) {
-    return value.map(v => toJson(v)).filter(v => v !== undefined);
+    // null is a value in arrays, unlike values that can't be converted
+    return value.map(v => (v === null ? null : toJson(v))).filter(v => v !== undefined);
   }
   if (typeof value === 'object') {
     // GeoJSON geometries are kept as they are
@@ -82,7 +83,12 @@ export function toBbox(bbox) {
 
 export function bboxToPolygon(b) {
   const [minx, miny, maxx, maxy] = b.length === 6 ? [b[0], b[1], b[3], b[4]] : b;
-  return { type: 'Polygon', coordinates: [[[minx, miny], [maxx, miny], [maxx, maxy], [minx, maxy], [minx, miny]]] };
+  const ring = (x0, x1) => [[x0, miny], [x1, miny], [x1, maxy], [x0, maxy], [x0, miny]];
+  if (minx > maxx) {
+    // Crosses the antimeridian (RFC 7946, 5.2)
+    return { type: 'MultiPolygon', coordinates: [[ring(minx, 180)], [ring(-180, maxx)]] };
+  }
+  return { type: 'Polygon', coordinates: [ring(minx, maxx)] };
 }
 
 // Columns of Collections and Catalogs that duplicate the extent in "content" (stac-geoparquet PR #52)

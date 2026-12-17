@@ -3,19 +3,12 @@ import { StacGeoParquetApi } from './api.js';
 import { Channel } from './rpc.js';
 
 const channel = new Channel(self);
-const PREPARED_TTL = 5 * 60 * 1000;
-const prepared = new Map();
 let api = null;
 
-// Asks the page for the URL and headers to use (authentication, query parameters), cached for a while
+// Asks the page for the URL and headers to use (authentication, query parameters), for each request,
+// so that changed credentials (login, logout, refreshed tokens) are used right away
 function prepare(url) {
-  const cached = prepared.get(url);
-  if (cached && cached.expires > Date.now()) {
-    return cached.promise;
-  }
-  const promise = channel.call('prepareRequest', [url]).catch(() => ({ url, headers: {} }));
-  prepared.set(url, { promise, expires: Date.now() + PREPARED_TTL });
-  return promise;
+  return channel.call('prepareRequest', [url]).catch(() => ({ url, headers: {} }));
 }
 
 async function dataFetch(url, init = {}) {
@@ -33,7 +26,7 @@ function translate(key, params, plural) {
 }
 
 channel.handle('init', options => {
-  api = new StacGeoParquetApi({ fetch: dataFetch, translate, options });
+  api = new StacGeoParquetApi({ fetch: dataFetch, prepare, translate, options });
   return true;
 });
 

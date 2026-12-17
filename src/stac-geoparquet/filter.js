@@ -253,7 +253,10 @@ export function filterColumns(node, out = new Set()) {
   }
   else if (node && typeof node === 'object') {
     if ('property' in node) {
-      out.add(propertyName(node.property).split('.')[0]);
+      // Columns with a dot in their name, or nested fields
+      const name = propertyName(node.property);
+      out.add(name);
+      out.add(name.split('.')[0]);
     }
     else if (node.op === '_bbox') {
       out.add('bbox');
@@ -266,6 +269,11 @@ export function filterColumns(node, out = new Set()) {
 }
 
 const FLIP = { '<': '>', '<=': '>=', '>': '<', '>=': '<=', '=': '=', '<>': '<>' };
+
+// Comparisons are never true for row groups in which the property has no value
+function empty(s) {
+  return Boolean(s) && typeof s.rows === 'number' && s.nullCount === s.rows;
+}
 
 function propertyStats(node, stats) {
   if (node && typeof node === 'object' && 'property' in node) {
@@ -311,6 +319,9 @@ export function canMatch(node, stats) {
         op = FLIP[op];
       }
       const s = propertyStats(a, stats);
+      if (empty(s) && isLiteral(b)) {
+        return false;
+      }
       if (!s || !isLiteral(b) || s.min === undefined || s.max === undefined) {
         return true;
       }
@@ -330,6 +341,9 @@ export function canMatch(node, stats) {
     }
     case 'between': {
       const s = propertyStats(args[0], stats);
+      if (empty(s)) {
+        return false;
+      }
       if (!s || !isLiteral(args[1]) || !isLiteral(args[2]) || s.min === undefined) {
         return true;
       }
@@ -339,6 +353,9 @@ export function canMatch(node, stats) {
     }
     case 'in': {
       const s = propertyStats(args[0], stats);
+      if (empty(s)) {
+        return false;
+      }
       if (!s || !Array.isArray(args[1]) || s.min === undefined) {
         return true;
       }

@@ -2,6 +2,7 @@
 import { getItemParquetAssets } from './assets.js';
 import { rowToCollection } from './convert.js';
 import { ApiError } from './errors.js';
+import { tooExpensive } from './query.js';
 import { ParquetFile } from './parquet.js';
 import { NO_TRACE } from './trace.js';
 
@@ -23,9 +24,15 @@ function parseJson(value) {
 
 export class Dataset {
 
-  constructor(source, env) {
+  /**
+   * @param {string} source
+   * @param {object} env
+   * @param {{collection: object, files: Array<string>}|null} [preset] - A Collection with its parquet files, e.g. from a file with Collections
+   */
+  constructor(source, env, preset = null) {
     this.source = source;
     this.env = env;
+    this.preset = preset;
     this.files = [];
     this.sourceCollection = null;
     this.collections = null;
@@ -44,9 +51,13 @@ export class Dataset {
   }
 
   async load(trace) {
-    const kind = await trace.phase('detect', () => this.env.sniff(this.source, trace));
+    const kind = this.preset ? 'preset' : await trace.phase('detect', () => this.env.sniff(this.source, trace));
     let urls;
-    if (kind === 'parquet') {
+    if (kind === 'preset') {
+      this.sourceCollection = this.preset.collection;
+      urls = this.preset.files;
+    }
+    else if (kind === 'parquet') {
       urls = [this.source];
     }
     else {
@@ -84,6 +95,9 @@ export class Dataset {
     for (let i = 0; i < this.files.length; i++) {
       // eslint-disable-next-line no-await-in-loop
       const file = await this.file(i, trace);
+      if (!file.whole && file.byteLength > this.env.options.maxBytesPerRequest) {
+        throw tooExpensive(this.env.options);
+      }
       // eslint-disable-next-line no-await-in-loop
       const rows = await file.readRows(0, file.numRows, undefined, trace);
       for (const row of rows) {
@@ -228,6 +242,10 @@ export class Dataset {
     }
     if (!complete) {
       // Mixed collections in a row group: read the column (usually dictionary encoded and small)
+      const bytes = file.whole ? 0 : file.groups.reduce((sum, g) => sum + (g.sizes.collection || 0), 0);
+      if (bytes > this.env.options.maxBytesPerRequest) {
+        throw tooExpensive(this.env.options);
+      }
       values.clear();
       const column = await file.readColumn('collection', 0, file.numRows, trace);
       for (const v of column) {
@@ -264,16 +282,34 @@ export class Dataset {
       bbox = primary.bbox;
     }
     else {
-      const x0 = range('bbox.xmin', (min) => min);
+      let x0 = range('bbox.xmin', (min) => min);
       const y0 = range('bbox.ymin', (min) => min);
-      const x1 = range('bbox.xmax', (min, max) => max);
+      let x1 = range('bbox.xmax', (min, max) => max);
       const y1 = range('bbox.ymax', (min, max) => max);
+      // Boxes that cross the antimeridian (xmin > xmax) may exist if an xmin is larger than an xmax
+      if (file.groups.some(g => !(g.stats['bbox.xmin']?.max <= g.stats['bbox.xmax']?.min))) {
+        x0 = -180;
+        x1 = 180;
+      }
       if ([x0, y0, x1, y1].every(v => typeof v === 'number')) {
         bbox = [x0, y0, x1, y1];
       }
     }
-    const start = range('datetime', min => min) ?? range('start_datetime', min => min);
-    const end = range('datetime', (min, max) => max) ?? range('end_datetime', (min, max) => max);
+    // Instants and intervals may be mixed, the extent covers both
+    const bound = (keys, pick, combine) => {
+      let result;
+      for (const g of file.groups) {
+        const values = keys.map(k => g.stats[k]?.[pick]).filter(v => typeof v === 'number');
+        if (values.length === 0) {
+          return null;
+        }
+        const v = combine(...values);
+        result = result === undefined ? v : combine(result, v);
+      }
+      return result ?? null;
+    };
+    const start = bound(['datetime', 'start_datetime'], 'min', Math.min);
+    const end = bound(['datetime', 'end_datetime'], 'max', Math.max);
     const iso = t => (typeof t === 'number' ? new Date(t).toISOString() : null);
     return {
       type: 'Collection',

@@ -42,6 +42,10 @@ function getter(row) {
     if (name === 'bbox') {
       return toBbox(row.bbox);
     }
+    if (name in row) {
+      // Also columns with a dot in their name
+      return row[name];
+    }
     const dot = name.indexOf('.');
     if (dot > 0) {
       // Nested fields, e.g. bbox.xmin
@@ -87,7 +91,7 @@ export function checkAborted(trace) {
   }
 }
 
-function tooExpensive(limits) {
+export function tooExpensive(limits) {
   const mb = Math.round(limits.maxBytesPerRequest / 1024 / 1024);
   return new ApiError(
     422, 'QueryTooExpensive',
@@ -235,7 +239,11 @@ export class SearchState {
           return crossingGroups.get(g);
         }
         const s = g.stats[name];
-        return s ? { ...s, rows } : undefined;
+        if (s) {
+          return { ...s, rows };
+        }
+        // Columns that the file doesn't have contain no values
+        return file.hasColumn(name) || file.hasColumn(name.split('.')[0]) ? undefined : { nullCount: rows, rows };
       };
       if (canMatch(this.pruning, stats)) {
         groups.push(g);
@@ -294,7 +302,7 @@ export class SearchState {
       if (matched.has(c.i)) {
         const position = [entry.fileIndex, entry.g.rowStart + c.i];
         this.matches.push(position);
-        if (c.id !== undefined) {
+        if (c.id !== undefined && this.dataset.collections.size === 1) {
           this.dataset.idIndex.set(String(c.id), position);
         }
       }
@@ -489,34 +497,64 @@ export class SearchState {
 
 /**
  * Reads the rows of the given positions, in the order of the positions.
+ * The rows are read in file order, rows of the same row group together if the columns have no offset index
+ * (each read would decode the whole column chunks).
  *
  * @param {Dataset} dataset
  * @param {Array<[number, number]>} positions - [file index, row index]
  * @param {Array<string>|undefined} columns
+ * @param {object} trace
+ * @param {object|null} [limits] - Requests that would read more than maxBytesPerRequest are rejected
  */
-export async function readPositions(dataset, positions, columns, trace) {
+export async function readPositions(dataset, positions, columns, trace, limits = null) {
   const result = new Array(positions.length);
-  // Consecutive rows of the same file are read at once
-  const runs = [];
-  let i = 0;
-  while (i < positions.length) {
-    let j = i + 1;
-    while (j < positions.length && positions[j][0] === positions[i][0] && positions[j][1] === positions[j - 1][1] + 1) {
-      j++;
+  const files = new Map();
+  for (const [f] of positions) {
+    if (!files.has(f)) {
+      // eslint-disable-next-line no-await-in-loop
+      files.set(f, await dataset.file(f, trace));
     }
-    runs.push([i, j]);
-    i = j;
   }
-  await Promise.all(runs.map(async ([from, to]) => {
-    const [f, start] = positions[from];
-    const file = await dataset.file(f, trace);
-    const rows = await file.readRows(start, start + (to - from), columns, trace);
-    for (let k = 0; k < rows.length; k++) {
-      result[from + k] = rows[k];
-      if (rows[k].id !== undefined) {
-        dataset.idIndex.set(String(rows[k].id), [f, start + k]);
-      }
+  const order = positions.map((p, i) => i).sort((a, b) => positions[a][0] - positions[b][0] || positions[a][1] - positions[b][1]);
+  const runs = [];
+  let bytes = 0;
+  for (const i of order) {
+    const [f, row] = positions[i];
+    const file = files.get(f);
+    const g = file.groups.find(group => row >= group.rowStart && row < group.rowEnd);
+    const names = columns ? columns.filter(c => file.hasColumn(c)) : [...file.columns.keys()];
+    const byPage = names.every(c => g.offsetIndex.has(c));
+    const last = runs[runs.length - 1];
+    if (last && last.f === f && last.g === g && (!byPage || row <= last.end)) {
+      last.end = Math.max(last.end, row + 1);
+      last.rows.push([i, row]);
+      continue;
+    }
+    if (!file.whole && !byPage) {
+      bytes += names.reduce((sum, c) => sum + (g.sizes[c] || 0), 0);
+    }
+    runs.push({ f, g, start: row, end: row + 1, rows: [[i, row]] });
+  }
+  if (limits && (trace.counters?.bytes || 0) + bytes > limits.maxBytesPerRequest) {
+    throw tooExpensive(limits);
+  }
+  const indexable = dataset.collections.size === 1;
+  await Promise.all(runs.map(async run => {
+    const file = files.get(run.f);
+    const rows = await file.readRows(run.start, run.end, columns, trace);
+    for (const [i, row] of run.rows) {
+      result[i] = rows[row - run.start];
+    }
+    if (indexable) {
+      rows.forEach((r, k) => {
+        if (r?.id !== undefined) {
+          dataset.idIndex.set(String(r.id), [run.f, run.start + k]);
+        }
+      });
     }
   }));
+  if (limits) {
+    guard(trace, limits);
+  }
   return result;
 }

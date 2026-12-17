@@ -13,6 +13,16 @@ export class Channel {
     }
   }
 
+  /**
+   * Rejects all pending calls, e.g. if the other side failed.
+   */
+  rejectAll(error) {
+    for (const p of this.pending.values()) {
+      p.reject(error);
+    }
+    this.pending.clear();
+  }
+
   handle(method, fn) {
     this.handlers.set(method, fn);
   }

@@ -1,6 +1,7 @@
 /**
  * stac-geoparquet: files are shown and searched through the emulated STAC API (option stacGeoParquet).
  */
+import { http, HttpResponse } from 'msw';
 import { test, expect } from './fixtures.js';
 import { configureBrowser, waitForBrowserReady } from './helpers.js';
 import StaticCatalog from '../fixtures/instances/static.js';
@@ -141,6 +142,11 @@ test.describe('stac-geoparquet', () => {
     await page.getByRole('link', { name: 'Items in stac-geoparquet' }).first().click();
     await expect(page.getByRole('heading', { name: 'Items in stac-geoparquet', level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'item-0', exact: true }).first()).toBeVisible();
+
+    // The items are served below the Collection of the file with Collections
+    const items = await request(page, `${collectionsApi}/collections/${COLLECTION_ID}/items?limit=1`);
+    expect(items.status).toBe(200);
+    expect(items.data.features[0].links.find(l => l.rel === 'collection').href).toBe(`${collectionsApi}/collections/${COLLECTION_ID}`);
   });
 
   test('files that the server compresses for the transfer are read completely', async ({ page, worker }) => {
@@ -150,6 +156,28 @@ test.describe('stac-geoparquet', () => {
     await waitForBrowserReady(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('items');
     await expect(page.getByRole('link', { name: COLLECTION_ID }).first()).toBeVisible();
+  });
+
+  test('authentication errors of the source are kept, so that users can log in', async ({ page, worker }) => {
+    const url = 'https://stac.example/data/private.parquet';
+    await configureBrowser(page, { stacGeoParquet: true });
+    await worker.use(
+      http.head(url, () => new HttpResponse(null, { status: 401, headers: { 'Access-Control-Allow-Origin': '*' } })),
+      http.get(url, () => new HttpResponse(null, { status: 401, headers: { 'Access-Control-Allow-Origin': '*' } }))
+    );
+    await page.goto('/');
+    await waitForBrowserReady(page);
+    const res = await request(page, `${url}/~/`);
+    expect(res.status).toBe(401);
+  });
+
+  test('row groups are skipped by datetime, also without start and end columns', async ({ page, worker }) => {
+    await page.addInitScript(() => localStorage.setItem('stacGeoParquetTrace', '1'));
+    await openFile(page, worker);
+    const res = await request(page, `${API}/search?datetime=2024-01-02T00:00:00Z/2024-01-03T00:00:00Z&limit=100`);
+    expect(res.data.features.map(f => f.id)).toEqual(['item-1', 'item-2']);
+    const trace = await page.evaluate(() => window.__stacGeoParquetTraces.filter(t => t.url.includes('/search?')).pop());
+    expect(trace.counters.rowGroupsPruned).toBe(2);
   });
 
   test('without the option, parquet files are not handled', async ({ page, worker }) => {
