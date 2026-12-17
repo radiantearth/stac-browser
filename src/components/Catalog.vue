@@ -4,6 +4,7 @@
       <AuthImage v-if="hasImage" class="thumbnail" v-bind="thumbnail" lazy />
     </div>
     <b-card-body>
+      <b-card-text v-if="stacIdVisible"><small class="stac-id">{{ stacId }}</small></b-card-text>
       <b-card-title>
         <StacLink :data="[data, catalog]" class="stretched-link" />
       </b-card-title>
@@ -69,7 +70,7 @@ export default {
     }
   },
   computed: {
-    ...mapState(['omitTimeForMidnight', 'showKeywordsInCatalogCards']),
+    ...mapState(['omitTimeForMidnight', 'showKeywordsInCatalogCards', 'showStacIdsForCatalogs', 'showStacIdsForCollections']),
     ...mapGetters(['getStac']),
     classes() {
       let classes = ['catalog-card'];
@@ -97,7 +98,15 @@ export default {
         }
       }
       return null;
-    }
+    },
+    stacIdVisible() {
+      return ((this.showStacIdsForCatalogs && this.data?.isCatalog) || (this.showStacIdsForCollections && this.data?.isCollection))
+        // eslint-disable-next-line eqeqeq
+        && this.data?.title != null;
+    },
+    stacId() {
+      return this.data?.id;
+    },
   },
   methods: {
     load(visible) {

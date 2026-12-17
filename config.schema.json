@@ -118,6 +118,15 @@
     "showKeywordsInCatalogCards": {
       "type": "boolean"
     },
+    "showStacIdsForCatalogs": {
+      "type": "boolean"
+    },
+    "showStacIdsForCollections": {
+      "type": "boolean"
+    },
+    "showStacIdsForItems": {
+      "type": "boolean"
+    },
     "defaultCollectionSort": {
       "type": ["string", "null"]
     },
