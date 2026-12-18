@@ -467,6 +467,37 @@ test.describe('Authenticated map layers', () => {
     expect(requests[0].url).toContain('API_KEY=secret');
   });
 
+  // Regression tests for #996: the placeholders must be filled, not percent-encoded
+  const TILE_TEMPLATE = 'https://stac.example/tiles/{z}/{x}/{y}.png';
+  const TILE_URL = /^https:\/\/stac\.example\/tiles\/\d+\/\d+\/\d+\.png\?API_KEY=secret$/;
+
+  test('XYZ tile requests on the map carry the private query parameter', async ({ page, worker }) => {
+    await configureBrowser(page, QUERY_AUTH);
+    const catalog = createStaticCatalog();
+    const item = catalog.addItem({ url: ITEM_URL });
+    item.data.links.push({ rel: 'xyz', href: TILE_TEMPLATE, type: 'image/png' });
+    await catalog.createServer(worker);
+    const requests = await recordRequests(worker, 'https://stac.example/tiles/*');
+    await loginOnItemPage(page, worker, item, hasQuery('API_KEY', 'secret'));
+
+    await expect.poll(() => requests.length, { timeout: 15000 }).toBeGreaterThan(0);
+    expect(requests[0].url).toMatch(TILE_URL);
+  });
+
+  test('TileJSON tile requests on the map carry the private query parameter', async ({ page, worker }) => {
+    await configureBrowser(page, QUERY_AUTH);
+    const catalog = createStaticCatalog();
+    const item = catalog.addItem({ url: ITEM_URL });
+    addTileJsonLink(item);
+    await catalog.createServer(worker);
+    await worker.use(http.get(TILEJSON_URL, () => HttpResponse.json({ tilejson: '2.2.0', tiles: [TILE_TEMPLATE] })));
+    const requests = await recordRequests(worker, 'https://stac.example/tiles/*');
+    await loginOnItemPage(page, worker, item, hasQuery('API_KEY', 'secret'));
+
+    await expect.poll(() => requests.length, { timeout: 15000 }).toBeGreaterThan(0);
+    expect(requests[0].url).toMatch(TILE_URL);
+  });
+
   function addGeoZarrAsset(item) {
     item.data.assets.zarr = {
       href: ZARR_URL,
