@@ -222,6 +222,9 @@ export default defineConfig(async ({ mode }) => {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
         "@stac-browser-external-config": externalConfigPath,
+        // stac-fields requires its own commonmark, which resolves to the CommonJS build.
+        // Use the ES module build everywhere so that commonmark is only bundled once.
+        commonmark: fileURLToPath(new URL("./node_modules/commonmark/lib/index.js", import.meta.url)),
         // The e2e tests use their own widgets, see tests/e2e/widgets.config.js
         ...(process.env.STAC_BROWSER_E2E === "true" ? {
           "../../widgets.config": fileURLToPath(new URL("./tests/e2e/widgets.config.js", import.meta.url)),
