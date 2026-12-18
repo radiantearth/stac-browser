@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SVG files from other servers are opened in a new tab, SVG files from the same server as STAC Browser are still downloaded
 - The login form is a dialog like the other dialogs with a gray cancel button, which can also be closed with the X, Escape or a click outside of it
 - Leaving the editor with unsaved changes, or the login form with entered values through Escape or a click outside, asks to confirm with the buttons "Leave" and "Stay"
+- `getMapSourceOptions` receives tile URL templates without the configured query parameters, which are added to each tile URL instead
 
 ### Fixed
 
