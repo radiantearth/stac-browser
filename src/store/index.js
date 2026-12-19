@@ -1091,7 +1091,7 @@ function getStore(config, router) {
           // Check the transaction permissions for the shown entity (e.g. for the management UI),
           // also when it was loaded from the cache (e.g. in-app navigation or full page loads).
           // Don't await this dispatch, the UI reacts on the permissions through the reactivity.
-          cx.dispatch('manager/checkPermissions', stacRequestOptions(cx, url));
+          cx.dispatch('manager/checkPermissions', { url });
         }
 
         // Load API Collections
@@ -1146,7 +1146,16 @@ function getStore(config, router) {
         // checkPermissions is a no-op unless transactions + preflight are enabled and
         // the server advertises transaction support.
         if (data?.isItem || data?.isCollection) {
-          cx.dispatch('manager/checkPermissions', stacRequestOptions(cx, url));
+          cx.dispatch('manager/checkPermissions', { url });
+        }
+        // On direct page loads, the listings were requested before the conformance classes were known.
+        // Already checked listings are skipped.
+        if (loading.show) {
+          for (const link of [apiCollectionLink, apiItemLink]) {
+            if (link) {
+              cx.dispatch('manager/checkPermissions', { url: link.getAbsoluteUrl(), headers: link.headers });
+            }
+          }
         }
 
         // All tasks finished, show the page if requested
