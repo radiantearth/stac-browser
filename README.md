@@ -27,6 +27,7 @@ certain _OGC API - Records_ and _OGC API - Features_ compliant servers.
   - [Themes](#themes)
   - [Basemaps](#basemaps)
   - [Actions](#actions)
+  - [File Viewers](#file-viewers)
   - [Code Generators](#code-generators)
   - [Additional metadata fields](#additional-metadata-fields)
     - [Example](#example)
@@ -161,6 +162,12 @@ More information about how to configure and customize the basemaps can be found 
 STAC Browser has a pluggable interface to share or open assets and links with other services, which we call "actions".
 
 More information about how to add or implement actions can be found in the **[Actions documentation](docs/actions.md)**.
+
+### File Viewers
+
+STAC Browser can show the content of some files directly in STAC Browser, e.g. Markdown or text files, which we call "file viewers".
+
+More information about how to add, disable or implement file viewers can be found in the **[File Viewers documentation](docs/file-viewers.md)**.
 
 ### Code Generators
 

@@ -4,6 +4,7 @@
 
 <script>
 import * as commonmark from 'commonmark';
+import { URI } from 'stac-js/src/utils.js';
 
 export default {
   name: 'Description',
@@ -23,6 +24,14 @@ export default {
     allowHTML: {
       type: Boolean,
       default: false
+    },
+    baseUrl: {
+      type: String,
+      default: null
+    },
+    linksInNewTab: {
+      type: Boolean,
+      default: false
     }
   },
   computed: {
@@ -39,8 +48,38 @@ export default {
       // Parse CommonMark
       let reader = new commonmark.Parser();
       let writer = new commonmark.HtmlRenderer({safe: !this.allowHTML, smart: true});
+      if (this.linksInNewTab) {
+        const attrs = writer.attrs;
+        writer.attrs = function(node) {
+          const result = attrs.call(this, node);
+          if (node.type === 'link') {
+            result.push(['target', '_blank'], ['rel', 'noopener noreferrer']);
+          }
+          return result;
+        };
+      }
       let parsed = reader.parse(text);
+      if (this.baseUrl) {
+        this.resolveUrls(parsed);
+      }
       return writer.render(parsed);
+    },
+    resolveUrls(parsed) {
+      const walker = parsed.walker();
+      let event;
+      while ((event = walker.next())) {
+        const node = event.node;
+        if (event.entering && (node.type === 'link' || node.type === 'image') && node.destination && !node.destination.startsWith('#')) {
+          try {
+            const uri = URI(node.destination);
+            if (uri.is('relative')) {
+              node.destination = uri.absoluteTo(this.baseUrl).toString();
+            }
+          } catch {
+            // Keep invalid URLs as they are
+          }
+        }
+      }
     }
   }
 };

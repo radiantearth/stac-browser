@@ -1,0 +1,14 @@
+import { TextFileReader } from '../source.js';
+
+class TextReader extends TextFileReader {
+
+  constructor(source, { limits }, format) {
+    super(source, limits);
+    this.format = format;
+  }
+
+}
+
+export default (source, options) => new TextReader(source, options, 'plain');
+
+export const markdown = (source, options) => new TextReader(source, options, 'markdown');

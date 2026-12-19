@@ -1,0 +1,62 @@
+// Fake of the store that answers the requests of FileSource like a server, optionally with range support
+// and without exposing the file size (e.g. due to CORS)
+export function fakeStore(bytes, { ranges = true, failRanges = false, exposeSize = true } = {}) {
+  const requests = [];
+  const store = {
+    requests,
+    state: {},
+    dispatch(action, { link, download }) {
+      const range = link.headers?.Range ?? null;
+      requests.push({ method: link.method, range, download });
+      if (range && failRanges) {
+        // Like a rejected CORS preflight: no response
+        throw Object.assign(new Error('Network Error'), { isAxiosError: true, code: 'ERR_NETWORK' });
+      }
+      const headers = new Map();
+      let status = 200;
+      let body = bytes;
+      const match = ranges && range ? range.match(/^bytes=(\d*)-(\d*)$/) : null;
+      if (match) {
+        const start = match[1] === '' ? Math.max(0, bytes.length - Number(match[2])) : Number(match[1]);
+        const end = match[1] !== '' && match[2] !== '' ? Math.min(Number(match[2]) + 1, bytes.length) : bytes.length;
+        status = 206;
+        body = bytes.slice(start, end);
+        if (exposeSize) {
+          headers.set('content-range', `bytes ${start}-${end - 1}/${bytes.length}`);
+        }
+      }
+      if (exposeSize) {
+        headers.set('content-length', String(body.length));
+      }
+      return {
+        status,
+        headers,
+        data: link.method === 'HEAD' ? '' : new Blob([body]).stream()
+      };
+    }
+  };
+  return store;
+}
+
+export const viewerMocks = {
+  $t: key => key,
+  $te: () => false,
+  $n: n => String(n),
+  $store: { state: {} }
+};
+
+// Mounts a viewer of a group for a file that the fake store serves
+export async function mountViewer(component, { plugin, bytes, asset = {}, storeOptions = {}, href = 'https://stac.example/file' }) {
+  const { mount } = await import('@vue/test-utils');
+  const { FileSource } = await import('../../src/viewers/source.js');
+  const store = fakeStore(bytes, storeOptions);
+  const source = new FileSource(store, { href, ...asset });
+  const wrapper = mount(component, {
+    props: { source, plugin, filename: href.split('/').pop() },
+    global: {
+      mocks: viewerMocks,
+      stubs: { 'i18n-t': true }
+    }
+  });
+  return { wrapper, store, source };
+}

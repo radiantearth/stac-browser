@@ -4,11 +4,15 @@
       <b-button variant="danger" v-if="requiresAuth" tag="a" tabindex="0" :id="`popover-href-${id}-btn`" @click="handleAuthButton">
         <b-icon-lock /> {{ $t('authentication.required') }}
       </b-button>
-      <b-button v-if="canDownload && !requiresAuth" variant="primary" v-bind="downloadProps" v-on="downloadEvents">
+      <b-button v-if="canDownload && !requiresAuth && !openInViewer" variant="primary" v-bind="downloadProps" v-on="downloadEvents">
         <b-spinner v-if="loading" small />
         <b-icon-box-arrow-up-right v-else-if="browserCanOpenFile" />
         <b-icon-download v-else />
         {{ buttonText }}
+      </b-button>
+      <b-button v-if="viewer && !requiresAuth" variant="primary" @click="openViewer">
+        <b-icon-file-earmark-text class="me-1" />
+        {{ $t('fileViewer.view') }}
       </b-button>
       <CopyButton variant="primary" :copyText="href" :title="href">
         {{ copyButtonText }}
@@ -27,6 +31,19 @@
         {{ action.text }}
       </b-button>
     </b-button-group>
+
+    <FileViewerModal v-if="viewerOpened" v-model="viewerShown" :data="data" :plugin="viewer">
+      <template #actions>
+        <b-button v-if="canDownload" variant="primary" v-bind="downloadProps" v-on="downloadEvents">
+          <b-icon-box-arrow-up-right v-if="browserCanOpenFile" />
+          <b-icon-download v-else />
+          {{ buttonText }}
+        </b-button>
+        <b-button v-else variant="primary" :href="href" target="_blank" rel="noopener noreferrer">
+          <b-icon-box-arrow-up-right /> {{ $t('open') }}
+        </b-button>
+      </template>
+    </FileViewerModal>
 
     <b-popover
       v-if="auth.length > 1" click focus
@@ -54,6 +71,7 @@ import AuthUtils from './auth/utils';
 import { browserProtocols } from 'stac-js/src/http';
 import { imageMediaTypes, geojsonMediaType, svgMediaType, wozMediaTypes, zarrMediaTypes } from 'stac-js/src/mediatypes';
 import { getGeoZarrSourceOptionsFromAsset, getWebMapLinks } from 'ol-stac/util.js';
+import { getMediaType, getViewer } from '../viewers/index.js';
 
 const disableDownloadTypes = [...zarrMediaTypes];
 const mapTypes = imageMediaTypes.concat([geojsonMediaType]).concat(wozMediaTypes);
@@ -66,6 +84,7 @@ export default {
     AuthSchemeItem: defineAsyncComponent(() => import('./AuthSchemeItem.vue')),
     BPopover: defineAsyncComponent(() => import('bootstrap-vue-next').then(m => m.BPopover)),
     CopyButton: defineAsyncComponent(() => import('./CopyButton.vue')),
+    FileViewerModal: defineAsyncComponent(() => import('./viewers/FileViewerModal.vue')),
     Description,
   },
   inject: {
@@ -97,7 +116,9 @@ export default {
   data() {
     return {
       id: i++,
-      tileUrlTemplate: null
+      tileUrlTemplate: null,
+      viewerOpened: false,
+      viewerShown: false
     };
   },
   computed: {
@@ -183,6 +204,20 @@ export default {
       // Also for selected data sources that failed to load and have no layer
       return (this.isAsset || this.isWebMapLink)
         && Boolean(this.mapSelection?.isOnMap(this.data) || this.mapSelection?.isSelected(this.data));
+    },
+    viewer() {
+      if (!this.href || !this.isBrowserProtocol) {
+        return null;
+      }
+      // The viewers only send GET requests
+      if (typeof this.data.method === 'string' && this.data.method.toUpperCase() !== 'GET') {
+        return null;
+      }
+      return getViewer(this.data, { asset: this.isAsset });
+    },
+    openInViewer() {
+      // Plain text is opened through the viewer, its dialog offers to open the whole file
+      return Boolean(this.viewer) && this.browserCanOpenFile && getMediaType(this.data.type) === 'text/plain';
     },
     canDownload() {
       return this.isAsset && this.isBrowserProtocol && !disableDownloadTypes.includes(this.data?.type);
@@ -309,6 +344,10 @@ export default {
     }
   },
   methods: {
+    openViewer() {
+      this.viewerOpened = true;
+      this.viewerShown = true;
+    },
     async altDownload() {
       if (!window.isSecureContext) {
         window.location.href = this.href;

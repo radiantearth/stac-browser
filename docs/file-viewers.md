@@ -1,0 +1,120 @@
+# File Viewers <!-- omit in toc -->
+
+STAC Browser can show the content of some files directly in STAC Browser, which we call "file viewers".
+Assets and links with a supported media type get a `Show content` button, which opens the file in a dialog.
+
+- [User Guide](#user-guide)
+  - [Viewers and formats](#viewers-and-formats)
+  - [Configuration File](#configuration-file)
+- [Developer Guide](#developer-guide)
+  - [Plugin definition](#plugin-definition)
+  - [Readers](#readers)
+    - [Text readers](#text-readers)
+  - [The file source](#the-file-source)
+  - [Limits](#limits)
+
+## User Guide
+
+Nothing is loaded before the `Show content` button is clicked.
+The requests are sent like downloads: they include the credentials and the headers of the asset or link.
+Text-based files are shown up to a size limit.
+The format is chosen by the media type of the asset or link (the `type` property), the file extension is not considered.
+Links that STAC Browser opens itself (e.g. to Items or Collections) don't get a `Show content` button.
+
+### Viewers and formats
+
+There is one viewer for each type of data, and format plugins that read the files for the viewers:
+
+- **Text**: Shows text, at most 2 MB.
+  - `Markdown`: Markdown files (media types `text/markdown`, `text/x-markdown`), rendered without HTML.
+  - `Text`: Plain text files (media type `text/plain`).
+
+The format plugins are stored in the folder [`src/viewers/plugins`](../src/viewers/plugins) if you want to inspect them.
+
+### Configuration File
+
+The format plugins are enabled in the [`viewers.config.js`](../viewers.config.js) file.
+Open the file and you'll see a number of imports and exports.
+
+To disable a format, remove its import and its name from the list of exports.
+
+To enable a format, import the file for the plugin, e.g. for Markdown:
+
+```js
+import Markdown from './src/viewers/plugins/Markdown.js';
+```
+
+Lastly, add the import name to the list of exports, e.g.
+
+```js
+export default {
+  OtherFormat,
+  Markdown
+};
+```
+
+If several plugins support a media type, the first one in the list is used.
+To replace a plugin, export your own plugin under the same name instead.
+
+Save the file and rebuild / restart STAC Browser.
+
+## Developer Guide
+
+The viewers are split into a generic viewer per group (the user interface) and format plugins that read the files.
+To support another format, add a plugin with a reader for one of the groups.
+
+### Plugin definition
+
+A plugin is an object with the following properties, which is added to the [`viewers.config.js`](../viewers.config.js) file:
+
+- `group` (string): The viewer that shows the data: `text`.
+- `mediaTypes` (array): The supported media types, each as string (compared case-insensitive, without parameters such as `charset`) or as regular expression.
+- `reader` (function): Returns a promise for the reader factory, usually a module with the factory as default export: `() => import('./myReader.js')`.
+  The reader is only loaded once a file is opened.
+
+Example:
+
+```js
+export default {
+  group: 'text',
+  mediaTypes: ['text/x-rst'],
+  reader: () => import('./rstReader.js')
+};
+```
+
+### Readers
+
+The reader factory is called as `createReader(source, { limits })` and returns a reader for one file:
+
+- `source`: The file, see [The file source](#the-file-source).
+- `limits`: The limits of the group, see [Limits](#limits).
+
+All readers have the method `open({ signal })` to start reading and `close()` to stop all requests and free resources.
+The `signal` is an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that is aborted when the dialog is closed.
+
+#### Text readers
+
+```js
+{
+  format: 'markdown', // renders the text as Markdown, otherwise it's shown as plain text
+  async open({ signal }) {},  // returns the content
+  close() {}
+}
+```
+
+`open()` returns `{ text, bytes, truncated }`: the text, the number of bytes read and whether the limit was reached.
+The [`TextFileReader` class](../src/viewers/source.js) reads the text with a single request, see the [text reader](../src/viewers/readers/text.js).
+
+### The file source
+
+The [`FileSource` class](../src/viewers/source.js) requests the file through STAC Browser, so that authentication works. It provides:
+
+- `url`: The URL of the file.
+- `data`: The asset or link.
+- `size`: The file size in bytes if known (from `file:size` or a previous request), otherwise `null`.
+- `stream(signal)`: Returns a promise for a `ReadableStream` of the whole file.
+- `getCharset()`: The charset from the media type or the response, if any.
+
+### Limits
+
+The limits of all viewer groups are defined in [`src/viewers/limits.js`](../src/viewers/limits.js).

@@ -152,6 +152,13 @@
     "noProperties": "Keine Eigenschaften vorhanden.",
     "title": "Feature | Features"
   },
+  "fileViewer": {
+    "error": "Die Datei kann nicht angezeigt werden: {message}",
+    "fallback": "Du kannst die Datei trotzdem über den Button unten öffnen oder herunterladen.",
+    "truncated": "Nur die ersten {size} der Datei werden angezeigt.",
+    "truncatedOf": "Nur die ersten {size} von {total} werden angezeigt.",
+    "view": "Inhalt anzeigen"
+  },
   "fullscreen": {
     "exit": "Verlasse den Vollbild-Modus",
     "exitLabel": "✕",
