@@ -26,10 +26,4 @@ describe('URL helpers', () => {
     expect(Utils.setTrailingSlash('https://stac.example/catalog?a=1', true)).toBe('https://stac.example/catalog/?a=1');
     expect(Utils.setTrailingSlash('https://stac.example/catalog/?a=1', false)).toBe('https://stac.example/catalog?a=1');
   });
-
-  test('restoreUrlTemplateParams restores only the placeholders of the original URL', () => {
-    const original = 'https://tiles.example/{z}/{x}/{y}.png';
-    expect(Utils.restoreUrlTemplateParams('https://tiles.example/%7Bz%7D/%7Bx%7D/%7By%7D.png', original)).toBe(original);
-    expect(Utils.restoreUrlTemplateParams('https://tiles.example/%7Bq%7D.png', original)).toBe('https://tiles.example/%7Bq%7D.png');
-  });
 });

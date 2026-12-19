@@ -74,7 +74,7 @@
     "json-source-map": "^0.6.1",
     "oidc-client-ts": "^3.0.1",
     "ol": "^10.10.0",
-    "ol-stac": "^1.9.1",
+    "ol-stac": "^1.10.0",
     "proj4": "^2.16.1",
     "remove-markdown": "^0.6.2",
     "shiki": "^3.22.0",

@@ -557,8 +557,10 @@ Corresponds to the ol-stac parameter `getSourceOptions`:
 
 STAC Browser applies the configured query parameters (incl. query-based credentials from
 [`authConfig`](#authconfig)) to the URLs through the ol-stac option `getRequestUrl`, which runs
-before the function provided here, so the options already contain the final URLs. Header-based
-credentials are attached separately through the ol-stac option `getRequestHeaders`.
+before the function provided here, so the options already contain the final URLs. Tile URL
+templates are the exception: they are passed unchanged and each tile URL is rewritten once the
+placeholders are filled. Header-based credentials are attached separately through the ol-stac
+option `getRequestHeaders`.
 Neither needs to be handled here.
 
 The function that can be provided for getMapSourceOptions has the following signature:
