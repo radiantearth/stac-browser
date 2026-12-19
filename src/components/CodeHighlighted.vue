@@ -2,6 +2,7 @@
   <div class="code">
     <div class="actions">
       <b-button
+        v-if="downloadable"
         :title="$t('assets.download.generic')"
         size="sm" variant="primary"
         @click.prevent.stop="download"
@@ -60,6 +61,10 @@ export default defineComponent({
     file: {
       type: String,
       default: null
+    },
+    downloadable: {
+      type: Boolean,
+      default: true
     }
   },
   data() {
@@ -130,6 +135,9 @@ export default defineComponent({
     padding: 0 !important;
     background: transparent !important;
     overflow: visible !important;
+    // Overrides the global pre styles for modals teleported into #stac-browser
+    max-height: none !important;
+    border: 0 !important;
   }
   :deep(code) {
     padding: 0;

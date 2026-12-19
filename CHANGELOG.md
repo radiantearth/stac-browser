@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Support for an additional language: Dutch
-- File viewers for assets and links: CSV/TSV and Excel (XLSX) as table, Markdown and plain text, configurable in `viewers.config.js`
+- File viewers for assets and links: CSV/TSV and Excel (XLSX) as table, JSON, XML, Markdown and plain text, configurable in `viewers.config.js`
 
 ### Changed
 

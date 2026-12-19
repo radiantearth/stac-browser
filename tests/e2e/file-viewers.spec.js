@@ -130,6 +130,17 @@ test.describe('File viewers', () => {
     await expect(modal.getByRole('link', { name: 'Other' })).toBeVisible();
   });
 
+  test('shows JSON files formatted', async ({ page, worker }) => {
+    const href = 'https://stac.example/metadata.json';
+    const json = '{"id":"x","values":[1,2],"nested":{"big":12345678901234567890}}';
+    const modal = await openViewer(page, worker, { href, type: 'application/json' }, serveFile(href, new TextEncoder().encode(json)).handler);
+
+    const code = modal.locator('.code-scroll');
+    await expect(code).toContainText('"big": 12345678901234567890', { timeout: 15000 });
+    expect(await code.innerText()).toContain('{\n  "id": "x",\n  "values": [\n    1,');
+    await expect(modal.getByRole('button', { name: 'Load more' })).toHaveCount(0);
+  });
+
   test('shows an error if the file can\'t be loaded', async ({ page, worker }) => {
     const href = 'https://stac.example/missing.txt';
     const modal = await openViewer(page, worker, { href, type: 'text/plain' }, http.all(href, () => new HttpResponse('Not found', { status: 404 })));
