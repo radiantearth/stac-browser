@@ -1,6 +1,7 @@
 /**
-* Viewers for assets (Markdown, plain text, ...) that are shown in a modal.
+* Viewers for assets (CSV, Markdown, ...) that are shown in a modal.
 */
+import { readFileSync } from 'node:fs';
 import { http, HttpResponse } from 'msw';
 import { test, expect } from './fixtures.js';
 import { configureBrowser, waitForBrowserReady } from './helpers.js';
@@ -8,6 +9,7 @@ import StaticCatalog from '../fixtures/instances/static.js';
 
 const ROOT_URL = 'https://stac.example/catalog.json';
 const ITEM_URL = 'https://stac.example/item.json';
+const XLSX = new Uint8Array(readFileSync(new URL('../fixtures/files/basic.xlsx', import.meta.url)));
 
 async function openViewer(page, worker, asset, handler) {
   await configureBrowser(page, { catalogUrl: ROOT_URL });
@@ -48,6 +50,61 @@ function serveFile(url, bytes, { headers = {} } = {}) {
 }
 
 test.describe('File viewers', () => {
+  test('shows CSV files as table', async ({ page, worker }) => {
+    const href = 'https://stac.example/data.csv';
+    const csv = 'id;name\n1;"Doe; John"\n2;Jane\n';
+    const file = serveFile(href, new TextEncoder().encode(csv), { headers: { 'Content-Type': 'text/csv' } });
+    const modal = await openViewer(page, worker, { href, type: 'text/csv' }, file.handler);
+
+    const grid = modal.getByRole('grid');
+    await expect(grid).toBeVisible({ timeout: 15000 });
+    await expect(grid.getByRole('columnheader', { name: 'name' })).toBeVisible();
+    await expect(grid.getByRole('gridcell', { name: 'Doe; John' })).toBeVisible();
+    await expect(modal.getByRole('combobox', { name: /delimiter/i })).toHaveValue(';');
+
+    await expect(modal.locator('.spinner-border')).toHaveCount(0);
+    await expect(modal).toContainText('2 rows');
+
+    // Only archives can be downloaded in parts, so the whole file is just "Download"
+    await expect(modal.locator('.modal-footer').getByRole('button', { name: 'Download', exact: true })).toBeVisible();
+  });
+
+  test('shows no loading indicator for large CSV files once the visible rows are loaded', async ({ page, worker }) => {
+    const href = 'https://stac.example/large.csv';
+    const lines = ['id,name'];
+    for (let i = 0; i < 120000; i++) {
+      lines.push(`${i},name ${i}`);
+    }
+    const bytes = new TextEncoder().encode(lines.join('\n'));
+    const file = serveFile(href, bytes, { headers: { 'Content-Type': 'text/csv' } });
+    const modal = await openViewer(page, worker, { href, type: 'text/csv', 'file:size': bytes.length }, file.handler);
+
+    await expect(modal.getByRole('grid')).toBeVisible({ timeout: 15000 });
+    await expect(modal).toContainText(/rows loaded/);
+    await expect(modal.locator('.spinner-border')).toHaveCount(0);
+    // Only the first part of the file was requested
+    expect(file.requests).toEqual([{ method: 'GET', range: 'bytes=0-1048575' }]);
+  });
+
+  test('shows XLSX spreadsheets as table, one sheet at a time', async ({ page, worker }) => {
+    const href = 'https://stac.example/data.xlsx';
+    const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const file = serveFile(href, XLSX, { headers: { 'Content-Type': type } });
+    const modal = await openViewer(page, worker, { href, type, 'file:size': XLSX.length }, file.handler);
+
+    const grid = modal.getByRole('grid');
+    await expect(grid).toBeVisible({ timeout: 15000 });
+    await expect(grid.getByRole('columnheader', { name: 'date' })).toBeVisible();
+    await expect(grid.getByRole('gridcell', { name: '<b>bold</b>' })).toBeVisible();
+    await expect(grid.getByRole('gridcell', { name: '2024-01-01 18:00:00' })).toBeVisible();
+    await expect(modal).toContainText('3 rows');
+
+    await modal.getByRole('combobox', { name: 'Sheet' }).selectOption('Notes');
+    await expect(grid.getByRole('columnheader', { name: 'Note' })).toBeVisible();
+    await expect(grid.getByRole('gridcell', { name: 'Formulas show the stored values' })).toBeVisible();
+    expect(file.requests).toEqual([{ method: 'GET', range: null }]);
+  });
+
   test('renders Markdown files', async ({ page, worker }) => {
     const href = 'https://stac.example/docs/readme.md';
     const markdown = '# Title\n\n[Other](other.md)\n';

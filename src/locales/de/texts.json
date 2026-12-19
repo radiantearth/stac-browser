@@ -98,6 +98,10 @@
     "badRequest": "Die Anfrage ist ungültig. Dies kann an ungültigen Parametern liegen, z.B. in einer Suchanfrage, oder ein Fehler im STAC Browser sein.",
     "contactProvider": "Bitte wende dich an den Diensteanbieter, um dieses Problem zu lösen.",
     "default": "Die angeforderte Seite konnte nicht geladen werden.",
+    "file": {
+      "invalid": "Die Datei ist beschädigt oder ungültig.",
+      "tooLarge": "Die Datei ist zu groß."
+    },
     "forbidden": "Die für diese Anfrage angegebenen Anmeldedaten sind ungültig, bspw. ein abgelaufener oder ungültiger API-Schlüssel. Bitte gib andere Anmeldedaten an und versuche es erneut.",
     "invalidJsonObject": "Die Antwort des Diensteanbieters ist kein gültiges JSON-Objekt.",
     "invalidStacCollections": "Die Antwort des Diensteanbieters ist keine gültige Liste mit Produkten.",
@@ -156,11 +160,28 @@
     "empty": "Die Datei ist leer.",
     "error": "Die Datei kann nicht angezeigt werden: {message}",
     "fallback": "Du kannst die Datei trotzdem über den Button unten öffnen oder herunterladen.",
+    "table": {
+      "filterLoaded": "Nur die bisher geladenen Zeilen werden gefiltert.",
+      "header": "Erste Zeile enthält die Spaltennamen",
+      "options": {
+        "delimiter": {
+          "comma": "Komma",
+          "label": "Trennzeichen",
+          "pipe": "Senkrechter Strich",
+          "semicolon": "Semikolon",
+          "tab": "Tabulator"
+        }
+      },
+      "sheet": "Tabellenblatt",
+      "truncatedColumns": "Nur die ersten {count} Spalten werden angezeigt.",
+      "truncatedFields": "Lange Werte werden abgeschnitten."
+    },
     "truncated": "Nur die ersten {size} der Datei werden angezeigt.",
     "truncatedEnd": "(Text aufgrund der Länge gekürzt)",
     "truncatedOf": "Nur die ersten {size} von {total} werden angezeigt.",
     "view": "Inhalt anzeigen"
   },
+  "filter": "Filtern",
   "fullscreen": {
     "exit": "Verlasse den Vollbild-Modus",
     "exitLabel": "✕",
@@ -491,8 +512,18 @@
   "switchToDarkMode": "Wechsle in die dunkle Ansicht",
   "switchToLightMode": "Wechsle in die helle Ansicht",
   "table": {
+    "column": "Spalte {index}",
     "emptyFilteredText": "Es gibt keine Einträge die dem Filter entsprechen",
     "emptyText": "Keine Einträge verfügbar",
+    "limitedRows": "Die erste Zeile wird angezeigt. | Die ersten {count} Zeilen werden angezeigt.",
+    "limitedRowsOf": "Die ersten {count} von {total} Zeilen werden angezeigt.",
+    "limitedRowsOfEstimate": "Die ersten {count} von ungefähr {total} Zeilen werden angezeigt.",
+    "loadedRows": "{count} Zeile geladen | {count} Zeilen geladen",
+    "loadedRowsOf": "{count} von {total} Zeilen geladen",
+    "loadedRowsOfEstimate": "{count} von ungefähr {total} Zeilen geladen",
+    "rowNumber": "Zeilennummer",
+    "rows": "{count} Zeile | {count} Zeilen",
+    "scrollToLoadMore": "Scrolle nach unten, um weitere Zeilen zu laden.",
     "sort": {
       "asc": "Klicke um aufsteigend zu sortieren",
       "clear": "Klicke um die Sortierung aufzuheben",

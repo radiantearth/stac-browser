@@ -10,6 +10,7 @@ Assets and links with a supported media type get a `Show content` button, which 
   - [Plugin definition](#plugin-definition)
   - [Viewers](#viewers)
   - [Readers](#readers)
+    - [Table readers](#table-readers)
     - [Text readers](#text-readers)
   - [The file source](#the-file-source)
   - [Limits](#limits)
@@ -18,7 +19,7 @@ Assets and links with a supported media type get a `Show content` button, which 
 
 Nothing is loaded before the `Show content` button is clicked.
 The requests are sent like downloads: they include the credentials and the headers of the asset or link.
-Text-based files are shown up to a size limit.
+Text-based files are shown up to a size limit, tables load more rows while scrolling.
 The format is chosen by the media type of the asset or link (the `type` property), the file extension is not considered.
 Links that STAC Browser opens itself (e.g. to Items or Collections) don't get a `Show content` button.
 
@@ -26,6 +27,12 @@ Links that STAC Browser opens itself (e.g. to Items or Collections) don't get a 
 
 There is one viewer for each type of data, and format plugins that read the files for the viewers:
 
+- **Table**: Shows tabular data with a filter for the rows. Long values are shortened, a click on a row shows them completely.
+  - `Csv`: CSV and TSV files (media types `text/csv` and `text/tab-separated-values`, also gzip-compressed).
+    More rows are loaded while scrolling, at most 1 million cells (rows × columns) and 20 MB. The filter only searches the rows loaded so far.
+  - `Xlsx`: Excel spreadsheets (media type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), one sheet at a time.
+    Formulas are not evaluated, the values stored in the file are shown. At most 500 columns per sheet are shown.
+    The whole file needs to be loaded, so only files up to 2 MB with at most 20 MB of uncompressed content and 1 million cells are supported.
 - **Text**: Shows text, at most 2 MB.
   - `Markdown`: Markdown files (media types `text/markdown`, `text/x-markdown`), rendered without HTML.
   - `Text`: Plain text files (media type `text/plain`).
@@ -93,14 +100,14 @@ Example:
 import { defineAsyncComponent } from 'vue';
 import ViewerPlugin from './ViewerPlugin.js';
 
-export default class Rst extends ViewerPlugin {
+export default class Ods extends ViewerPlugin {
 
-  static mediaTypes = ['text/x-rst'];
+  static mediaTypes = ['application/vnd.oasis.opendocument.spreadsheet'];
 
-  static viewer = defineAsyncComponent(() => import('../components/viewers/TextViewer.vue'));
+  static viewer = defineAsyncComponent(() => import('../components/viewers/TableViewer.vue'));
 
   reader() {
-    return import('./rstReader.js');
+    return import('./odsReader.js');
   }
 
 }
@@ -174,6 +181,27 @@ The reader factory is called as `createReader(source, { limits })` and returns a
 
 All readers have the method `open({ signal })` to start reading and `close()` to stop all requests and free resources.
 The `signal` is an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that is aborted when the dialog is closed.
+Readers load only what's needed for the first screen and more on request.
+Errors with the `code` `invalid` (damaged or invalid file) or `tooLarge` are shown with a general text.
+
+#### Table readers
+
+```js
+{
+  wholeFile: false,   // true: the viewer loads the file (up to the limit) and passes it as `blob` to open()
+  options: [],        // e.g. [{ id: 'delimiter', value: ',', values: [{ value: ',', label: 'comma' }] }]
+  async open({ signal, blob }) {},  // returns the sheets: [{ name }], one for formats without sheets
+  async setOption(id, value) {},    // reads the file again with another option value
+  getSheet(index) {},               // returns the table provider for a sheet
+  close() {}
+}
+```
+
+The rows come from a table provider, see the [`TableProvider` class](../src/tables/TableProvider.js).
+A provider can read the rows one after the other (e.g. CSV) or request them by index (e.g. Parquet), the table requests them while scrolling.
+Providers that read columns separately (e.g. Parquet) set `columnar: true`, the table then requests only the visible columns.
+It can detect whether the first row contains the column names (`hasHeader` and `setHeader()`) and report truncated columns and values.
+The texts of the options are `fileViewer.table.options.<id>.label` and `fileViewer.table.options.<id>.<label>`.
 
 #### Text readers
 
@@ -195,8 +223,14 @@ The [`FileSource` class](../src/io/source.js) requests the file through STAC Bro
 - `url`: The URL of the file.
 - `data`: The asset or link.
 - `size`: The file size in bytes if known (from `file:size` or a previous request), otherwise `null`.
+- `getSize(signal)`: Requests the size through a `HEAD` request, if not known yet.
 - `stream(signal)`: Returns a promise for a `ReadableStream` of the whole file.
+- `streamStart(length, signal, { gunzip })`: Returns a promise for `{ stream, partial, gzip }` with the first bytes of the file. If the server doesn't support range requests, `partial` is `false` and the stream contains the whole file, so stop reading once you have enough.
+- `streamInParts(partSize, signal, { gunzip })`: Like `streamStart`, but the stream contains the whole file and the next part is only requested when it's read.
 - `getCharset()`: The charset from the media type or the response, if any.
+
+With `gunzip: true`, gzip-compressed files are detected by their first bytes and decompressed, `gzip` is `true` then.
+Requests with a range are sent again without range if they fail, e.g. if the server rejects the CORS preflight.
 
 ### Limits
 

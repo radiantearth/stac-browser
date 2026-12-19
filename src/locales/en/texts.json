@@ -98,6 +98,10 @@
     "badRequest": "The request is invalid. This might be due to invalid parameters, e.g. in a search request, or could be a bug in STAC Browser.",
     "contactProvider": "Please contact the service operator to resolve this issue.",
     "default": "The requested page could not be loaded.",
+    "file": {
+      "invalid": "The file is damaged or invalid.",
+      "tooLarge": "The file is too large."
+    },
     "forbidden": "The credentials specified for this request are invalid, e.g. an expired or invalid API token. Please provide other credentials and try again.",
     "invalidJsonObject": "The response is not a valid JSON object.",
     "invalidStacCollections": "The API response is not a valid list of STAC Collections.",
@@ -156,11 +160,28 @@
     "empty": "The file is empty.",
     "error": "The file can't be shown: {message}",
     "fallback": "You can still open or download the file with the button below.",
+    "table": {
+      "filterLoaded": "Only the rows loaded so far are filtered.",
+      "header": "First row contains column names",
+      "options": {
+        "delimiter": {
+          "comma": "Comma",
+          "label": "Delimiter",
+          "pipe": "Vertical bar",
+          "semicolon": "Semicolon",
+          "tab": "Tab"
+        }
+      },
+      "sheet": "Sheet",
+      "truncatedColumns": "Only the first {count} columns are shown.",
+      "truncatedFields": "Long values are cut off."
+    },
     "truncated": "Only the first {size} of the file are shown.",
     "truncatedEnd": "(Text truncated due to its length)",
     "truncatedOf": "Only the first {size} of {total} are shown.",
     "view": "Show content"
   },
+  "filter": "Filter",
   "fullscreen": {
     "exit": "Exit fullscreen mode",
     "exitLabel": "✕",
@@ -491,8 +512,18 @@
   "switchToDarkMode": "Switch to dark mode",
   "switchToLightMode": "Switch to light mode",
   "table": {
+    "column": "Column {index}",
     "emptyFilteredText": "There are no records matching your request",
     "emptyText": "There are no records to show",
+    "limitedRows": "Showing the first {count} row. | Showing the first {count} rows.",
+    "limitedRowsOf": "Showing the first {count} of {total} rows.",
+    "limitedRowsOfEstimate": "Showing the first {count} of about {total} rows.",
+    "loadedRows": "{count} row loaded | {count} rows loaded",
+    "loadedRowsOf": "{count} of {total} rows loaded",
+    "loadedRowsOfEstimate": "{count} of about {total} rows loaded",
+    "rowNumber": "Row number",
+    "rows": "{count} row | {count} rows",
+    "scrollToLoadMore": "Scroll down to load more rows.",
     "sort": {
       "asc": "Click to sort ascending",
       "clear": "Click to clear sorting",
