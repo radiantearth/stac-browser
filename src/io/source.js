@@ -38,6 +38,29 @@ function getHeader(response, name) {
   return (typeof headers.get === 'function' ? headers.get(name) : headers[name]) ?? null;
 }
 
+// Reads the expected number of bytes, the stream is cancelled only if it has more data
+async function readExactly(stream, length) {
+  const bytes = new Uint8Array(length);
+  const reader = stream.getReader();
+  let pos = 0;
+  for (;;) {
+    // eslint-disable-next-line no-await-in-loop
+    const { value, done } = await reader.read();
+    if (done) {
+      break;
+    }
+    if (pos + value.length > length) {
+      bytes.set(value.subarray(0, length - pos), pos);
+      pos = length;
+      reader.cancel().catch(() => {});
+      break;
+    }
+    bytes.set(value, pos);
+    pos += value.length;
+  }
+  return pos === length ? bytes : bytes.subarray(0, pos);
+}
+
 // gzip-compressed files are detected by their first bytes, not by the media type
 async function decompress(result, gunzip) {
   if (!gunzip) {
@@ -226,6 +249,34 @@ export class FileSource {
     return { stream, partial: true };
   }
 
+  /**
+   * Returns the stream of the bytes in [start, end).
+   * Throws a RangeNotSupportedError with the response if the server sends the whole file instead.
+   */
+  async streamRange(start, end, signal) {
+    const response = await this.request({ range: `${start}-${end - 1}`, signal });
+    if (response.status !== 206) {
+      throw new RangeNotSupportedError(response);
+    }
+    return response.data;
+  }
+
+  /**
+   * Returns the last bytes of the file and their position, which is `null` if the server doesn't expose it.
+   */
+  async readSuffix(length, signal) {
+    const response = await this.request({ range: `-${length}`, signal });
+    if (response.status !== 206) {
+      throw new RangeNotSupportedError(response);
+    }
+    const match = String(getHeader(response, 'content-range') || '').match(/^bytes\s+(\d+)-(\d+)\/(\d+)$/i);
+    if (match) {
+      this.size = toNumber(match[3]);
+    }
+    const bytes = await readExactly(response.data, length);
+    return { bytes, start: match ? toNumber(match[1]) : null };
+  }
+
 }
 
 /**
@@ -265,6 +316,39 @@ export class TextFileReader {
 
   close() {
     this.reader?.close();
+  }
+
+}
+
+/**
+ * Random access to a remote file through HTTP range requests.
+ */
+export class HttpRangeReader {
+
+  constructor(source, signal) {
+    this.source = source;
+    this.signal = signal;
+  }
+
+  get size() {
+    return this.source.size;
+  }
+
+  async read(start, end) {
+    const stream = await this.source.streamRange(start, end, this.signal);
+    return readExactly(stream, end - start);
+  }
+
+  async readTail(length) {
+    if (this.size === null) {
+      return this.source.readSuffix(length, this.signal);
+    }
+    const start = Math.max(0, this.size - length);
+    return { bytes: await this.read(start, this.size), start };
+  }
+
+  stream(start, end) {
+    return this.source.streamRange(start, end, this.signal);
   }
 
 }

@@ -73,6 +73,7 @@
     "true": "yes"
   },
   "close": "Close",
+  "compressed": "Compressed",
   "copy": "Copy",
   "copyErrors": {
     "permission": "Unable to copy. Please check browser permissions.",
@@ -92,6 +93,8 @@
     "warning": "Please note that this {type} is deprecated with the potential to be removed anytime. It should be transitioned out of usage as soon as possible. Refrain from using it in new projects."
   },
   "description": "Description",
+  "downloading": "Downloading {file}:",
+  "encrypted": "Encrypted",
   "errors": {
     "apiListRequested": "The request is invalid. Direct requests to /collections and .../items endpoints are currently not supported.",
     "authFailed": "The request errored, the provided authentication details may be incorrect.",
@@ -100,7 +103,8 @@
     "default": "The requested page could not be loaded.",
     "file": {
       "invalid": "The file is damaged or invalid.",
-      "tooLarge": "The file is too large."
+      "tooLarge": "The file is too large.",
+      "unsupported": "The file is not supported."
     },
     "forbidden": "The credentials specified for this request are invalid, e.g. an expired or invalid API token. Please provide other credentials and try again.",
     "invalidJsonObject": "The response is not a valid JSON object.",
@@ -157,6 +161,14 @@
     "title": "Feature | Features"
   },
   "fileViewer": {
+    "archive": {
+      "downloadSelectedFile": "Download selected file",
+      "downloadSelectedBundle": "Download selected files as {format} | Download {count} selected file as {format} | Download {count} selected files as {format}",
+      "insecureContext": "Downloading files from the archive requires a secure connection (HTTPS).",
+      "selectFiles": "Select files to download",
+      "summary": "{count} file, {size} | {count} files, {size}"
+    },
+    "downloadWhole": "Download whole file",
     "empty": "The file is empty.",
     "error": "The file can't be shown: {message}",
     "fallback": "You can still open or download the file with the button below.",
@@ -427,6 +439,7 @@
     "title": "Search",
     "useInItemSearch": "Open Collection in Item Search | Open {count} Collections in Item Search"
   },
+  "selectAll": "Select all",
   "showMore": "Show more...",
   "sidebar": {
     "switchCatalog": "Switch Catalog"

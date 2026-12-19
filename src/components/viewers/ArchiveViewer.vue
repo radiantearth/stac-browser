@@ -1,0 +1,296 @@
+<template>
+  <FileViewerModal :title="title" :loading="loading" :error="error" :downloadLabel="$t('fileViewer.downloadWhole')">
+    <template v-if="entries">
+      <p class="small text-body-secondary">
+        <i18n-t keypath="fileViewer.archive.summary" scope="global" :plural="fileCount">
+          <template #count>{{ $n(fileCount) }}</template>
+          <template #size><span v-html="formatFileSize(totalSize)" /></template>
+        </i18n-t>
+        <template v-if="comment"> &middot; {{ comment }}</template>
+      </p>
+
+      <p v-if="!canSave" class="small text-body-secondary">{{ $t('fileViewer.archive.insecureContext') }}</p>
+
+      <DataTable :provider="provider" :label="filename" :filterLabel="$t('filter')" @filtered="setFiltered">
+        <template #prefixHeader>
+          <input
+            type="checkbox" class="form-check-input" :checked="allSelected" :indeterminate.prop="someSelected"
+            :disabled="selectableListed.length === 0" :aria-label="$t('selectAll')" @change="toggleAll"
+          >
+        </template>
+        <template #prefix="{ cells }">
+          <input
+            :id="`archive-entry-${uid}-${cells.entry.index}`" type="checkbox" class="form-check-input"
+            :checked="isSelected(cells.entry)" :disabled="!isSelectable(cells.entry)" @change="toggle(cells.entry)"
+          >
+        </template>
+        <template #cell="{ value, column, cells, text }">
+          <span v-if="column.id === 'name'" class="entry">
+            <b-icon-folder v-if="cells.entry.isDirectory" class="me-1 flex-shrink-0" />
+            <label :for="`archive-entry-${uid}-${cells.entry.index}`" dir="rtl"><bdi>{{ text }}</bdi></label>
+            <b-badge v-if="cells.entry.encrypted" variant="secondary" class="ms-1">{{ $t('encrypted') }}</b-badge>
+          </span>
+          <span v-else-if="(column.id === 'size' || column.id === 'compressedSize') && value !== null" v-html="formatFileSize(value)" />
+          <template v-else>{{ text }}</template>
+        </template>
+      </DataTable>
+
+      <div v-if="download" class="mt-2">
+        <p class="small mb-1">
+          {{ $t('downloading', { file: download.filename }) }}
+          <span v-html="formattedLoaded" />
+          <template v-if="download.total"> / <span v-html="formattedDownloadTotal" /></template>
+        </p>
+        <b-progress
+          :value="download.total ? download.loaded : 1" :max="download.total || 1" :striped="!download.total" :animated="!download.total"
+          :aria-label="$t('downloading', { file: download.filename })"
+        />
+        <b-button variant="secondary" size="sm" class="mt-2" @click="download.controller.abort()">{{ $t('cancel') }}</b-button>
+      </div>
+      <b-alert v-if="downloadError" variant="danger" class="mt-2" visible>{{ downloadError }}</b-alert>
+    </template>
+    <template #actions>
+      <b-button v-if="entries" variant="primary" :disabled="selectedFiles.length === 0 || Boolean(download) || !canSave" @click="downloadSelected">
+        <b-icon-download class="me-1" />
+        {{ downloadSelectedText }}
+      </b-button>
+    </template>
+  </FileViewerModal>
+</template>
+
+<script>
+import { markRaw } from 'vue';
+import { BProgress } from 'bootstrap-vue-next';
+import { ArrayTableProvider } from '../../tables/TableProvider.js';
+import { mapState } from 'vuex';
+import { formatFileSize, formatMediaType } from '@radiantearth/stac-fields/formatters';
+import FileViewerModal from './FileViewerModal.vue';
+import ViewerMixin from './ViewerMixin';
+import DataTable from './DataTable.vue';
+import StacFieldsMixin from '../StacFieldsMixin';
+import { isAbortError } from '../../io/source.js';
+import { canSaveStreams, saveStream } from '../../io/download.js';
+
+let uid = 0;
+
+function htmlToText(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  return template.content.textContent;
+}
+
+export default {
+  name: 'ArchiveViewer',
+  components: {
+    BProgress,
+    DataTable,
+    FileViewerModal
+  },
+  mixins: [
+    ViewerMixin,
+    StacFieldsMixin({ formatFileSize, formatMediaType })
+  ],
+  data() {
+    return {
+      uid: uid++,
+      entries: null,
+      comment: '',
+      filteredRows: null,
+      selected: new Set(),
+      download: null,
+      downloadError: null,
+      canSave: canSaveStreams()
+    };
+  },
+  computed: {
+    ...mapState(['uiLanguage']),
+    formattedLoaded() {
+      return this.formatFileSize(this.download.loaded);
+    },
+    formattedDownloadTotal() {
+      return this.formatFileSize(this.download.total);
+    },
+    files() {
+      return this.entries ? this.entries.filter(entry => !entry.isDirectory) : [];
+    },
+    fileCount() {
+      return this.files.length;
+    },
+    totalSize() {
+      return this.files.reduce((sum, entry) => sum + entry.size, 0);
+    },
+    directoryFiles() {
+      const map = new Map();
+      for (const dir of this.entries || []) {
+        if (dir.isDirectory) {
+          map.set(dir.index, this.files.filter(file => file.name.startsWith(dir.name) && this.reader.canDownload(file)));
+        }
+      }
+      return map;
+    },
+    filteredEntries() {
+      return this.filteredRows ? this.filteredRows.map(row => row.entry) : this.entries || [];
+    },
+    provider() {
+      if (!this.entries) {
+        return null;
+      }
+      const size = { searchable: false, align: 'end', format: value => value === null ? '' : htmlToText(this.formatFileSize(value)) };
+      const columns = [
+        { id: 'name', name: this.$t('fields.Name'), maxChars: 60 },
+        { id: 'size', name: this.$t('fields.Size'), ...size },
+        { id: 'compressedSize', name: this.$t('compressed'), ...size },
+        { id: 'modified', name: this.$t('fields.Updated'), searchable: false, format: date => this.formatDate(date) }
+      ];
+      const rows = this.entries.map(entry => Object.assign([
+        entry.name,
+        entry.isDirectory ? null : entry.size,
+        entry.isDirectory ? null : entry.compressedSize,
+        entry.modified
+      ], { entry }));
+      return markRaw(new ArrayTableProvider(columns, rows));
+    },
+    selectableListed() {
+      return this.filteredEntries.filter(entry => !entry.isDirectory && this.reader.canDownload(entry));
+    },
+    allSelected() {
+      return this.selectableListed.length > 0 && this.selectableListed.every(entry => this.selected.has(entry.index));
+    },
+    someSelected() {
+      return !this.allSelected && this.selectableListed.some(entry => this.selected.has(entry.index));
+    },
+    selectedFiles() {
+      return this.files.filter(entry => this.selected.has(entry.index));
+    },
+    downloadSelectedText() {
+      const count = this.selectedFiles.length;
+      if (count === 0) {
+        return this.$t('fileViewer.archive.selectFiles');
+      }
+      if (count === 1 && this.reader.canExtract(this.selectedFiles[0])) {
+        return this.$t('fileViewer.archive.downloadSelectedFile');
+      }
+      const format = htmlToText(this.formatMediaType(this.reader.bundleMediaType, null, { shorten: true }));
+      return this.$t('fileViewer.archive.downloadSelectedBundle', { count: this.$n(count), format }, count);
+    }
+  },
+  created() {
+    this.run(signal => this.load(signal));
+  },
+  beforeUnmount() {
+    this.unmounted = true;
+  },
+  methods: {
+    async load(signal) {
+      const reader = await this.createReader();
+      this.setListing(await reader.open({ signal }));
+    },
+    setFiltered(rows) {
+      this.filteredRows = rows ? markRaw([...rows]) : null;
+    },
+    setListing({ entries, comment }) {
+      entries.forEach((entry, index) => entry.index = index);
+      this.comment = comment;
+      this.entries = markRaw(entries);
+    },
+    isSelectable(entry) {
+      return entry.isDirectory ? this.directoryFiles.get(entry.index).length > 0 : this.reader.canDownload(entry);
+    },
+    isSelected(entry) {
+      if (entry.isDirectory) {
+        const files = this.directoryFiles.get(entry.index);
+        return files.length > 0 && files.every(file => this.selected.has(file.index));
+      }
+      return this.selected.has(entry.index);
+    },
+    setSelected(files, select) {
+      for (const file of files) {
+        if (select) {
+          this.selected.add(file.index);
+        }
+        else {
+          this.selected.delete(file.index);
+        }
+      }
+    },
+    toggle(entry) {
+      const files = entry.isDirectory ? this.directoryFiles.get(entry.index) : [entry];
+      this.setSelected(files, !this.isSelected(entry));
+    },
+    toggleAll() {
+      this.setSelected(this.selectableListed, !this.allSelected);
+    },
+    formatDate(date) {
+      if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+        return '';
+      }
+      return date.toLocaleString(this.uiLanguage || undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    },
+    downloadSelected() {
+      const files = this.selectedFiles;
+      if (files.length === 1 && this.reader.canExtract(files[0])) {
+        const entry = files[0];
+        this.save(entry.name.split('/').pop(), entry.size, signal => this.reader.extract(entry, signal));
+        return;
+      }
+      const extension = this.reader.bundleExtension;
+      const suffix = `.${extension}`;
+      const base = this.filename.toLowerCase().endsWith(suffix) ? this.filename.slice(0, -suffix.length) : this.filename;
+      this.save(`${base}-selection${suffix}`, null, async signal => {
+        const bundle = await this.reader.bundle(files, signal);
+        if (this.download) {
+          this.download.total = bundle.size;
+        }
+        return bundle;
+      });
+    },
+    async save(filename, size, open) {
+      const controller = new AbortController();
+      this.downloadError = null;
+      this.download = { filename, loaded: 0, total: size, controller: markRaw(controller) };
+      try {
+        await saveStream(this.$store, {
+          filename,
+          size: size ?? null,
+          open: () => open(controller.signal),
+          signal: controller.signal,
+          onProgress: loaded => {
+            if (this.download) {
+              this.download.loaded = loaded;
+            }
+          }
+        });
+      } catch (error) {
+        if (!isAbortError(error) && !controller.signal.aborted) {
+          console.error(error);
+          const message = await this.getErrorMessage(error);
+          if (this.unmounted) {
+            this.$store.commit('showGlobalError', { error: new Error(message) });
+          }
+          else {
+            this.downloadError = message;
+          }
+        }
+      } finally {
+        this.download = null;
+      }
+    }
+  }
+};
+</script>
+
+<style lang="scss" scoped>
+.entry {
+  display: flex;
+  align-items: center;
+
+  // Long paths are cut off at the start, so that the file name stays visible
+  label {
+    cursor: pointer;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+  }
+}
+</style>
