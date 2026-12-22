@@ -1,7 +1,7 @@
 import { defineAsyncComponent } from 'vue';
 import ViewerPlugin from './ViewerPlugin.js';
 
-export default class Xlsx extends ViewerPlugin {
+export default class XLSX extends ViewerPlugin {
 
   static mediaTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
 

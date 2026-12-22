@@ -36,8 +36,8 @@ vi.mock('../../src/formats/xlsxClient.js', async importOriginal => {
 });
 
 const { default: TableViewer } = await import('../../src/components/viewers/TableViewer.vue');
-const { default: Csv } = await import('../../src/viewers/Csv.js');
-const { default: Xlsx } = await import('../../src/viewers/Xlsx.js');
+const { default: Csv } = await import('../../src/viewers/CSV.js');
+const { default: Xlsx } = await import('../../src/viewers/XLSX.js');
 
 // happy-dom replaces URL, so the path is relative to the project folder
 const XLSX = new Uint8Array(readFileSync('tests/fixtures/files/basic.xlsx'));

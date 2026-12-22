@@ -1,7 +1,7 @@
 import { defineAsyncComponent } from 'vue';
 import ViewerPlugin from './ViewerPlugin.js';
 
-export default class Csv extends ViewerPlugin {
+export default class CSV extends ViewerPlugin {
 
   static mediaTypes = ['text/csv', 'text/tab-separated-values'];
 

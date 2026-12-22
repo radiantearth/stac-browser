@@ -10,13 +10,13 @@ const pluginFor = (type, options = {}, href = 'https://example.com/file') => {
 };
 
 test('chooses plugins by media type', () => {
-  expect(pluginFor('text/csv; charset=utf-8')).toBe('Csv');
-  expect(pluginFor('Text/CSV')).toBe('Csv');
+  expect(pluginFor('text/csv; charset=utf-8')).toBe('CSV');
+  expect(pluginFor('Text/CSV')).toBe('CSV');
   expect(pluginFor('text/markdown')).toBe('Markdown');
   expect(pluginFor('text/plain; charset=utf-8')).toBe('Text');
   expect(pluginFor('Text/Plain')).toBe('Text');
   expect(pluginFor('Text/Plain; Charset="UTF-8"')).toBe('Text');
-  expect(pluginFor('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')).toBe('Xlsx');
+  expect(pluginFor('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')).toBe('XLSX');
 });
 
 test('ignores invalid media types', () => {

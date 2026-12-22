@@ -28,9 +28,9 @@ Links that STAC Browser opens itself (e.g. to Items or Collections) don't get a 
 There is one viewer for each type of data, and format plugins that read the files for the viewers:
 
 - **Table**: Shows tabular data with a filter for the rows. Long values are shortened, a click on a row shows them completely.
-  - `Csv`: CSV and TSV files (media types `text/csv` and `text/tab-separated-values`, also gzip-compressed).
+  - `CSV`: CSV and TSV files (media types `text/csv` and `text/tab-separated-values`, also gzip-compressed).
     More rows are loaded while scrolling, at most 1 million cells (rows × columns) and 20 MB. The filter only searches the rows loaded so far.
-  - `Xlsx`: Excel spreadsheets (media type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), one sheet at a time.
+  - `XLSX`: Excel spreadsheets (media type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), one sheet at a time.
     Formulas are not evaluated, the values stored in the file are shown. At most 500 columns per sheet are shown.
     The whole file needs to be loaded, so only files up to 2 MB with at most 20 MB of uncompressed content and 1 million cells are supported.
 - **Text**: Shows text, at most 2 MB.
