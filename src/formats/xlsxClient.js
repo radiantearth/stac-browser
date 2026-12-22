@@ -12,14 +12,15 @@ function formatDate(date) {
     return '';
   }
   const iso = date.toISOString();
-  if (iso.endsWith('T00:00:00.000Z')) {
-    return I18N.dateFormatter.format(date);
-  }
   const parts = I18N.dateTimeFormatter.formatToParts(date);
+  // Before the dates at midnight, as times at midnight have no date either
   if (iso.startsWith(TIME_ONLY_DATE)) {
     const start = parts.findIndex(part => TIME_PARTS.includes(part.type));
     const end = parts.findLastIndex(part => TIME_PARTS.includes(part.type));
     return parts.slice(start, end + 1).map(part => part.value).join('');
+  }
+  if (iso.endsWith('T00:00:00.000Z')) {
+    return I18N.dateFormatter.format(date);
   }
   const zone = parts.findIndex(part => part.type === 'timeZoneName');
   if (zone > 0 && parts[zone - 1].type === 'literal') {

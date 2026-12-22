@@ -16,6 +16,7 @@ test('formats cell values like the metadata', () => {
   expect(formatCell(new Date('2024-02-29T00:00:00Z'))).toBe('2/29/2024');
   expect(formatCell(new Date('2024-02-29T13:05:09Z'))).toBe('2/29/2024, 1:05:09 PM');
   expect(formatCell(new Date('1899-12-31T06:30:00Z'))).toBe('6:30:00 AM');
+  expect(formatCell(new Date('1899-12-31T00:00:00Z'))).toBe('12:00:00 AM');
   expect(formatCell(new Date(NaN))).toBe('');
 });
 
@@ -24,4 +25,5 @@ test('formats dates in the language of the user', () => {
   expect(formatCell(new Date('2024-02-29T00:00:00Z'))).toBe('29.2.2024');
   expect(formatCell(new Date('2024-02-29T13:05:09Z'))).toBe('29.2.2024, 13:05:09');
   expect(formatCell(new Date('1899-12-31T06:30:00Z'))).toBe('6:30:00');
+  expect(formatCell(new Date('1899-12-31T00:00:00Z'))).toBe('0:00:00');
 });

@@ -6,6 +6,8 @@ const SAMPLE_ROWS = 50;
 const CELL_TAG = /<(?:[\w.-]+:)?(row|c)(\s[^>]*?)?(\/?)>/g;
 const ROW_REF = /\sr=["'](\d+)["']/;
 const CELL_REF = /\sr=["']([A-Z]+)(\d+)["']/;
+// References that the patterns can't read (e.g. with spaces or character references) could hide the size
+const ANY_REF = /\sr\s*=/;
 const MAX_TAG_LENGTH = 4096;
 // read-excel-file returns times without a date on this day
 const TIME_ONLY_DATE = '1899-12-31';
@@ -64,11 +66,17 @@ export async function scanCellRange(stream, maxBytes) {
         const attributes = match[2] || '';
         if (match[1] === 'row') {
           const ref = attributes.match(ROW_REF);
+          if (!ref && ANY_REF.test(attributes)) {
+            throw new XlsxError('invalid');
+          }
           row = ref ? Number(ref[1]) : row + 1;
           col = 0;
           continue;
         }
         const ref = attributes.match(CELL_REF);
+        if (!ref && ANY_REF.test(attributes)) {
+          throw new XlsxError('invalid');
+        }
         if (ref) {
           col = columnNumber(ref[1]);
           row = Number(ref[2]);
