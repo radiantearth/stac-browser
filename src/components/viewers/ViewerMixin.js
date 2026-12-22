@@ -1,6 +1,6 @@
 import { markRaw } from 'vue';
 import Utils from '../../utils';
-import { FileSource, isAbortError, toUserError } from '../../viewers/source.js';
+import { FileSource, isAbortError, toUserError } from '../../io/source.js';
 
 // Logic of all viewers, see docs/file-viewers.md
 export default {

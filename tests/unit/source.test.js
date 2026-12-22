@@ -5,7 +5,7 @@ vi.mock('../../src/store/utils.js', () => ({
   getErrorMessage: error => error.message
 }));
 
-const { FileSource, TextFileReader } = await import('../../src/viewers/source.js');
+const { FileSource, TextFileReader } = await import('../../src/io/source.js');
 
 const encode = text => new TextEncoder().encode(text);
 

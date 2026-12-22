@@ -30,7 +30,7 @@ There is one viewer for each type of data, and format plugins that read the file
   - `Markdown`: Markdown files (media types `text/markdown`, `text/x-markdown`), rendered without HTML.
   - `Text`: Plain text files (media type `text/plain`).
 
-The format plugins are stored in the folder [`src/viewers/plugins`](../src/viewers/plugins) if you want to inspect them.
+The format plugins are stored in the folder [`src/viewers`](../src/viewers) if you want to inspect them.
 
 ### Configuration File
 
@@ -42,7 +42,7 @@ To disable a format, remove its import and its name from the list of exports.
 To enable a format, import the file for the plugin, e.g. for Markdown:
 
 ```js
-import Markdown from './src/viewers/plugins/Markdown.js';
+import Markdown from './src/viewers/Markdown.js';
 ```
 
 Lastly, add the import name to the list of exports, e.g.
@@ -71,7 +71,7 @@ A plugin is a class that extends the [`ViewerPlugin` class](../src/viewers/Viewe
 It is added to the [`viewers.config.js`](../viewers.config.js) file and implements:
 
 - `static viewer` (component): The viewer that shows the data, see [Viewers](#viewers).
-  It's only loaded once a file is opened: `defineAsyncComponent(() => import('../../components/viewers/TextViewer.vue'))`.
+  It's only loaded once a file is opened: `defineAsyncComponent(() => import('../components/viewers/TextViewer.vue'))`.
 - `static mediaTypes` (array): The supported media types, each as lowercase string without parameters or as regular expression.
   They are compared with the media type of the file in lowercase and without parameters such as `charset`.
 - `reader() : Promise`: Returns a promise for the reader factory, usually a module with the factory as default export: `return import('./myReader.js');`.
@@ -91,13 +91,13 @@ Example:
 
 ```js
 import { defineAsyncComponent } from 'vue';
-import ViewerPlugin from '../ViewerPlugin.js';
+import ViewerPlugin from './ViewerPlugin.js';
 
 export default class Rst extends ViewerPlugin {
 
   static mediaTypes = ['text/x-rst'];
 
-  static viewer = defineAsyncComponent(() => import('../../components/viewers/TextViewer.vue'));
+  static viewer = defineAsyncComponent(() => import('../components/viewers/TextViewer.vue'));
 
   reader() {
     return import('./rstReader.js');
@@ -185,11 +185,11 @@ The `signal` is an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/
 ```
 
 `open()` returns `{ text, bytes, truncated }`: the text, the number of bytes read and whether the limit was reached.
-The [`TextFileReader` class](../src/viewers/source.js) reads the text with a single request, see the [text reader](../src/viewers/readers/text.js).
+The [`TextFileReader` class](../src/io/source.js) reads the text with a single request, see the [text reader](../src/viewers/readers/text.js).
 
 ### The file source
 
-The [`FileSource` class](../src/viewers/source.js) requests the file through STAC Browser, so that authentication works. It provides:
+The [`FileSource` class](../src/io/source.js) requests the file through STAC Browser, so that authentication works. It provides:
 
 - `url`: The URL of the file.
 - `data`: The asset or link.

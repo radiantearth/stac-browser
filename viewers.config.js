@@ -1,5 +1,5 @@
-import Markdown from './src/viewers/plugins/Markdown.js';
-import Text from './src/viewers/plugins/Text.js';
+import Markdown from './src/viewers/Markdown.js';
+import Text from './src/viewers/Text.js';
 
 /**
  * Format plugins for the file viewers, which show the content of assets and links, see docs/file-viewers.md.

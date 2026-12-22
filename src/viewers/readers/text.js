@@ -1,4 +1,4 @@
-import { TextFileReader } from '../source.js';
+import { TextFileReader } from '../../io/source.js';
 
 class TextReader extends TextFileReader {
 

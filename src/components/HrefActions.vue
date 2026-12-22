@@ -63,7 +63,7 @@ import AuthUtils from './auth/utils';
 import { browserProtocols } from 'stac-js/src/http';
 import { imageMediaTypes, geojsonMediaType, svgMediaType, wozMediaTypes, zarrMediaTypes } from 'stac-js/src/mediatypes';
 import { getGeoZarrSourceOptionsFromAsset, getWebMapLinks } from 'ol-stac/util.js';
-import { getViewer } from '../viewers/index.js';
+import { getViewer } from '../plugins/viewers.js';
 import { getMediaType } from '../mediatypes.js';
 
 const disableDownloadTypes = [...zarrMediaTypes];

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, test } from 'vitest';
-import { getViewer } from '../../src/viewers/index.js';
+import { getViewer } from '../../src/plugins/viewers.js';
 import ViewerPlugin from '../../src/viewers/ViewerPlugin.js';
 import plugins from '../../viewers.config.js';
 

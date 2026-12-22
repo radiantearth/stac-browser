@@ -2,7 +2,7 @@ import { isObject } from 'stac-js/src/utils.js';
 import i18n from '../../i18n';
 import Utils from '../../utils';
 import { mapGetters, mapState } from 'vuex';
-import { needsAuthenticatedFetch } from '../../auth-media';
+import { needsAuthenticatedFetch } from '../../io/media.js';
 import OlMap from 'ol/Map.js';
 import View from 'ol/View.js';
 import Kinetic from 'ol/Kinetic.js';
