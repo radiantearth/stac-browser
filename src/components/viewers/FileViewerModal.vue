@@ -24,7 +24,9 @@
       </b-alert>
     </div>
     <p v-if="empty" class="file-viewer-empty fst-italic text-body-secondary mb-0">{{ $t('fileViewer.empty') }}</p>
-    <slot />
+    <div class="file-viewer-content" :style="contentStyle">
+      <slot />
+    </div>
     <template #footer="{ close }">
       <div class="file-viewer-actions me-auto">
         <slot name="actions" />
@@ -108,6 +110,13 @@ export default {
     },
     downloadText() {
       return !this.download.opens && this.downloadLabel ? this.downloadLabel : this.download.text;
+    },
+    // The note for the end of truncated content, viewers show it with `content: var(--file-viewer-truncated)`
+    contentStyle() {
+      if (!this.truncated) {
+        return null;
+      }
+      return { '--file-viewer-truncated': JSON.stringify(`… ${this.$t('fileViewer.truncatedEnd')}`) };
     }
   }
 };

@@ -37,8 +37,9 @@ describe('TextViewer', () => {
     const text = 'x'.repeat(limits.maxWholeFileBytes + 10);
     const { wrapper } = await mount(TextViewer, plugins.Text, text, 'text/plain');
     await vi.waitFor(() => expect(wrapper.find('.file-viewer-text').exists()).toBe(true));
-    expect(wrapper.get('.file-viewer-text').text()).toBe(`${'x'.repeat(limits.maxWholeFileBytes)}… fileViewer.truncatedEnd`);
+    expect(wrapper.get('.file-viewer-text').text()).toHaveLength(limits.maxWholeFileBytes);
     expect(wrapper.find('.alert-info').exists()).toBe(true);
+    expect(wrapper.get('.file-viewer-content').attributes('style')).toContain('--file-viewer-truncated: "… fileViewer.truncatedEnd"');
   });
 
   test('shows a note for empty files', async () => {

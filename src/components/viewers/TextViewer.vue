@@ -34,4 +34,14 @@ export default {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+// The note for truncated files after the last text, the last item of lists that end the file
+.file-viewer-text::after,
+.styled-description > :deep(:last-child:not(ul, ol)::after),
+.styled-description > :deep(:is(ul, ol):last-child > li:last-child::after) {
+  content: var(--file-viewer-truncated);
+  font-family: var(--bs-body-font-family);
+  font-style: italic;
+  color: var(--bs-secondary-color);
+}
 </style>

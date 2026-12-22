@@ -122,6 +122,8 @@ STAC Browser passes `v-model` and the prop `download` to the viewer, which passe
 - `downloadLabel` (string): Replaces the label of the button that downloads the whole file, e.g. if the viewer also downloads parts of the file.
 
 The default slot contains the content, the slot `actions` contains buttons of the viewer for the footer.
+If a file is truncated, `FileViewerModal` sets the note for the end of the content as CSS variable `--file-viewer-truncated`.
+Viewers show it after their text, e.g. with `.my-text::after { content: var(--file-viewer-truncated); }`.
 
 The `ViewerMixin` provides:
 
@@ -135,7 +137,6 @@ All requests are aborted when the dialog is closed.
 
 Viewers that read the text at once (e.g. with the `TextFileReader`, see [Text readers](#text-readers)) can also use the [`TextContentMixin`](../src/components/viewers/TextContentMixin.js).
 It reads the file when the viewer is created and provides `content`, `truncated` and `bytes`.
-If the file is truncated, the text ends with a note from the method `markTruncated(text)`, which viewers can override to show the note differently.
 
 ```vue
 <template>
