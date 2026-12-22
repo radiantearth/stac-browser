@@ -1,10 +1,11 @@
 <template>
-  <FileViewerModal :title="title" :loading="loading && !content" :error="error" :truncated="truncated" :size="bytes" :total="source.size">
-    <template v-if="content">
-      <p v-if="!content.text" class="file-viewer-note mb-0">{{ $t('fileViewer.empty') }}</p>
-      <Description v-else-if="content.format === 'markdown'" :description="content.text" :baseUrl="source.url" />
+  <FileViewerModal
+    :title="title" :loading="loading && !content" :error="error" :empty="content?.text === ''"
+    :truncated="truncated" :size="bytes" :total="source.size"
+  >
+    <template v-if="content?.text">
+      <Description v-if="content.format === 'markdown'" :description="content.text" :baseUrl="source.url" />
       <div v-else class="file-viewer-text">{{ content.text }}</div>
-      <p v-if="truncated" class="file-viewer-note mt-3 mb-0">{{ $t('fileViewer.truncatedEnd') }}</p>
     </template>
   </FileViewerModal>
 </template>
@@ -32,9 +33,5 @@ export default {
 .file-viewer-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.file-viewer-note {
-  font-style: italic;
-  color: var(--bs-secondary-color);
 }
 </style>

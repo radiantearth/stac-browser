@@ -118,6 +118,7 @@ STAC Browser passes `v-model` and the prop `download` to the viewer, which passe
 - `loading` (boolean): Shows a loading indicator.
 - `error` (string): Shows an error message.
 - `truncated` (boolean), `size` (number) and `total` (number): Shows that only the first `size` bytes of the file are shown, and the file size `total` if known.
+- `empty` (boolean): Shows that the file is empty.
 - `downloadLabel` (string): Replaces the label of the button that downloads the whole file, e.g. if the viewer also downloads parts of the file.
 
 The default slot contains the content, the slot `actions` contains buttons of the viewer for the footer.
@@ -131,6 +132,10 @@ The `ViewerMixin` provides:
 - the computed property `limits` with the limits for the readers, see [Limits](#limits).
 
 All requests are aborted when the dialog is closed.
+
+Viewers that read the text at once (e.g. with the `TextFileReader`, see [Text readers](#text-readers)) can also use the [`TextContentMixin`](../src/components/viewers/TextContentMixin.js).
+It reads the file when the viewer is created and provides `content`, `truncated` and `bytes`.
+If the file is truncated, the text ends with a note from the method `markTruncated(text)`, which viewers can override to show the note differently.
 
 ```vue
 <template>

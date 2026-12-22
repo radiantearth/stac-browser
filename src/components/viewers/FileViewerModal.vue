@@ -23,6 +23,7 @@
         {{ $t('fileViewer.fallback') }}
       </b-alert>
     </div>
+    <p v-if="empty" class="file-viewer-empty fst-italic text-body-secondary mb-0">{{ $t('fileViewer.empty') }}</p>
     <slot />
     <template #footer="{ close }">
       <div class="file-viewer-actions me-auto">
@@ -81,6 +82,10 @@ export default {
     total: {
       type: Number,
       default: null
+    },
+    empty: {
+      type: Boolean,
+      default: false
     },
     // The button to download or open the whole file: `{ text, opens, attrs, on }`, passed through by the viewer
     download: {
