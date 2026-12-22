@@ -152,6 +152,15 @@
     "noProperties": "Aucune propriété fournie.",
     "title": "Entité | Entités"
   },
+  "fileViewer": {
+    "empty": "",
+    "error": "",
+    "fallback": "",
+    "truncated": "",
+    "truncatedEnd": "",
+    "truncatedOf": "",
+    "view": ""
+  },
   "fullscreen": {
     "exit": "Quitter le mode plein écran",
     "exitLabel": "✕",
