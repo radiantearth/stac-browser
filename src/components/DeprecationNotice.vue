@@ -1,5 +1,5 @@
 <template>
-  <b-alert class="deprecation" :variant="variant" show>
+  <b-alert class="deprecation" :variant="variant" visible>
     <h3>{{ title }}</h3>
     <Description :description="message" inline />
     <ul v-if="latestLink || successorLink || predecessorLink">

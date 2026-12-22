@@ -4,6 +4,7 @@
 
 <script>
 import * as commonmark from 'commonmark';
+import { URI } from 'stac-js/src/utils.js';
 
 export default {
   name: 'Description',
@@ -23,6 +24,10 @@ export default {
     allowHTML: {
       type: Boolean,
       default: false
+    },
+    baseUrl: {
+      type: String,
+      default: null
     }
   },
   computed: {
@@ -39,8 +44,37 @@ export default {
       // Parse CommonMark
       let reader = new commonmark.Parser();
       let writer = new commonmark.HtmlRenderer({safe: !this.allowHTML, smart: true});
+      const attrs = writer.attrs;
+      writer.attrs = function(node) {
+        const result = attrs.call(this, node);
+        if (node.type === 'link' && !node.destination?.startsWith('#')) {
+          result.push(['target', '_blank'], ['rel', 'noopener noreferrer']);
+        }
+        return result;
+      };
       let parsed = reader.parse(text);
+      if (this.baseUrl) {
+        this.resolveUrls(parsed);
+      }
       return writer.render(parsed);
+    },
+    resolveUrls(parsed) {
+      const walker = parsed.walker();
+      let event;
+      while ((event = walker.next())) {
+        const node = event.node;
+        // Links within the file (e.g. `#install`) also point to the file, as its headings don't exist in STAC Browser
+        if (event.entering && (node.type === 'link' || node.type === 'image') && node.destination) {
+          try {
+            const uri = URI(node.destination);
+            if (uri.is('relative')) {
+              node.destination = uri.absoluteTo(this.baseUrl).toString();
+            }
+          } catch {
+            // Keep invalid URLs as they are
+          }
+        }
+      }
     }
   }
 };
@@ -51,6 +85,11 @@ export default {
 
 #stac-browser .styled-description {
   line-height: $line-height-base;
+  overflow-wrap: anywhere;
+
+  img {
+    max-width: 100%;
+  }
 
   h1, h2, h3, h4, h5, h6 {
     color: $secondary;

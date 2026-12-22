@@ -1,0 +1,204 @@
+# File Viewers <!-- omit in toc -->
+
+STAC Browser can show the content of some files directly in STAC Browser, which we call "file viewers".
+Assets and links with a supported media type get a `Show content` button, which opens the file in a dialog.
+
+- [User Guide](#user-guide)
+  - [Viewers and formats](#viewers-and-formats)
+  - [Configuration File](#configuration-file)
+- [Developer Guide](#developer-guide)
+  - [Plugin definition](#plugin-definition)
+  - [Viewers](#viewers)
+  - [Readers](#readers)
+    - [Text readers](#text-readers)
+  - [The file source](#the-file-source)
+  - [Limits](#limits)
+
+## User Guide
+
+Nothing is loaded before the `Show content` button is clicked.
+The requests are sent like downloads: they include the credentials and the headers of the asset or link.
+Text-based files are shown up to a size limit.
+The format is chosen by the media type of the asset or link (the `type` property), the file extension is not considered.
+Links that STAC Browser opens itself (e.g. to Items or Collections) don't get a `Show content` button.
+
+### Viewers and formats
+
+There is one viewer for each type of data, and format plugins that read the files for the viewers:
+
+- **Text**: Shows text, at most 2 MB.
+  - `Markdown`: Markdown files (media types `text/markdown`, `text/x-markdown`), rendered without HTML.
+  - `Text`: Plain text files (media type `text/plain`).
+
+The format plugins are stored in the folder [`src/viewers`](../src/viewers) if you want to inspect them.
+
+### Configuration File
+
+The format plugins are enabled in the [`viewers.config.js`](../viewers.config.js) file.
+Open the file and you'll see a number of imports and exports.
+
+To disable a format, remove its import and its name from the list of exports.
+
+To enable a format, import the file for the plugin, e.g. for Markdown:
+
+```js
+import Markdown from './src/viewers/Markdown.js';
+```
+
+Lastly, add the import name to the list of exports, e.g.
+
+```js
+export default {
+  OtherFormat,
+  Markdown
+};
+```
+
+If several plugins support a media type, the first one in the list is used.
+To replace a plugin, export your own plugin under the same name instead.
+
+Save the file and rebuild / restart STAC Browser.
+
+## Developer Guide
+
+The viewers are split into viewer components (the user interface) and format plugins that read the files.
+Several plugins can use the same viewer, e.g. Markdown and plain text files are both shown by the text viewer.
+To support another format, add a plugin with a reader for one of the viewers or with your own viewer.
+
+### Plugin definition
+
+A plugin is a class that extends the [`ViewerPlugin` class](../src/viewers/ViewerPlugin.js), similar to [actions](actions.md#developer-guide).
+It is added to the [`viewers.config.js`](../viewers.config.js) file and implements:
+
+- `static viewer` (component): The viewer that shows the data, see [Viewers](#viewers).
+  It's only loaded once a file is opened: `defineAsyncComponent(() => import('../components/viewers/TextViewer.vue'))`.
+- `static mediaTypes` (array): The supported media types, each as lowercase string without parameters or as regular expression.
+  They are compared with the media type of the file in lowercase and without parameters such as `charset`.
+- `reader() : Promise`: Returns a promise for the reader factory, usually a module with the factory as default export: `return import('./myReader.js');`.
+  The reader is only loaded once a file is opened.
+
+Optionally, it can override:
+
+- `get show() : boolean`: Whether the plugin shows the file. By default it compares the media type with `mediaTypes`.
+  It can check other properties of the asset or link (`this.data`) and of the parent component (`this.component`), e.g. the roles.
+  Links that STAC Browser opens itself, files without `href` and files that can't be requested in the browser are never shown.
+- `get text() : string`: The label of the button, `Show content` by default.
+- `get icon() : component`: The icon of the button.
+
+The constructor `constructor(data, component, id)` receives the asset or link (`this.data`), the parent Vue component (`this.component`) and the name of the plugin in the configuration file (`this.id`).
+
+Example:
+
+```js
+import { defineAsyncComponent } from 'vue';
+import ViewerPlugin from './ViewerPlugin.js';
+
+export default class Rst extends ViewerPlugin {
+
+  static mediaTypes = ['text/x-rst'];
+
+  static viewer = defineAsyncComponent(() => import('../components/viewers/TextViewer.vue'));
+
+  reader() {
+    return import('./rstReader.js');
+  }
+
+}
+```
+
+### Viewers
+
+A viewer is a Vue component that shows the file in a dialog.
+It uses [`FileViewerModal`](../src/components/viewers/FileViewerModal.vue) as root element and the [`ViewerMixin`](../src/components/viewers/ViewerMixin.js) for loading the file.
+
+`FileViewerModal` shows the dialog with the status above the content and the buttons to download or open the file and to close the dialog in the footer.
+STAC Browser passes `v-model` and the prop `download` to the viewer, which passes them on to its root element automatically. The viewer sets:
+
+- `title` (string): The title of the dialog.
+- `loading` (boolean): Shows a loading indicator.
+- `error` (string): Shows an error message.
+- `truncated` (boolean), `size` (number) and `total` (number): Shows that only the first `size` bytes of the file are shown, and the file size `total` if known.
+- `empty` (boolean): Shows that the file is empty.
+- `downloadLabel` (string): Replaces the label of the button that downloads the whole file, e.g. if the viewer also downloads parts of the file.
+
+The default slot contains the content, the slot `actions` contains buttons of the viewer for the footer.
+If a file is truncated, `FileViewerModal` sets the note for the end of the content as CSS variable `--file-viewer-truncated`.
+Viewers show it after their text, e.g. with `.my-text::after { content: var(--file-viewer-truncated); }`.
+
+The `ViewerMixin` provides:
+
+- the props `data` (the asset or link) and `plugin`;
+- `source` (see [The file source](#the-file-source)), `title` and `filename`;
+- `loading` and `error`, which `run(fn)` sets while the async function `fn(signal)` runs;
+- `createReader()`, which creates the reader of the plugin (`plugin.createReader(source, limits)`) with the limits;
+- the computed property `limits` with the limits for the readers, see [Limits](#limits).
+
+All requests are aborted when the dialog is closed.
+
+Viewers that read the text at once (e.g. with the `TextFileReader`, see [Text readers](#text-readers)) can also use the [`TextContentMixin`](../src/components/viewers/TextContentMixin.js).
+It reads the file when the viewer is created and provides `content`, `truncated` and `bytes`.
+
+```vue
+<template>
+  <FileViewerModal :title="title" :loading="loading" :error="error">
+    <div v-if="text">{{ text }}</div>
+  </FileViewerModal>
+</template>
+
+<script>
+import FileViewerModal from './FileViewerModal.vue';
+import ViewerMixin from './ViewerMixin';
+
+export default {
+  components: { FileViewerModal },
+  mixins: [ViewerMixin],
+  data() {
+    return { text: null };
+  },
+  created() {
+    this.run(async signal => {
+      const reader = await this.createReader();
+      this.text = (await reader.open({ signal })).text;
+    });
+  }
+};
+</script>
+```
+
+### Readers
+
+The reader factory is called as `createReader(source, { limits })` and returns a reader for one file:
+
+- `source`: The file, see [The file source](#the-file-source).
+- `limits`: The limits, see [Limits](#limits).
+
+All readers have the method `open({ signal })` to start reading and `close()` to stop all requests and free resources.
+The `signal` is an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that is aborted when the dialog is closed.
+
+#### Text readers
+
+```js
+{
+  format: 'markdown', // renders the text as Markdown, otherwise it's shown as plain text
+  async open({ signal }) {},  // returns the content
+  close() {}
+}
+```
+
+`open()` returns `{ text, bytes, truncated }`: the text, the number of bytes read and whether the limit was reached.
+The [`TextFileReader` class](../src/io/source.js) reads the text with a single request, see the [text reader](../src/viewers/readers/text.js).
+
+### The file source
+
+The [`FileSource` class](../src/io/source.js) requests the file through STAC Browser, so that authentication works. It provides:
+
+- `url`: The URL of the file.
+- `data`: The asset or link.
+- `size`: The file size in bytes if known (from `file:size` or a previous request), otherwise `null`.
+- `stream(signal)`: Returns a promise for a `ReadableStream` of the whole file.
+- `getCharset()`: The charset from the media type or the response, if any.
+
+### Limits
+
+The limits for reading files are defined in [`src/limits.js`](../src/limits.js) and apply to all viewers, e.g. `maxWholeFileBytes` for files that are read at once.
+The readers receive them through `createReader()`. A viewer can pass other limits to its readers by overriding the computed property `limits`.

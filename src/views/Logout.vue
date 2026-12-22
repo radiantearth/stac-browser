@@ -1,6 +1,6 @@
 <template>
   <main class="auth d-flex flex-column">
-    <b-alert variant="success" show>
+    <b-alert variant="success" visible>
       <p class="message">{{ $t('authentication.loggedOut') }}</p>
     </b-alert>
   </main>

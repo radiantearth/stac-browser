@@ -8,7 +8,7 @@
       <div v-if="count > 0" class="card-grid">
         <Feature v-for="(feature, i) in features" :key="feature.id || i" :feature="feature" />
       </div>
-      <b-alert v-else variant="secondary" show>
+      <b-alert v-else variant="secondary" visible>
         {{ $t('features.empty') }}
       </b-alert>
     </section>

@@ -1,5 +1,5 @@
 <template>
-  <b-alert v-if="isExternalContext" class="external-warning" :variant="variant" show>
+  <b-alert v-if="isExternalContext" class="external-warning" :variant="variant" visible>
     {{ $t('externalInfo', {type}) }}
   </b-alert>
 </template>

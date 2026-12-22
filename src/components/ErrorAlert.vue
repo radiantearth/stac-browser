@@ -1,5 +1,5 @@
 <template>
-  <b-alert variant="danger" show @close="$emit('close')" :dismissible="dismissible">
+  <b-alert variant="danger" visible @close="$emit('close')" :dismissible="dismissible">
     <p class="message">{{ message || $t('errors.default') }}</p>
     <dl class="error" v-if="cause">
       <dt>{{ $t('errors.labels.cause') }}</dt>

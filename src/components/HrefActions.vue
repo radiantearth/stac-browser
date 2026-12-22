@@ -4,11 +4,15 @@
       <b-button variant="danger" v-if="requiresAuth" tag="a" tabindex="0" :id="`popover-href-${id}-btn`" @click="handleAuthButton">
         <b-icon-lock /> {{ $t('authentication.required') }}
       </b-button>
-      <b-button v-if="canDownload && !requiresAuth" variant="primary" v-bind="downloadProps" v-on="downloadEvents">
+      <b-button v-if="canDownload && !requiresAuth && !openInViewer" variant="primary" v-bind="downloadProps" v-on="downloadEvents">
         <b-spinner v-if="loading" small />
         <b-icon-box-arrow-up-right v-else-if="browserCanOpenFile" />
         <b-icon-download v-else />
         {{ buttonText }}
+      </b-button>
+      <b-button v-if="viewerPlugin && !requiresAuth" variant="primary" @click="openViewer">
+        <component :is="viewerPlugin.icon" class="me-1" />
+        {{ viewerPlugin.text }}
       </b-button>
       <CopyButton variant="primary" :copyText="href" :title="href">
         {{ copyButtonText }}
@@ -27,6 +31,11 @@
         {{ action.text }}
       </b-button>
     </b-button-group>
+
+    <component
+      :is="viewerPlugin.viewer" v-if="viewerOpened && viewerPlugin" v-model="viewerShown"
+      :data="data" :plugin="viewerPlugin" :download="viewerDownload" @hidden="viewerOpened = false"
+    />
 
     <b-popover
       v-if="auth.length > 1" click focus
@@ -54,6 +63,8 @@ import AuthUtils from './auth/utils';
 import { browserProtocols } from 'stac-js/src/http';
 import { imageMediaTypes, geojsonMediaType, svgMediaType, wozMediaTypes, zarrMediaTypes } from 'stac-js/src/mediatypes';
 import { getGeoZarrSourceOptionsFromAsset, getWebMapLinks } from 'ol-stac/util.js';
+import { getViewer } from '../plugins/viewers.js';
+import { getMediaType } from '../mediatypes.js';
 
 const disableDownloadTypes = [...zarrMediaTypes];
 const mapTypes = imageMediaTypes.concat([geojsonMediaType]).concat(wozMediaTypes);
@@ -97,7 +108,9 @@ export default {
   data() {
     return {
       id: i++,
-      tileUrlTemplate: null
+      tileUrlTemplate: null,
+      viewerOpened: false,
+      viewerShown: false
     };
   },
   computed: {
@@ -184,6 +197,37 @@ export default {
       return (this.isAsset || this.isWebMapLink)
         && Boolean(this.mapSelection?.isOnMap(this.data) || this.mapSelection?.isSelected(this.data));
     },
+    viewerPlugin() {
+      if (!this.href || !this.isBrowserProtocol) {
+        return null;
+      }
+      // The viewers only send GET requests
+      if (typeof this.data.method === 'string' && this.data.method.toUpperCase() !== 'GET') {
+        return null;
+      }
+      return getViewer(this.data, this, { asset: this.isAsset });
+    },
+    mediaType() {
+      return getMediaType(this.data.type);
+    },
+    viewerDownload() {
+      if (this.canDownload) {
+        return { text: this.buttonText, opens: this.browserCanOpenFile, attrs: this.downloadProps, on: this.downloadEvents };
+      }
+      // Links that need headers or credentials can't be opened with a plain link
+      if (this.useAltDownloadMethod) {
+        const click = event => {
+          event.preventDefault();
+          this.altDownload();
+        };
+        return { text: this.$t('assets.download.generic'), opens: false, attrs: {}, on: { click } };
+      }
+      return { text: this.$t('open'), opens: true, attrs: { href: this.href, target: '_blank', rel: 'noopener noreferrer' }, on: {} };
+    },
+    openInViewer() {
+      // Plain text is opened through the viewer, its dialog offers to open the whole file
+      return Boolean(this.viewerPlugin) && this.browserCanOpenFile && this.mediaType === 'text/plain';
+    },
     canDownload() {
       return this.isAsset && this.isBrowserProtocol && !disableDownloadTypes.includes(this.data?.type);
     },
@@ -265,14 +309,12 @@ export default {
       if (this.data.canBrowserDisplayImage()) {
         return true;
       }
-      else if (typeof this.data?.type === 'string') {
-        switch(this.data.type.toLowerCase()) {
-          case 'text/html':
-          case 'application/xhtml+xml':
-          case 'text/plain':
-          case 'application/pdf':
-            return true;
-        }
+      switch(this.mediaType) {
+        case 'text/html':
+        case 'application/xhtml+xml':
+        case 'text/plain':
+        case 'application/pdf':
+          return true;
       }
       return false;
     },
@@ -309,6 +351,10 @@ export default {
     }
   },
   methods: {
+    openViewer() {
+      this.viewerOpened = true;
+      this.viewerShown = true;
+    },
     async altDownload() {
       if (!window.isSecureContext) {
         window.location.href = this.href;

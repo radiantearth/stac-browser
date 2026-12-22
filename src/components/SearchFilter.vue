@@ -6,7 +6,7 @@
           <b-alert
             variant="warning"
             dismissible
-            show
+            visible
             class="mb-3"
             @close="$store.commit('search/clearDroppedFilters', type)"
           >
