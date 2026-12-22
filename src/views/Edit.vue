@@ -13,9 +13,9 @@
       </div>
 
       <ErrorAlert v-if="editorError" dismissible :url="editorUrl" :description="editorError" @close="editorError = null" />
-      <b-alert v-else-if="showPermissionWarning" variant="warning" show>{{ $t('errors.missingPermissions') }}</b-alert>
+      <b-alert v-else-if="showPermissionWarning" variant="warning" visible>{{ $t('errors.missingPermissions') }}</b-alert>
 
-      <b-alert v-if="draftRestored" variant="info" show dismissible @close="draftRestored = false">
+      <b-alert v-if="draftRestored" variant="info" visible dismissible @close="draftRestored = false">
         {{ $t('manage.draftRestored') }}
         <b-button size="sm" variant="primary" class="ms-2" @click="discardDraft">{{ $t('manage.discardDraft') }}</b-button>
       </b-alert>

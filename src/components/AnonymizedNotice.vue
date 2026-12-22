@@ -1,5 +1,5 @@
 <template>
-  <b-alert class="anonymized" variant="warning" show>
+  <b-alert class="anonymized" variant="warning" visible>
     <strong>{{ $t('anonymized.title') }}</strong>&nbsp;
     <small>{{ warning }}</small>
   </b-alert>

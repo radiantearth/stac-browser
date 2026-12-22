@@ -29,10 +29,10 @@
       <b-col class="right">
         <Loading v-if="loading" fill top />
         <ErrorAlert v-else-if="error" :description="error" :id="errorId" />
-        <b-alert v-else-if="data === null && isMissingCollections" variant="secondary" show>{{ $t('search.collectionsRequired') }}</b-alert>
-        <b-alert v-else-if="data === null" variant="secondary" show>{{ $t('search.modifyCriteria') }}</b-alert>
-        <b-alert v-else-if="results.length === 0 && noFurtherItems" variant="secondary" show>{{ $t('search.noFurtherItemsFound') }}</b-alert>
-        <b-alert v-else-if="results.length === 0" variant="warning" show>{{ $t('search.noItemsFound') }}</b-alert>
+        <b-alert v-else-if="data === null && isMissingCollections" variant="secondary" visible>{{ $t('search.collectionsRequired') }}</b-alert>
+        <b-alert v-else-if="data === null" variant="secondary" visible>{{ $t('search.modifyCriteria') }}</b-alert>
+        <b-alert v-else-if="results.length === 0 && noFurtherItems" variant="secondary" visible>{{ $t('search.noFurtherItemsFound') }}</b-alert>
+        <b-alert v-else-if="results.length === 0" variant="warning" visible>{{ $t('search.noItemsFound') }}</b-alert>
         <template v-else>
           <WidgetHook id="view-search-results-start" />
           <div id="search-map" v-if="data">

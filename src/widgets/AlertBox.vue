@@ -1,5 +1,5 @@
 <template>
-  <b-alert class="alert-box" :variant="variant" :dismissible="dismissible" show>
+  <b-alert class="alert-box" :variant="variant" :dismissible="dismissible" visible>
     <template v-if="title">
       <strong>{{ title }}</strong>&nbsp;
       <Description inline :description="text" :allowHTML="allowHTML" />

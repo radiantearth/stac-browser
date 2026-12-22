@@ -1,12 +1,12 @@
 <template>
   <main class="validation d-flex flex-column">
-    <b-alert v-if="!allowExternalAccess && isExternal" show>{{ $t('errors.noExternalAccess') }}</b-alert>
+    <b-alert v-if="!allowExternalAccess && isExternal" visible>{{ $t('errors.noExternalAccess') }}</b-alert>
     <ErrorAlert v-else-if="error" :url="url" :description="errorDescription" :id="errorId" />
     <ErrorAlert v-else-if="internalError" :url="url" :description="internalError.message" />
     <Loading v-else-if="loading || working" stretch />
     <section v-else-if="report">
       <h2>{{ $t('source.validationReport.title') }}</h2>
-      <b-alert variant="warning" show>{{ $t('source.validationReport.disclaimer') }}</b-alert>
+      <b-alert variant="warning" visible>{{ $t('source.validationReport.disclaimer') }}</b-alert>
       <b-row class="stac-id">
         <b-col cols="4">{{ $t('source.id') }}</b-col>
         <b-col>

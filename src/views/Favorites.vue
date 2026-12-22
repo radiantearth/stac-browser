@@ -1,6 +1,6 @@
 <template>
   <main class="favorites d-flex flex-column">
-    <b-alert variant="warning" show>
+    <b-alert variant="warning" visible>
       {{ $t('favorites.localOnly') }}
       <div class="mt-2">
         <b-button-group size="sm">
@@ -19,11 +19,11 @@
         <input type="file" accept=".json,.csv,application/json,text/csv" class="d-none" ref="importFile" @change="importFavorites">
       </div>
     </b-alert>
-    <b-alert v-if="importError" variant="danger" show dismissible @close="importError = null">{{ importError }}</b-alert>
-    <b-alert v-else-if="importedCount !== null" variant="success" show dismissible @close="importedCount = null">
+    <b-alert v-if="importError" variant="danger" visible dismissible @close="importError = null">{{ importError }}</b-alert>
+    <b-alert v-else-if="importedCount !== null" variant="success" visible dismissible @close="importedCount = null">
       {{ $t('favorites.imported', {count: importedCount}) }}
     </b-alert>
-    <b-alert v-if="favorites.length === 0" variant="info" show>{{ $t('favorites.empty') }}</b-alert>
+    <b-alert v-if="favorites.length === 0" variant="info" visible>{{ $t('favorites.empty') }}</b-alert>
     <b-row v-else-if="visibleFavorites.length > 0">
       <b-col v-if="catalogs.length > 0" class="catalogs-container">
         <Catalogs :catalogs="catalogs" enforceView="cards">

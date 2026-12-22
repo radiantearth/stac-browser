@@ -37,7 +37,7 @@
           </template>
         </Item>
       </div>
-      <b-alert v-else :variant="hasFilters ? 'warning' : 'info'" show>
+      <b-alert v-else :variant="hasFilters ? 'warning' : 'info'" visible>
         <template v-if="hasFilters">{{ $t('search.noItemsFound') }}</template>
         <template v-else>{{ $t('items.noneAvailableForCollection') }}</template>
       </b-alert>

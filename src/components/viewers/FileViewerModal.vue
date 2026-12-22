@@ -8,11 +8,11 @@
       <p v-if="loading" class="text-body-secondary">
         <b-spinner small class="me-1" /> {{ $t('loading') }}
       </p>
-      <b-alert v-if="error" variant="danger" show>
+      <b-alert v-if="error" variant="danger" visible>
         {{ error }}
         {{ $t('fileViewer.fallback') }}
       </b-alert>
-      <b-alert v-else-if="truncated" variant="info" show>
+      <b-alert v-else-if="truncated" variant="info" visible>
         <i18n-t v-if="total" keypath="fileViewer.truncatedOf" scope="global" tag="span">
           <template #size><span v-html="formattedSize" /></template>
           <template #total><span v-html="formattedTotal" /></template>

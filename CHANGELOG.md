@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Short, readable names for more file formats, e.g. Office and OpenDocument files, TSV, Mapbox styles, SLD, Icechunk, HDF, TAR archives and 3D models
 - The CommonMark library is only included once, which reduces the initial download by about 33 KiB (gzip)
 - Links in descriptions open in a new tab, except links within the page
+- Notices and error messages appear right away instead of fading in
 
 ### Fixed
 
