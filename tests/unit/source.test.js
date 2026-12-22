@@ -62,6 +62,9 @@ test('reads the charset of the response, otherwise of the asset', () => {
   expect(source.getCharset()).toBe('ISO-8859-1');
   source.contentType = 'text/plain; charset=windows-1252';
   expect(source.getCharset()).toBe('windows-1252');
+  source.contentType = 'text/plain';
+  expect(source.getCharset()).toBe('ISO-8859-1');
   source.contentType = 'text/plain; charset';
-  expect(source.getCharset()).toBe(null);
+  expect(source.getCharset()).toBe('ISO-8859-1');
+  expect(new FileSource(fakeStore(encode('')), { href: 'https://example.com/a.txt', type: 'text/plain' }).getCharset()).toBe(null);
 });

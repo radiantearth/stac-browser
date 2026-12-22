@@ -83,7 +83,7 @@ export class FileSource {
   }
 
   getCharset() {
-    return parseMediaType(this.contentType || this.data.type)?.parameters.charset ?? null;
+    return parseMediaType(this.contentType)?.parameters.charset ?? parseMediaType(this.data.type)?.parameters.charset ?? null;
   }
 
   /**
