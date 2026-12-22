@@ -191,9 +191,9 @@ Errors with the `code` `invalid` (damaged or invalid file) or `tooLarge` are sho
 {
   wholeFile: false,   // true: the viewer loads the file (up to the limit) and passes it as `blob` to open()
   options: [],        // e.g. [{ id: 'delimiter', value: ',', values: [{ value: ',', label: 'comma' }] }]
-  async open({ signal, blob }) {},  // returns the sheets: [{ name }], one for formats without sheets
-  async setOption(id, value) {},    // reads the file again with another option value
-  getSheet(index) {},               // returns the table provider for a sheet
+  async open({ signal, blob }) {},        // returns the sheets: [{ name }], one for formats without sheets
+  async setOption(id, value, signal) {},  // reads the file again with another option value
+  getSheet(index) {},                     // returns the table provider for a sheet
   close() {}
 }
 ```

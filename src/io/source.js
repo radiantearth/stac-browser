@@ -93,7 +93,8 @@ export class FileSource {
     const link = this.link(range ? { Range: `bytes=${range}` } : {}, method);
     let response;
     try {
-      response = await this.store.dispatch('request', { link, download: true, axiosOptions });
+      // The size is optional, so failing HEAD requests don't ask the user to log in
+      response = await this.store.dispatch('request', { link, download: true, axiosOptions, noRetry: method === 'HEAD' });
     } catch (error) {
       if (!range || error?.response || isAbortError(error) || signal?.aborted) {
         throw error;

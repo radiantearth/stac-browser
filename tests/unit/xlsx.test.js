@@ -86,8 +86,16 @@ test('finds the last row and column with content in any chunk size', async () =>
   expect(await scanCellRange(textStream(xml, 16), 80)).toEqual({ rows: 2, columns: 3 });
 });
 
+test('reads the reference attribute only', async () => {
+  const xml = `<row r = "3"><c note=' r="A1"' r = 'C3'><v>1</v></c></row><row><c note=" r='A1'" r="AB5"><v>1</v></c></row>`;
+  for (const size of [1, 5, xml.length]) {
+    // eslint-disable-next-line no-await-in-loop
+    expect(await scanCellRange(textStream(xml, size), Infinity), `chunk size ${size}`).toEqual({ rows: 5, columns: 28 });
+  }
+});
+
 test('rejects cell references that it cannot read', async () => {
-  for (const xml of ['<row r = "1048576"><c><v>1</v></c></row>', '<row><c r = "XFD1048576"><v>1</v></c></row>', '<row><c r="XFD&#49;048576"><v>1</v></c></row>', '<row><c x=">" r="XFD1048576"><v>1</v></c></row>']) {
+  for (const xml of ['<row r="1x"><c><v>1</v></c></row>', '<row><c r="XFD&#49;048576"><v>1</v></c></row>', '<row><c x=">" r="XFD1048576"><v>1</v></c></row>', '<row><c r="A1" r="XFD1048576"><v>1</v></c></row>', '<row><c r=XFD1048576><v>1</v></c></row>']) {
     // eslint-disable-next-line no-await-in-loop
     await expect(scanCellRange(textStream(xml, 7), Infinity), xml).rejects.toMatchObject({ code: 'invalid' });
   }

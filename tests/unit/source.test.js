@@ -62,6 +62,12 @@ test('uses the Content-Length of the same origin', async () => {
   }
 });
 
+test('requests the size without asking to log in', async () => {
+  const store = fakeStore(encode('x'.repeat(100)));
+  expect(await new FileSource(store, { href: 'https://example.com/a.txt' }).getSize(null)).toBe(100);
+  expect(store.requests).toEqual([{ method: 'HEAD', range: null, download: true, noRetry: true }]);
+});
+
 test('reads the charset of the response, otherwise of the asset', () => {
   const source = new FileSource(fakeStore(encode('')), { href: 'https://example.com/a.txt', type: 'text/plain; Charset="ISO-8859-1"' });
   expect(source.getCharset()).toBe('ISO-8859-1');

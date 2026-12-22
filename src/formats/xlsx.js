@@ -4,12 +4,9 @@ import { BlobReader, ZipReader } from '@zip.js/zip.js/lib/zip-core-custom.js';
 
 const SAMPLE_ROWS = 50;
 const CELL_TAG = /<(?:[\w.-]+:)?(row|c)(\s[^>]*?)?(\/?)>/g;
-const ROW_REF = /\sr=["'](\d+)["']/;
-const CELL_REF = /\sr=["']([A-Z]+)(\d+)["']/;
-// References that the patterns can't read (e.g. with spaces or character references) could hide the size
-const ANY_REF = /\sr\s*=/;
-// Attributes that don't match end early, e.g. at a ">" in a quoted value, and could hide the reference
-const ATTRIBUTES = /^(?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*$/;
+const ATTRIBUTE = /\s+([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y;
+const ROW_REF = /^\d+$/;
+const CELL_REF = /^([A-Z]+)(\d+)$/;
 const MAX_TAG_LENGTH = 4096;
 // read-excel-file returns times without a date on this day
 const TIME_ONLY_DATE = '1899-12-31';
@@ -35,6 +32,33 @@ function columnNumber(letters) {
     number = number * 26 + char.charCodeAt(0) - 64;
   }
   return number;
+}
+
+// Attributes or references that can't be read could hide the size, e.g. at a ">" in a quoted value
+function readReference(attributes, pattern) {
+  let ref = null;
+  let index = 0;
+  ATTRIBUTE.lastIndex = 0;
+  for (let match = ATTRIBUTE.exec(attributes); match; match = ATTRIBUTE.exec(attributes)) {
+    index = ATTRIBUTE.lastIndex;
+    if (match[1] === 'r') {
+      if (ref !== null) {
+        throw new XlsxError('invalid');
+      }
+      ref = match[2] ?? match[3];
+    }
+  }
+  if (attributes.slice(index).trim()) {
+    throw new XlsxError('invalid');
+  }
+  if (ref === null) {
+    return null;
+  }
+  const match = ref.match(pattern);
+  if (!match) {
+    throw new XlsxError('invalid');
+  }
+  return match;
 }
 
 /**
@@ -66,22 +90,13 @@ export async function scanCellRange(stream, maxBytes) {
       for (let match = CELL_TAG.exec(text); match; match = CELL_TAG.exec(text)) {
         end = CELL_TAG.lastIndex;
         const attributes = match[2] || '';
-        if (!ATTRIBUTES.test(attributes)) {
-          throw new XlsxError('invalid');
-        }
         if (match[1] === 'row') {
-          const ref = attributes.match(ROW_REF);
-          if (!ref && ANY_REF.test(attributes)) {
-            throw new XlsxError('invalid');
-          }
-          row = ref ? Number(ref[1]) : row + 1;
+          const ref = readReference(attributes, ROW_REF);
+          row = ref ? Number(ref[0]) : row + 1;
           col = 0;
           continue;
         }
-        const ref = attributes.match(CELL_REF);
-        if (!ref && ANY_REF.test(attributes)) {
-          throw new XlsxError('invalid');
-        }
+        const ref = readReference(attributes, CELL_REF);
         if (ref) {
           col = columnNumber(ref[1]);
           row = Number(ref[2]);

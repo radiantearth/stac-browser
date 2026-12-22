@@ -135,6 +135,24 @@ test('requests only the visible columns of columnar providers in blocks', async 
   wrapper.unmount();
 });
 
+test('the row number header is the tab stop if the focused cell is not rendered', async () => {
+  const provider = new ColumnarProvider(3000, 200);
+  const wrapper = await mountTable(provider);
+  const tabStops = () => wrapper.findAll('[tabindex="0"]').map(el => [el.attributes('data-row'), el.attributes('data-col')]);
+  expect(tabStops()).toEqual([['-1', '-1']]);
+
+  await wrapper.get('tbody td[data-row="1"][data-col="2"]').trigger('focusin');
+  expect(tabStops()).toEqual([['1', '2']]);
+
+  const scroller = wrapper.get('.virtual-table-scroller').element;
+  scroller.scrollTop = 50000;
+  await wrapper.get('.virtual-table-scroller').trigger('scroll');
+  await flushPromises();
+  expect(wrapper.find('tbody td[data-row="1"]').exists()).toBe(false);
+  expect(tabStops()).toEqual([['-1', '-1']]);
+  wrapper.unmount();
+});
+
 test('shows at most 500,000 rows', async () => {
   const provider = new ArrayTableProvider([{ name: 'a' }], []);
   provider.rowCount = 600000;

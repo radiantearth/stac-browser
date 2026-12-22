@@ -246,6 +246,17 @@ export default {
         .map(item => ({ index: item.index, size: item.size, column: this.columns[item.index] }))
         .filter(col => col.column);
     },
+    focusRendered() {
+      if (this.focusRow === -1) {
+        return this.focusCol === -1 || this.visibleColumns.some(col => col.index === this.focusCol);
+      }
+      const row = this.visibleRows.find(item => item.index === this.focusRow);
+      if (!row) {
+        return false;
+      }
+      // Rows that are loading have a single cell for all columns
+      return !row.cells || this.focusCol === -1 || this.visibleColumns.some(col => col.index === this.focusCol);
+    },
     columnWindow() {
       const last = this.virtualColumns.at(-1);
       return last ? [this.virtualColumns[0].index, last.index + 1] : [0, 0];
@@ -561,6 +572,10 @@ export default {
       }
     },
     tabindex(row, col) {
+      // The table stays reachable with Tab if the focused cell was scrolled out of the rendered cells
+      if (row === -1 && col === -1 && !this.focusRendered) {
+        return 0;
+      }
       return row === this.focusRow && col === this.focusCol ? 0 : -1;
     },
     onFocusin(event) {

@@ -24,24 +24,28 @@ class DelimitedTextReader {
     return [{ id: 'delimiter', value: this.provider?.delimiter ?? null, values: DELIMITERS }];
   }
 
-  async open() {
+  async open({ signal = null } = {}) {
     const tsv = /tab-separated-values/i.test(this.source.data.type || '');
-    await this.openProvider(tsv ? '\t' : null, null);
+    await this.openProvider(tsv ? '\t' : null, null, signal);
     return [{ name: null }];
   }
 
-  async setOption(id, value) {
+  async setOption(id, value, signal = null) {
     if (id === 'delimiter' && value !== this.provider?.delimiter) {
-      await this.openProvider(value, this.provider?.hasHeader ?? null);
+      await this.openProvider(value, this.provider?.hasHeader ?? null, signal);
     }
   }
 
-  async openProvider(delimiter, hasHeader) {
+  // The provider has its own abort controller, as its requests continue after opening
+  async openProvider(delimiter, hasHeader, signal) {
     this.close();
+    if (signal?.aborted) {
+      throw abortError();
+    }
     const { limits, source } = this;
     const provider = new DelimitedTextProvider({
-      openStream: async signal => {
-        const result = await source.streamInParts(limits.partSize, signal, { gunzip: true });
+      openStream: async streamSignal => {
+        const result = await source.streamInParts(limits.partSize, streamSignal, { gunzip: true });
         provider.size = source.size;
         // The whole file is sent at once, so it's read up to the limits right away and the request is stopped
         provider.eager = !result.partial;
@@ -57,6 +61,7 @@ class DelimitedTextReader {
       maxFieldLength: limits.maxFieldLength
     });
     this.provider = provider;
+    signal?.addEventListener('abort', () => provider.close(), { once: true });
     await provider.open();
     if (this.provider !== provider) {
       throw abortError();

@@ -84,6 +84,15 @@ describe('TableViewer with CSV', () => {
     expect(headers(wrapper)).toEqual(['x', 'y']);
   });
 
+  test('requests nothing if closed while the reader loads', async () => {
+    const { wrapper, store } = await mountCsv('a,b\n1,2\n');
+    wrapper.unmount();
+    await new Promise(resolve => {
+      setTimeout(resolve, 50);
+    });
+    expect(store.requests).toEqual([]);
+  });
+
   test('shows a note in the table for files without rows', async () => {
     const { wrapper } = await mountCsv('id,name\n');
     await vi.waitFor(() => expect(wrapper.find('tbody .empty-row').exists()).toBe(true));
