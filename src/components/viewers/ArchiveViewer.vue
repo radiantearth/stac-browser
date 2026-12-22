@@ -4,7 +4,7 @@
       <p class="small text-body-secondary">
         <i18n-t keypath="fileViewer.archive.summary" scope="global" :plural="fileCount">
           <template #count>{{ $n(fileCount) }}</template>
-          <template #size><span v-html="formatFileSize(totalSize)" /></template>
+          <template #size><span v-html="formattedTotalSize" /></template>
         </i18n-t>
         <template v-if="comment"> &middot; {{ comment }}</template>
       </p>
@@ -118,6 +118,9 @@ export default {
     },
     totalSize() {
       return this.files.reduce((sum, entry) => sum + entry.size, 0);
+    },
+    formattedTotalSize() {
+      return this.formatFileSize(this.totalSize);
     },
     directoryFiles() {
       const map = new Map();
