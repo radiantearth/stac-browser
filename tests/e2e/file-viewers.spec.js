@@ -73,6 +73,41 @@ test.describe('File viewers', () => {
     await expect(page.locator(`.actions a[href="${href}"]`)).toHaveCount(0);
   });
 
+  test('links that need headers are downloaded with the headers from the dialog', async ({ page, worker }) => {
+    const href = 'https://stac.example/notes.txt';
+    // Browsers add some headers before the mock server sees them, so the headers are recorded where STAC Browser passes them to fetch
+    await page.addInitScript((href) => {
+      window.requestHeaders = [];
+      const fetch = window.fetch;
+      window.fetch = (input, init) => {
+        const url = input instanceof Request ? input.url : String(input);
+        if (url === href) {
+          const headers = new Headers(input instanceof Request ? input.headers : undefined);
+          new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
+          window.requestHeaders.push(headers.get('x-key'));
+        }
+        return fetch(input, init);
+      };
+    }, href);
+    await configureBrowser(page, { catalogUrl: ROOT_URL });
+    const catalog = new StaticCatalog({ url: ROOT_URL });
+    const item = catalog.addItem({ url: ITEM_URL });
+    item.data.links.push({ rel: 'describedby', href, type: 'text/plain', title: 'Notes', headers: { 'X-Key': 'a' } });
+    await catalog.createServer(worker);
+    await worker.use(serveFile(href, new TextEncoder().encode('Hello')).handler);
+    await page.goto('/item.json');
+    await waitForBrowserReady(page);
+    await page.getByRole('link', { name: 'Notes' }).hover();
+    await page.locator('.link-actions').getByRole('button', { name: 'Show content' }).click();
+    const modal = page.getByRole('dialog');
+
+    await expect(modal.getByText('Hello')).toBeVisible({ timeout: 15000 });
+    const footer = modal.locator('.modal-footer');
+    await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(0);
+    await footer.getByRole('button', { name: 'Download' }).click();
+    await expect.poll(() => page.evaluate(() => window.requestHeaders), { timeout: 15000 }).toEqual(['a', 'a']);
+  });
+
   test('plain text that needs headers keeps the download button', async ({ page, worker }) => {
     const href = 'https://stac.example/notes.txt';
     const modal = await openViewer(page, worker, { href, type: 'text/plain', headers: { 'X-Key': 'a' } }, serveFile(href, new TextEncoder().encode('Hello')).handler);

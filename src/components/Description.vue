@@ -63,7 +63,8 @@ export default {
       let event;
       while ((event = walker.next())) {
         const node = event.node;
-        if (event.entering && (node.type === 'link' || node.type === 'image') && node.destination && !node.destination.startsWith('#')) {
+        // Links within the file (e.g. `#install`) also point to the file, as its headings don't exist in STAC Browser
+        if (event.entering && (node.type === 'link' || node.type === 'image') && node.destination) {
           try {
             const uri = URI(node.destination);
             if (uri.is('relative')) {

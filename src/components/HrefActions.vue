@@ -214,6 +214,14 @@ export default {
       if (this.canDownload) {
         return { text: this.buttonText, opens: this.browserCanOpenFile, attrs: this.downloadProps, on: this.downloadEvents };
       }
+      // Links that need headers or credentials can't be opened with a plain link
+      if (this.useAltDownloadMethod) {
+        const click = event => {
+          event.preventDefault();
+          this.altDownload();
+        };
+        return { text: this.$t('assets.download.generic'), opens: false, attrs: {}, on: { click } };
+      }
       return { text: this.$t('open'), opens: true, attrs: { href: this.href, target: '_blank', rel: 'noopener noreferrer' }, on: {} };
     },
     openInViewer() {
