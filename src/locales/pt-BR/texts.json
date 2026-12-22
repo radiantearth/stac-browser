@@ -16,7 +16,6 @@
       "withSource": "Copiar URL para {source}"
     },
     "currentlyShown": "Este é o recurso que está sendo exibido.",
-    "definition": "",
     "download": {
       "generic": "Download",
       "withSource": "Download de {source}"
@@ -152,15 +151,7 @@
     "noProperties": "Nenhuma propriedade fornecida.",
     "title": "Feição | Feições"
   },
-  "fileViewer": {
-    "empty": "",
-    "error": "",
-    "fallback": "",
-    "truncated": "",
-    "truncatedEnd": "",
-    "truncatedOf": "",
-    "view": ""
-  },
+  "fileViewer": {},
   "fullscreen": {
     "exit": "Sair da tela cheia",
     "exitLabel": "✕",
