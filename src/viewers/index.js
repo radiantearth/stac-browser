@@ -3,13 +3,7 @@ import groups from './groups.js';
 import limits from './limits.js';
 import { isStacMediaType } from 'stac-js/src/mediatypes.js';
 import { stacBrowserNavigatesTo } from '../rels.js';
-
-export function getMediaType(type) {
-  if (typeof type !== 'string') {
-    return null;
-  }
-  return type.split(';')[0].trim().toLowerCase() || null;
-}
+import { getMediaType } from '../mediatypes.js';
 
 function supports(plugin, mediaType) {
   return Boolean(groups[plugin?.group]) && Array.isArray(plugin.mediaTypes)

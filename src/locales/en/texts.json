@@ -153,9 +153,11 @@
     "title": "Feature | Features"
   },
   "fileViewer": {
+    "empty": "The file is empty.",
     "error": "The file can't be shown: {message}",
     "fallback": "You can still open or download the file with the button below.",
     "truncated": "Only the first {size} of the file are shown.",
+    "truncatedEnd": "(Text truncated due to its length)",
     "truncatedOf": "Only the first {size} of {total} are shown.",
     "view": "Show content"
   },

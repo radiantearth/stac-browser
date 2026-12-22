@@ -11,6 +11,12 @@ test('chooses plugins by media type', () => {
   expect(pluginFor('text/markdown')).toBe('Markdown');
   expect(pluginFor('text/plain; charset=utf-8')).toBe('Text');
   expect(pluginFor('Text/Plain')).toBe('Text');
+  expect(pluginFor('Text/Plain; Charset="UTF-8"')).toBe('Text');
+});
+
+test('ignores invalid media types', () => {
+  expect(pluginFor('text/plain;')).toBe(null);
+  expect(pluginFor('text')).toBe(null);
 });
 
 test('every plugin belongs to a group with a viewer', () => {

@@ -23,6 +23,7 @@ describe('TextViewer', () => {
     await vi.waitFor(() => expect(wrapper.find('.file-viewer-text').exists()).toBe(true));
     expect(wrapper.get('.file-viewer-text').text()).toBe('Hello <b>world</b>');
     expect(wrapper.find('b').exists()).toBe(false);
+    expect(wrapper.find('.file-viewer-note').exists()).toBe(false);
   });
 
   test('renders Markdown', async () => {
@@ -38,5 +39,13 @@ describe('TextViewer', () => {
     await vi.waitFor(() => expect(wrapper.find('.file-viewer-text').exists()).toBe(true));
     expect(wrapper.get('.file-viewer-text').text()).toHaveLength(limits.text.maxBytes);
     expect(wrapper.find('.alert-info').exists()).toBe(true);
+    expect(wrapper.get('.file-viewer-note').text()).toBe('fileViewer.truncatedEnd');
+  });
+
+  test('shows a note for empty files', async () => {
+    const { wrapper } = await mount(TextViewer, plugins.Text, '', 'text/plain');
+    await vi.waitFor(() => expect(wrapper.find('.file-viewer-note').exists()).toBe(true));
+    expect(wrapper.get('.file-viewer-note').text()).toBe('fileViewer.empty');
+    expect(wrapper.find('.file-viewer-text').exists()).toBe(false);
   });
 });

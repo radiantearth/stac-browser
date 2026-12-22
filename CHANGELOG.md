@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Downloads with custom headers, header credentials or a request method other than `GET` don't send the media type of the asset and the preferred languages as headers anymore
 - Error messages show the description of STAC API errors instead of the HTTP status code, e.g. when filtering items failed
 - Items of a Collection show a loading indicator while they are filtered or paged
+- Long words and wide images in descriptions don't overflow anymore
+- Files with parameters in the media type, e.g. `text/plain; charset=utf-8`, can be opened in the browser like files without parameters
 - Items without `self` link in filtered or paged lists of a Collection get URLs below the Collection instead of the root of the server
 - Descenders of page titles are not cut off anymore
 - Catalogs that are available in several languages open in the language of the user interface also after selecting them on the start page or switching from another catalog

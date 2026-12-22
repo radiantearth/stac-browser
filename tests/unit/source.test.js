@@ -56,3 +56,12 @@ test('uses the Content-Length of the same origin', async () => {
     vi.unstubAllGlobals();
   }
 });
+
+test('reads the charset of the response, otherwise of the asset', () => {
+  const source = new FileSource(fakeStore(encode('')), { href: 'https://example.com/a.txt', type: 'text/plain; Charset="ISO-8859-1"' });
+  expect(source.getCharset()).toBe('ISO-8859-1');
+  source.contentType = 'text/plain; charset=windows-1252';
+  expect(source.getCharset()).toBe('windows-1252');
+  source.contentType = 'text/plain; charset';
+  expect(source.getCharset()).toBe(null);
+});

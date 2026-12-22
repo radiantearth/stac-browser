@@ -84,6 +84,11 @@ export default {
 
 #stac-browser .styled-description {
   line-height: $line-height-base;
+  overflow-wrap: anywhere;
+
+  img {
+    max-width: 100%;
+  }
 
   h1, h2, h3, h4, h5, h6 {
     color: $secondary;

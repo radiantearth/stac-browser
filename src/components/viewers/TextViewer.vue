@@ -2,8 +2,10 @@
   <div class="text-viewer">
     <ViewerStatus :loading="loading && !content" :error="error" :truncated="truncated" :size="bytes" :total="source.size" />
     <template v-if="content">
-      <Description v-if="content.format === 'markdown'" :description="content.text" :baseUrl="source.url" />
+      <p v-if="!content.text" class="file-viewer-note mb-0">{{ $t('fileViewer.empty') }}</p>
+      <Description v-else-if="content.format === 'markdown'" :description="content.text" :baseUrl="source.url" />
       <div v-else class="file-viewer-text">{{ content.text }}</div>
+      <p v-if="truncated" class="file-viewer-note mt-3 mb-0">{{ $t('fileViewer.truncatedEnd') }}</p>
     </template>
   </div>
 </template>
@@ -31,7 +33,9 @@ export default {
 .file-viewer-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-family: var(--bs-font-monospace);
-  font-size: 0.875rem;
+}
+.file-viewer-note {
+  font-style: italic;
+  color: var(--bs-secondary-color);
 }
 </style>

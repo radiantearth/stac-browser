@@ -1,5 +1,6 @@
 import { getErrorMessage } from '../store/utils.js';
 import { TextStreamReader } from './stream.js';
+import { parseMediaType } from '../mediatypes.js';
 
 export function isAbortError(error) {
   return error?.name === 'AbortError' || error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED';
@@ -82,8 +83,7 @@ export class FileSource {
   }
 
   getCharset() {
-    const match = (this.contentType || this.data.type || '').match(/charset=["']?([\w-]+)/i);
-    return match ? match[1] : null;
+    return parseMediaType(this.contentType || this.data.type)?.parameters.charset ?? null;
   }
 
   /**

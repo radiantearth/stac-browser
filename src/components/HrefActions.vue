@@ -71,7 +71,8 @@ import AuthUtils from './auth/utils';
 import { browserProtocols } from 'stac-js/src/http';
 import { imageMediaTypes, geojsonMediaType, svgMediaType, wozMediaTypes, zarrMediaTypes } from 'stac-js/src/mediatypes';
 import { getGeoZarrSourceOptionsFromAsset, getWebMapLinks } from 'ol-stac/util.js';
-import { getMediaType, getViewer } from '../viewers/index.js';
+import { getViewer } from '../viewers/index.js';
+import { getMediaType } from '../mediatypes.js';
 
 const disableDownloadTypes = [...zarrMediaTypes];
 const mapTypes = imageMediaTypes.concat([geojsonMediaType]).concat(wozMediaTypes);
@@ -300,14 +301,12 @@ export default {
       if (this.data.canBrowserDisplayImage()) {
         return true;
       }
-      else if (typeof this.data?.type === 'string') {
-        switch(this.data.type.toLowerCase()) {
-          case 'text/html':
-          case 'application/xhtml+xml':
-          case 'text/plain':
-          case 'application/pdf':
-            return true;
-        }
+      switch(getMediaType(this.data.type)) {
+        case 'text/html':
+        case 'application/xhtml+xml':
+        case 'text/plain':
+        case 'application/pdf':
+          return true;
       }
       return false;
     },
