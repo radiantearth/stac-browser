@@ -28,10 +28,6 @@ export default {
     baseUrl: {
       type: String,
       default: null
-    },
-    linksInNewTab: {
-      type: Boolean,
-      default: false
     }
   },
   computed: {
@@ -48,16 +44,14 @@ export default {
       // Parse CommonMark
       let reader = new commonmark.Parser();
       let writer = new commonmark.HtmlRenderer({safe: !this.allowHTML, smart: true});
-      if (this.linksInNewTab) {
-        const attrs = writer.attrs;
-        writer.attrs = function(node) {
-          const result = attrs.call(this, node);
-          if (node.type === 'link') {
-            result.push(['target', '_blank'], ['rel', 'noopener noreferrer']);
-          }
-          return result;
-        };
-      }
+      const attrs = writer.attrs;
+      writer.attrs = function(node) {
+        const result = attrs.call(this, node);
+        if (node.type === 'link' && !node.destination?.startsWith('#')) {
+          result.push(['target', '_blank'], ['rel', 'noopener noreferrer']);
+        }
+        return result;
+      };
       let parsed = reader.parse(text);
       if (this.baseUrl) {
         this.resolveUrls(parsed);

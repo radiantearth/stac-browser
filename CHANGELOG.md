@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The language chooser shows both languages if the data is available in several languages and shown in a different language than the user interface, e.g. "English + Nederlands"
 - Short, readable names for more file formats, e.g. Office and OpenDocument files, TSV, Mapbox styles, SLD, Icechunk, HDF, TAR archives and 3D models
 - The CommonMark library is only included once, which reduces the initial download by about 33 KiB (gzip)
+- Links in descriptions open in a new tab, except links within the page
 
 ### Fixed
 

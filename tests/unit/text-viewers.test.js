@@ -20,8 +20,8 @@ function mount(component, plugin, text, type) {
 describe('TextViewer', () => {
   test('shows plain text', async () => {
     const { wrapper } = await mount(TextViewer, plugins.Text, 'Hello <b>world</b>', 'text/plain');
-    await vi.waitFor(() => expect(wrapper.find('pre').exists()).toBe(true));
-    expect(wrapper.get('pre').text()).toBe('Hello <b>world</b>');
+    await vi.waitFor(() => expect(wrapper.find('.file-viewer-text').exists()).toBe(true));
+    expect(wrapper.get('.file-viewer-text').text()).toBe('Hello <b>world</b>');
     expect(wrapper.find('b').exists()).toBe(false);
   });
 
@@ -35,8 +35,8 @@ describe('TextViewer', () => {
   test('stops at the limit', async () => {
     const text = 'x'.repeat(limits.text.maxBytes + 10);
     const { wrapper } = await mount(TextViewer, plugins.Text, text, 'text/plain');
-    await vi.waitFor(() => expect(wrapper.find('pre').exists()).toBe(true));
-    expect(wrapper.get('pre').text()).toHaveLength(limits.text.maxBytes);
+    await vi.waitFor(() => expect(wrapper.find('.file-viewer-text').exists()).toBe(true));
+    expect(wrapper.get('.file-viewer-text').text()).toHaveLength(limits.text.maxBytes);
     expect(wrapper.find('.alert-info').exists()).toBe(true);
   });
 });
