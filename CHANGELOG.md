@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The CommonMark library is only included once, which reduces the initial download by about 33 KiB (gzip)
 - Links in descriptions open in a new tab, except links within the page
 - Notices and error messages appear right away instead of fading in
+- Plain text files get a "Show content" button instead of "Open", the dialog offers to open the whole file
 
 ### Fixed
 
