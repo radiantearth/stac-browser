@@ -10,6 +10,15 @@ function toNumber(value) {
   return Number.isSafeInteger(number) && number >= 0 ? number : null;
 }
 
+// Other origins hide Content-Encoding unless it's exposed, so Content-Length may be the compressed size
+function isSameOrigin(url) {
+  try {
+    return new URL(url, globalThis.location?.href).origin === globalThis.location?.origin;
+  } catch {
+    return false;
+  }
+}
+
 function getHeader(response, name) {
   const headers = response?.headers;
   if (!headers) {
@@ -66,7 +75,7 @@ export class FileSource {
     if (contentType) {
       this.contentType = contentType;
     }
-    if (this.size === null && response.status === 200 && !getHeader(response, 'content-encoding')) {
+    if (this.size === null && response.status === 200 && !getHeader(response, 'content-encoding') && isSameOrigin(this.url)) {
       this.size = toNumber(getHeader(response, 'content-length'));
     }
     return response;

@@ -68,7 +68,7 @@ To support another format, add a plugin with a reader for one of the groups.
 A plugin is an object with the following properties, which is added to the [`viewers.config.js`](../viewers.config.js) file:
 
 - `group` (string): The viewer that shows the data: `text`.
-- `mediaTypes` (array): The supported media types, each as string (compared case-insensitive, without parameters such as `charset`) or as regular expression.
+- `mediaTypes` (array): The supported media types, each as lowercase string without parameters or as regular expression. They are compared with the media type of the file in lowercase and without parameters such as `charset`.
 - `reader` (function): Returns a promise for the reader factory, usually a module with the factory as default export: `() => import('./myReader.js')`.
   The reader is only loaded once a file is opened.
 
