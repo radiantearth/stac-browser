@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, test, vi } from 'vitest';
 import { mountViewer } from './helpers.js';
-import limits from '../../src/viewers/limits.js';
+import limits from '../../src/limits.js';
 
 // Avoids loading the store, which needs the configuration of STAC Browser
 vi.mock('../../src/store/utils.js', () => ({
@@ -34,10 +34,10 @@ describe('TextViewer', () => {
   });
 
   test('stops at the limit', async () => {
-    const text = 'x'.repeat(limits.text.maxBytes + 10);
+    const text = 'x'.repeat(limits.maxWholeFileBytes + 10);
     const { wrapper } = await mount(TextViewer, plugins.Text, text, 'text/plain');
     await vi.waitFor(() => expect(wrapper.find('.file-viewer-text').exists()).toBe(true));
-    expect(wrapper.get('.file-viewer-text').text()).toHaveLength(limits.text.maxBytes);
+    expect(wrapper.get('.file-viewer-text').text()).toHaveLength(limits.maxWholeFileBytes);
     expect(wrapper.find('.alert-info').exists()).toBe(true);
     expect(wrapper.get('.file-viewer-note').text()).toBe('fileViewer.truncatedEnd');
   });

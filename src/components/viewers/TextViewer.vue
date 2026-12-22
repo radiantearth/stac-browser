@@ -14,7 +14,6 @@ import { defineAsyncComponent } from 'vue';
 import FileViewerModal from './FileViewerModal.vue';
 import ViewerMixin from './ViewerMixin';
 import TextContentMixin from './TextContentMixin';
-import limits from '../../viewers/limits.js';
 
 export default {
   name: 'TextViewer',
@@ -25,12 +24,7 @@ export default {
   mixins: [
     ViewerMixin,
     TextContentMixin
-  ],
-  computed: {
-    limits() {
-      return limits.text;
-    }
-  }
+  ]
 };
 </script>
 

@@ -3,7 +3,7 @@ import { TextFileReader } from '../../io/source.js';
 class TextReader extends TextFileReader {
 
   constructor(source, { limits }, format) {
-    super(source, limits);
+    super(source, { maxBytes: limits.maxWholeFileBytes });
     this.format = format;
   }
 

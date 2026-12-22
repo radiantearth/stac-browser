@@ -1,6 +1,7 @@
 import { markRaw } from 'vue';
 import Utils from '../../utils';
 import { FileSource, isAbortError, toUserError } from '../../io/source.js';
+import limits from '../../limits.js';
 
 // Logic of all viewers, see docs/file-viewers.md
 export default {
@@ -25,9 +26,9 @@ export default {
     };
   },
   computed: {
-    // Viewers return their limits, which the readers receive
+    // The limits that the readers receive, viewers can override them
     limits() {
-      return {};
+      return limits;
     },
     filename() {
       return Utils.assetFilename(this.data);

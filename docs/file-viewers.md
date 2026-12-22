@@ -127,8 +127,8 @@ The `ViewerMixin` provides:
 - the props `data` (the asset or link) and `plugin`;
 - `source` (see [The file source](#the-file-source)), `title` and `filename`;
 - `loading` and `error`, which `run(fn)` sets while the async function `fn(signal)` runs;
-- `createReader()`, which creates the reader of the plugin (`plugin.createReader(source, limits)`) with the limits of the viewer;
-- the computed property `limits`, which viewers override to return their limits, see [Limits](#limits).
+- `createReader()`, which creates the reader of the plugin (`plugin.createReader(source, limits)`) with the limits;
+- the computed property `limits` with the limits for the readers, see [Limits](#limits).
 
 All requests are aborted when the dialog is closed.
 
@@ -149,11 +149,6 @@ export default {
   data() {
     return { text: null };
   },
-  computed: {
-    limits() {
-      return { maxBytes: 1024 * 1024 };
-    }
-  },
   created() {
     this.run(async signal => {
       const reader = await this.createReader();
@@ -169,7 +164,7 @@ export default {
 The reader factory is called as `createReader(source, { limits })` and returns a reader for one file:
 
 - `source`: The file, see [The file source](#the-file-source).
-- `limits`: The limits of the viewer, see [Limits](#limits).
+- `limits`: The limits, see [Limits](#limits).
 
 All readers have the method `open({ signal })` to start reading and `close()` to stop all requests and free resources.
 The `signal` is an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that is aborted when the dialog is closed.
@@ -199,5 +194,5 @@ The [`FileSource` class](../src/io/source.js) requests the file through STAC Bro
 
 ### Limits
 
-The limits of the viewers of STAC Browser are defined in [`src/viewers/limits.js`](../src/viewers/limits.js).
-Each viewer returns its limits in the computed property `limits`, the readers receive them.
+The limits for reading files are defined in [`src/limits.js`](../src/limits.js) and apply to all viewers, e.g. `maxWholeFileBytes` for files that are read at once.
+The readers receive them through `createReader()`. A viewer can pass other limits to its readers by overriding the computed property `limits`.
