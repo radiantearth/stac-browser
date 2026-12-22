@@ -10,9 +10,9 @@
         <b-icon-download v-else />
         {{ buttonText }}
       </b-button>
-      <b-button v-if="viewer && !requiresAuth" variant="primary" @click="openViewer">
-        <b-icon-file-earmark-text class="me-1" />
-        {{ $t('fileViewer.view') }}
+      <b-button v-if="viewerPlugin && !requiresAuth" variant="primary" @click="openViewer">
+        <component :is="viewerPlugin.icon" class="me-1" />
+        {{ viewerPlugin.text }}
       </b-button>
       <CopyButton variant="primary" :copyText="href" :title="href">
         {{ copyButtonText }}
@@ -33,8 +33,8 @@
     </b-button-group>
 
     <component
-      :is="viewer.component" v-if="viewerOpened && viewer" v-model="viewerShown"
-      :data="data" :plugin="viewer" :download="viewerDownload" @hidden="viewerOpened = false"
+      :is="viewerPlugin.viewer" v-if="viewerOpened && viewerPlugin" v-model="viewerShown"
+      :data="data" :plugin="viewerPlugin" :download="viewerDownload" @hidden="viewerOpened = false"
     />
 
     <b-popover
@@ -197,7 +197,7 @@ export default {
       return (this.isAsset || this.isWebMapLink)
         && Boolean(this.mapSelection?.isOnMap(this.data) || this.mapSelection?.isSelected(this.data));
     },
-    viewer() {
+    viewerPlugin() {
       if (!this.href || !this.isBrowserProtocol) {
         return null;
       }
@@ -205,7 +205,7 @@ export default {
       if (typeof this.data.method === 'string' && this.data.method.toUpperCase() !== 'GET') {
         return null;
       }
-      return getViewer(this.data, { asset: this.isAsset });
+      return getViewer(this.data, this, { asset: this.isAsset });
     },
     mediaType() {
       return getMediaType(this.data.type);
@@ -218,7 +218,7 @@ export default {
     },
     openInViewer() {
       // Plain text is opened through the viewer, its dialog offers to open the whole file
-      return Boolean(this.viewer) && this.browserCanOpenFile && this.mediaType === 'text/plain';
+      return Boolean(this.viewerPlugin) && this.browserCanOpenFile && this.mediaType === 'text/plain';
     },
     canDownload() {
       return this.isAsset && this.isBrowserProtocol && !disableDownloadTypes.includes(this.data?.type);

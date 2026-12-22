@@ -1,10 +1,12 @@
+// @vitest-environment happy-dom
 import { expect, test } from 'vitest';
 import { getViewer } from '../../src/viewers/index.js';
+import ViewerPlugin from '../../src/viewers/ViewerPlugin.js';
 import plugins from '../../viewers.config.js';
 
 const pluginFor = (type, options = {}, href = 'https://example.com/file') => {
-  const plugin = getViewer({ href, type, ...options.data }, options);
-  return Object.keys(plugins).find(key => plugins[key] === plugin) || null;
+  const plugin = getViewer({ href, type, ...options.data }, null, options);
+  return plugin?.id ?? null;
 };
 
 test('chooses plugins by media type', () => {
@@ -20,16 +22,34 @@ test('ignores invalid media types', () => {
 });
 
 test('every plugin has a viewer and a reader', () => {
-  for (const plugin of Object.values(plugins)) {
-    expect(typeof plugin.component).toBe('object');
-    expect(typeof plugin.reader).toBe('function');
+  for (const Plugin of Object.values(plugins)) {
+    expect(Plugin.prototype).toBeInstanceOf(ViewerPlugin);
+    expect(typeof Plugin.viewer).toBe('object');
+    expect(Plugin.prototype.reader).not.toBe(ViewerPlugin.prototype.reader);
   }
 });
 
 test('ignores plugins without viewer', () => {
-  plugins.Test = { mediaTypes: ['application/x-test'], reader: () => null };
+  plugins.Test = class extends ViewerPlugin {
+    static mediaTypes = ['application/x-test'];
+  };
   try {
-    expect(getViewer({ href: 'https://example.com/file', type: 'application/x-test' })).toBe(null);
+    expect(pluginFor('application/x-test')).toBe(null);
+  } finally {
+    delete plugins.Test;
+  }
+});
+
+test('plugins can decide with other properties of the file', () => {
+  plugins.Test = class extends ViewerPlugin {
+    static viewer = {};
+    get show() {
+      return this.data.roles?.includes('documentation');
+    }
+  };
+  try {
+    expect(pluginFor('application/pdf', { data: { roles: ['documentation'] } })).toBe('Test');
+    expect(pluginFor('application/pdf', { data: { roles: ['data'] } })).toBe(null);
   } finally {
     delete plugins.Test;
   }
@@ -41,11 +61,14 @@ test('ignores file extensions', () => {
 });
 
 test('requires an href', () => {
-  expect(getViewer({ type: 'text/plain' })).toBe(null);
+  expect(getViewer({ type: 'text/plain' }, null)).toBe(null);
 });
 
 test('doesn\'t show links in a viewer that STAC Browser opens itself', () => {
-  plugins.Test = { component: {}, mediaTypes: [/^application\/([^/]+\+)?json$/], reader: () => null };
+  plugins.Test = class extends ViewerPlugin {
+    static mediaTypes = [/^application\/([^/]+\+)?json$/];
+    static viewer = {};
+  };
   try {
     expect(pluginFor('application/json', { asset: false, data: { rel: 'child' } })).toBe(null);
     expect(pluginFor('application/geo+json', { asset: false, data: { rel: 'item' } })).toBe(null);

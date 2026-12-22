@@ -67,24 +67,43 @@ To support another format, add a plugin with a reader for one of the viewers or 
 
 ### Plugin definition
 
-A plugin is an object with the following properties, which is added to the [`viewers.config.js`](../viewers.config.js) file:
+A plugin is a class that extends the [`ViewerPlugin` class](../src/viewers/ViewerPlugin.js), similar to [actions](actions.md#developer-guide).
+It is added to the [`viewers.config.js`](../viewers.config.js) file and implements:
 
-- `component` (component): The viewer that shows the data, see [Viewers](#viewers).
+- `static viewer` (component): The viewer that shows the data, see [Viewers](#viewers).
   It's only loaded once a file is opened: `defineAsyncComponent(() => import('../../components/viewers/TextViewer.vue'))`.
-- `mediaTypes` (array): The supported media types, each as lowercase string without parameters or as regular expression. They are compared with the media type of the file in lowercase and without parameters such as `charset`.
-- `reader` (function): Returns a promise for the reader factory, usually a module with the factory as default export: `() => import('./myReader.js')`.
+- `static mediaTypes` (array): The supported media types, each as lowercase string without parameters or as regular expression.
+  They are compared with the media type of the file in lowercase and without parameters such as `charset`.
+- `reader() : Promise`: Returns a promise for the reader factory, usually a module with the factory as default export: `return import('./myReader.js');`.
   The reader is only loaded once a file is opened.
+
+Optionally, it can override:
+
+- `get show() : boolean`: Whether the plugin shows the file. By default it compares the media type with `mediaTypes`.
+  It can check other properties of the asset or link (`this.data`) and of the parent component (`this.component`), e.g. the roles.
+  Links that STAC Browser opens itself, files without `href` and files that can't be requested in the browser are never shown.
+- `get text() : string`: The label of the button, `Show content` by default.
+- `get icon() : component`: The icon of the button.
+
+The constructor `constructor(data, component, id)` receives the asset or link (`this.data`), the parent Vue component (`this.component`) and the name of the plugin in the configuration file (`this.id`).
 
 Example:
 
 ```js
 import { defineAsyncComponent } from 'vue';
+import ViewerPlugin from '../ViewerPlugin.js';
 
-export default {
-  component: defineAsyncComponent(() => import('../../components/viewers/TextViewer.vue')),
-  mediaTypes: ['text/x-rst'],
-  reader: () => import('./rstReader.js')
-};
+export default class Rst extends ViewerPlugin {
+
+  static mediaTypes = ['text/x-rst'];
+
+  static viewer = defineAsyncComponent(() => import('../../components/viewers/TextViewer.vue'));
+
+  reader() {
+    return import('./rstReader.js');
+  }
+
+}
 ```
 
 ### Viewers
@@ -108,7 +127,7 @@ The `ViewerMixin` provides:
 - the props `data` (the asset or link) and `plugin`;
 - `source` (see [The file source](#the-file-source)), `title` and `filename`;
 - `loading` and `error`, which `run(fn)` sets while the async function `fn(signal)` runs;
-- `createReader()`, which creates the reader of the plugin with the limits of the viewer;
+- `createReader()`, which creates the reader of the plugin (`plugin.createReader(source, limits)`) with the limits of the viewer;
 - the computed property `limits`, which viewers override to return their limits, see [Limits](#limits).
 
 All requests are aborted when the dialog is closed.

@@ -58,8 +58,9 @@ const ModalStub = {
 export async function mountViewer(component, { plugin, bytes, asset = {}, storeOptions = {}, href = 'https://stac.example/file' }) {
   const { mount } = await import('@vue/test-utils');
   const store = fakeStore(bytes, storeOptions);
+  const data = { href, ...asset };
   const wrapper = mount(component, {
-    props: { data: { href, ...asset }, plugin, modelValue: true },
+    props: { data, plugin: new plugin(data, null, plugin.name), modelValue: true },
     global: {
       mocks: { ...viewerMocks, $store: store },
       stubs: { 'i18n-t': true, BModal: ModalStub }

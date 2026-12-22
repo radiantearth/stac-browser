@@ -1,7 +1,6 @@
 import { markRaw } from 'vue';
 import Utils from '../../utils';
 import { FileSource, isAbortError, toUserError } from '../../viewers/source.js';
-import { createReader } from '../../viewers/index.js';
 
 // Logic of all viewers, see docs/file-viewers.md
 export default {
@@ -44,7 +43,7 @@ export default {
   methods: {
     async createReader() {
       this.reader?.close();
-      const reader = markRaw(await createReader(this.plugin, this.source, this.limits));
+      const reader = markRaw(await this.plugin.createReader(this.source, this.limits));
       if (this.abortController.signal.aborted) {
         reader.close();
       }
