@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { getViewer, getViewerComponent } from '../../src/viewers/index.js';
+import { getViewer } from '../../src/viewers/index.js';
 import plugins from '../../viewers.config.js';
 
 const pluginFor = (type, options = {}, href = 'https://example.com/file') => {
@@ -19,17 +19,15 @@ test('ignores invalid media types', () => {
   expect(pluginFor('text')).toBe(null);
 });
 
-test('every plugin belongs to a group with a viewer', () => {
-  const groups = Object.values(plugins).map(plugin => plugin.group);
-  expect(new Set(groups)).toEqual(new Set(['text']));
+test('every plugin has a viewer and a reader', () => {
   for (const plugin of Object.values(plugins)) {
-    expect(typeof getViewerComponent(plugin)).toBe('function');
+    expect(typeof plugin.component).toBe('object');
     expect(typeof plugin.reader).toBe('function');
   }
 });
 
-test('ignores plugins of unknown groups', () => {
-  plugins.Test = { group: 'unknown', mediaTypes: ['application/x-test'], reader: () => null };
+test('ignores plugins without viewer', () => {
+  plugins.Test = { mediaTypes: ['application/x-test'], reader: () => null };
   try {
     expect(getViewer({ href: 'https://example.com/file', type: 'application/x-test' })).toBe(null);
   } finally {
@@ -47,7 +45,7 @@ test('requires an href', () => {
 });
 
 test('doesn\'t show links in a viewer that STAC Browser opens itself', () => {
-  plugins.Test = { group: 'text', mediaTypes: [/^application\/([^/]+\+)?json$/], reader: () => null };
+  plugins.Test = { component: {}, mediaTypes: [/^application\/([^/]+\+)?json$/], reader: () => null };
   try {
     expect(pluginFor('application/json', { asset: false, data: { rel: 'child' } })).toBe(null);
     expect(pluginFor('application/geo+json', { asset: false, data: { rel: 'item' } })).toBe(null);

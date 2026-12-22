@@ -1,12 +1,10 @@
 import plugins from '../../viewers.config.js';
-import groups from './groups.js';
-import limits from './limits.js';
 import { isStacMediaType } from 'stac-js/src/mediatypes.js';
 import { stacBrowserNavigatesTo } from '../rels.js';
 import { getMediaType } from '../mediatypes.js';
 
 function supports(plugin, mediaType) {
-  return Boolean(groups[plugin?.group]) && Array.isArray(plugin.mediaTypes)
+  return Boolean(plugin?.component) && Array.isArray(plugin.mediaTypes)
     && plugin.mediaTypes.some(type => type instanceof RegExp ? type.test(mediaType) : type === mediaType);
 }
 
@@ -25,16 +23,8 @@ export function getViewer(data, { asset = true } = {}) {
   return Object.values(plugins).find(plugin => supports(plugin, mediaType)) || null;
 }
 
-export function getViewerComponent(plugin) {
-  return groups[plugin.group];
-}
-
-export function getLimits(group) {
-  return limits[group];
-}
-
-export async function createReader(plugin, source) {
+export async function createReader(plugin, source, limits) {
   const loaded = await plugin.reader();
   const factory = typeof loaded === 'function' ? loaded : loaded.default;
-  return factory(source, { limits: getLimits(plugin.group) });
+  return factory(source, { limits });
 }

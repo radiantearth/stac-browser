@@ -1,5 +1,7 @@
+import { defineAsyncComponent } from 'vue';
+
 export default {
-  group: 'text',
+  component: defineAsyncComponent(() => import('../../components/viewers/TextViewer.vue')),
   mediaTypes: ['text/plain'],
   reader: () => import('../readers/text.js')
 };

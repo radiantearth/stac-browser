@@ -8,6 +8,7 @@ Assets and links with a supported media type get a `Show content` button, which 
   - [Configuration File](#configuration-file)
 - [Developer Guide](#developer-guide)
   - [Plugin definition](#plugin-definition)
+  - [Viewers](#viewers)
   - [Readers](#readers)
     - [Text readers](#text-readers)
   - [The file source](#the-file-source)
@@ -60,14 +61,16 @@ Save the file and rebuild / restart STAC Browser.
 
 ## Developer Guide
 
-The viewers are split into a generic viewer per group (the user interface) and format plugins that read the files.
-To support another format, add a plugin with a reader for one of the groups.
+The viewers are split into viewer components (the user interface) and format plugins that read the files.
+Several plugins can use the same viewer, e.g. Markdown and plain text files are both shown by the text viewer.
+To support another format, add a plugin with a reader for one of the viewers or with your own viewer.
 
 ### Plugin definition
 
 A plugin is an object with the following properties, which is added to the [`viewers.config.js`](../viewers.config.js) file:
 
-- `group` (string): The viewer that shows the data: `text`.
+- `component` (component): The viewer that shows the data, see [Viewers](#viewers).
+  It's only loaded once a file is opened: `defineAsyncComponent(() => import('../../components/viewers/TextViewer.vue'))`.
 - `mediaTypes` (array): The supported media types, each as lowercase string without parameters or as regular expression. They are compared with the media type of the file in lowercase and without parameters such as `charset`.
 - `reader` (function): Returns a promise for the reader factory, usually a module with the factory as default export: `() => import('./myReader.js')`.
   The reader is only loaded once a file is opened.
@@ -75,11 +78,71 @@ A plugin is an object with the following properties, which is added to the [`vie
 Example:
 
 ```js
+import { defineAsyncComponent } from 'vue';
+
 export default {
-  group: 'text',
+  component: defineAsyncComponent(() => import('../../components/viewers/TextViewer.vue')),
   mediaTypes: ['text/x-rst'],
   reader: () => import('./rstReader.js')
 };
+```
+
+### Viewers
+
+A viewer is a Vue component that shows the file in a dialog.
+It uses [`FileViewerModal`](../src/components/viewers/FileViewerModal.vue) as root element and the [`ViewerMixin`](../src/components/viewers/ViewerMixin.js) for loading the file.
+
+`FileViewerModal` shows the dialog with the status above the content and the buttons to download or open the file and to close the dialog in the footer.
+STAC Browser passes `v-model` and the prop `download` to the viewer, which passes them on to its root element automatically. The viewer sets:
+
+- `title` (string): The title of the dialog.
+- `loading` (boolean): Shows a loading indicator.
+- `error` (string): Shows an error message.
+- `truncated` (boolean), `size` (number) and `total` (number): Shows that only the first `size` bytes of the file are shown, and the file size `total` if known.
+- `downloadLabel` (string): Replaces the label of the button that downloads the whole file, e.g. if the viewer also downloads parts of the file.
+
+The default slot contains the content, the slot `actions` contains buttons of the viewer for the footer.
+
+The `ViewerMixin` provides:
+
+- the props `data` (the asset or link) and `plugin`;
+- `source` (see [The file source](#the-file-source)), `title` and `filename`;
+- `loading` and `error`, which `run(fn)` sets while the async function `fn(signal)` runs;
+- `createReader()`, which creates the reader of the plugin with the limits of the viewer;
+- the computed property `limits`, which viewers override to return their limits, see [Limits](#limits).
+
+All requests are aborted when the dialog is closed.
+
+```vue
+<template>
+  <FileViewerModal :title="title" :loading="loading" :error="error">
+    <div v-if="text">{{ text }}</div>
+  </FileViewerModal>
+</template>
+
+<script>
+import FileViewerModal from './FileViewerModal.vue';
+import ViewerMixin from './ViewerMixin';
+
+export default {
+  components: { FileViewerModal },
+  mixins: [ViewerMixin],
+  data() {
+    return { text: null };
+  },
+  computed: {
+    limits() {
+      return { maxBytes: 1024 * 1024 };
+    }
+  },
+  created() {
+    this.run(async signal => {
+      const reader = await this.createReader();
+      this.text = (await reader.open({ signal })).text;
+    });
+  }
+};
+</script>
 ```
 
 ### Readers
@@ -87,7 +150,7 @@ export default {
 The reader factory is called as `createReader(source, { limits })` and returns a reader for one file:
 
 - `source`: The file, see [The file source](#the-file-source).
-- `limits`: The limits of the group, see [Limits](#limits).
+- `limits`: The limits of the viewer, see [Limits](#limits).
 
 All readers have the method `open({ signal })` to start reading and `close()` to stop all requests and free resources.
 The `signal` is an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that is aborted when the dialog is closed.
@@ -117,4 +180,5 @@ The [`FileSource` class](../src/viewers/source.js) requests the file through STA
 
 ### Limits
 
-The limits of all viewer groups are defined in [`src/viewers/limits.js`](../src/viewers/limits.js).
+The limits of the viewers of STAC Browser are defined in [`src/viewers/limits.js`](../src/viewers/limits.js).
+Each viewer returns its limits in the computed property `limits`, the readers receive them.

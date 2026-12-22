@@ -32,18 +32,10 @@
       </b-button>
     </b-button-group>
 
-    <FileViewerModal v-if="viewerOpened" v-model="viewerShown" :data="data" :plugin="viewer">
-      <template #actions>
-        <b-button v-if="canDownload" variant="primary" v-bind="downloadProps" v-on="downloadEvents">
-          <b-icon-box-arrow-up-right v-if="browserCanOpenFile" />
-          <b-icon-download v-else />
-          {{ buttonText }}
-        </b-button>
-        <b-button v-else variant="primary" :href="href" target="_blank" rel="noopener noreferrer">
-          <b-icon-box-arrow-up-right /> {{ $t('open') }}
-        </b-button>
-      </template>
-    </FileViewerModal>
+    <component
+      :is="viewer.component" v-if="viewerOpened && viewer" v-model="viewerShown"
+      :data="data" :plugin="viewer" :download="viewerDownload" @hidden="viewerOpened = false"
+    />
 
     <b-popover
       v-if="auth.length > 1" click focus
@@ -85,7 +77,6 @@ export default {
     AuthSchemeItem: defineAsyncComponent(() => import('./AuthSchemeItem.vue')),
     BPopover: defineAsyncComponent(() => import('bootstrap-vue-next').then(m => m.BPopover)),
     CopyButton: defineAsyncComponent(() => import('./CopyButton.vue')),
-    FileViewerModal: defineAsyncComponent(() => import('./viewers/FileViewerModal.vue')),
     Description,
   },
   inject: {
@@ -218,6 +209,12 @@ export default {
     },
     mediaType() {
       return getMediaType(this.data.type);
+    },
+    viewerDownload() {
+      if (this.canDownload) {
+        return { text: this.buttonText, opens: this.browserCanOpenFile, attrs: this.downloadProps, on: this.downloadEvents };
+      }
+      return { text: this.$t('open'), opens: true, attrs: { href: this.href, target: '_blank', rel: 'noopener noreferrer' }, on: {} };
     },
     openInViewer() {
       // Plain text is opened through the viewer, its dialog offers to open the whole file

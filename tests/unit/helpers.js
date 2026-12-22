@@ -1,3 +1,5 @@
+import { h } from 'vue';
+
 // Fake of the store that answers the requests of FileSource like a server, optionally with range support
 // and without exposing the file size (e.g. due to CORS)
 export function fakeStore(bytes, { ranges = true, failRanges = false, exposeSize = true } = {}) {
@@ -45,18 +47,23 @@ export const viewerMocks = {
   $store: { state: {} }
 };
 
-// Mounts a viewer of a group for a file that the fake store serves
+// Renders the content and the footer of the dialog without opening it
+const ModalStub = {
+  setup(props, { slots }) {
+    return () => h('div', [slots.default?.(), slots.footer?.({ close() {} })]);
+  }
+};
+
+// Mounts a viewer for a file that the fake store serves
 export async function mountViewer(component, { plugin, bytes, asset = {}, storeOptions = {}, href = 'https://stac.example/file' }) {
   const { mount } = await import('@vue/test-utils');
-  const { FileSource } = await import('../../src/viewers/source.js');
   const store = fakeStore(bytes, storeOptions);
-  const source = new FileSource(store, { href, ...asset });
   const wrapper = mount(component, {
-    props: { source, plugin, filename: href.split('/').pop() },
+    props: { data: { href, ...asset }, plugin, modelValue: true },
     global: {
-      mocks: viewerMocks,
-      stubs: { 'i18n-t': true }
+      mocks: { ...viewerMocks, $store: store },
+      stubs: { 'i18n-t': true, BModal: ModalStub }
     }
   });
-  return { wrapper, store, source };
+  return { wrapper, store, source: wrapper.vm.source };
 }

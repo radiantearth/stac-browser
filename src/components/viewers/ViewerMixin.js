@@ -1,37 +1,40 @@
 import { markRaw } from 'vue';
-import { isAbortError, toUserError } from '../../viewers/source.js';
-import { createReader, getLimits } from '../../viewers/index.js';
+import Utils from '../../utils';
+import { FileSource, isAbortError, toUserError } from '../../viewers/source.js';
+import { createReader } from '../../viewers/index.js';
 
+// Logic of all viewers, see docs/file-viewers.md
 export default {
   props: {
-    source: {
+    // The asset or link
+    data: {
       type: Object,
       required: true
     },
     plugin: {
       type: Object,
       required: true
-    },
-    filename: {
-      type: String,
-      required: true
-    },
-    // Selector of the element in the footer of the dialog for actions of the viewer
-    actionsTarget: {
-      type: String,
-      default: null
     }
   },
   data() {
     return {
+      // A new source for each opening, as it caches the size
+      source: markRaw(new FileSource(this.$store, this.data)),
       loading: false,
       error: null,
       abortController: markRaw(new AbortController())
     };
   },
   computed: {
+    // Viewers return their limits, which the readers receive
     limits() {
-      return getLimits(this.plugin.group);
+      return {};
+    },
+    filename() {
+      return Utils.assetFilename(this.data);
+    },
+    title() {
+      return this.data.title || this.filename;
     }
   },
   beforeUnmount() {
@@ -41,7 +44,7 @@ export default {
   methods: {
     async createReader() {
       this.reader?.close();
-      const reader = markRaw(await createReader(this.plugin, this.source));
+      const reader = markRaw(await createReader(this.plugin, this.source, this.limits));
       if (this.abortController.signal.aborted) {
         reader.close();
       }

@@ -1,63 +1,108 @@
 <template>
   <b-modal
     :model-value="modelValue" size="xl" scrollable teleport-to="#stac-browser"
-    :title="title" class="file-viewer-modal" @update:model-value="$emit('update:modelValue', $event)"
+    :title="title" class="file-viewer-modal"
+    @update:model-value="$emit('update:modelValue', $event)" @hidden="$emit('hidden')"
   >
-    <component :is="viewerComponent" v-if="modelValue && viewerComponent" :source="source" :plugin="plugin" :filename="filename" :actionsTarget="`#${actionsId}`" />
+    <div class="viewer-status">
+      <p v-if="loading" class="text-body-secondary">
+        <b-spinner small class="me-1" /> {{ $t('loading') }}
+      </p>
+      <b-alert v-if="error" variant="danger" show>
+        {{ error }}
+        {{ $t('fileViewer.fallback') }}
+      </b-alert>
+      <b-alert v-else-if="truncated" variant="info" show>
+        <i18n-t v-if="total" keypath="fileViewer.truncatedOf" scope="global" tag="span">
+          <template #size><span v-html="formattedSize" /></template>
+          <template #total><span v-html="formattedTotal" /></template>
+        </i18n-t>
+        <i18n-t v-else keypath="fileViewer.truncated" scope="global" tag="span">
+          <template #size><span v-html="formattedSize" /></template>
+        </i18n-t>
+        {{ $t('fileViewer.fallback') }}
+      </b-alert>
+    </div>
+    <slot />
     <template #footer="{ close }">
-      <div :id="actionsId" class="file-viewer-actions me-auto" />
-      <slot name="actions" />
+      <div class="file-viewer-actions me-auto">
+        <slot name="actions" />
+      </div>
+      <b-button v-if="download" variant="primary" v-bind="download.attrs" v-on="download.on">
+        <b-icon-box-arrow-up-right v-if="download.opens" />
+        <b-icon-download v-else />
+        {{ downloadText }}
+      </b-button>
       <b-button variant="secondary" @click="close()">{{ $t('close') }}</b-button>
     </template>
   </b-modal>
 </template>
 
 <script>
-import { defineAsyncComponent, markRaw } from 'vue';
-import Utils from '../../utils';
-import { FileSource } from '../../viewers/source.js';
-import { getViewerComponent } from '../../viewers/index.js';
+import { defineAsyncComponent } from 'vue';
+import { formatFileSize } from '@radiantearth/stac-fields/formatters';
+import StacFieldsMixin from '../StacFieldsMixin';
 
-let id = 0;
-
+// The dialog of all viewers, which use it as root element, see docs/file-viewers.md
 export default {
   name: 'FileViewerModal',
   components: {
     BModal: defineAsyncComponent(() => import('bootstrap-vue-next').then(m => m.BModal))
   },
+  mixins: [
+    StacFieldsMixin({ formatFileSize })
+  ],
   props: {
     modelValue: {
       type: Boolean,
       default: false
     },
-    data: {
-      type: Object,
+    title: {
+      type: String,
       required: true
     },
-    plugin: {
+    loading: {
+      type: Boolean,
+      default: false
+    },
+    error: {
+      type: String,
+      default: null
+    },
+    // Whether only the first `size` bytes of the file (`total` bytes if known) are shown
+    truncated: {
+      type: Boolean,
+      default: false
+    },
+    size: {
+      type: Number,
+      default: 0
+    },
+    total: {
+      type: Number,
+      default: null
+    },
+    // The button to download or open the whole file: `{ text, opens, attrs, on }`, passed through by the viewer
+    download: {
       type: Object,
-      required: true
+      default: null
+    },
+    // Label of the download button set by the viewer, e.g. if the viewer also downloads parts of the file
+    downloadLabel: {
+      type: String,
+      default: null
     }
   },
-  emits: ['update:modelValue'],
-  data() {
-    return {
-      actionsId: `file-viewer-actions-${id++}`
-    };
-  },
+  emits: ['update:modelValue', 'hidden'],
   computed: {
-    filename() {
-      return Utils.assetFilename(this.data);
+    formattedSize() {
+      return this.formatFileSize(this.size);
     },
-    title() {
-      return this.data.title || this.filename;
+    formattedTotal() {
+      return this.formatFileSize(this.total);
     },
-    viewerComponent() {
-      return markRaw(defineAsyncComponent(getViewerComponent(this.plugin)));
-    },
-    source() {
-      // A new source for each opening, as it caches the size
-      return this.modelValue ? markRaw(new FileSource(this.$store, this.data)) : null;
+    downloadText() {
+      return !this.download.opens && this.downloadLabel ? this.downloadLabel : this.download.text;
     }
   }
 };
