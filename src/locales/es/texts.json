@@ -152,15 +152,7 @@
     "noProperties": "No se enviaron propiedades.",
     "title": "Elemento | Elementos"
   },
-  "fileViewer": {
-    "empty": "",
-    "error": "",
-    "fallback": "",
-    "truncated": "",
-    "truncatedEnd": "",
-    "truncatedOf": "",
-    "view": ""
-  },
+  "fileViewer": {},
   "fullscreen": {
     "exit": "Salir de pantalla completa",
     "exitLabel": "✕",

@@ -152,15 +152,7 @@
     "noProperties": "Geen eigenschappen opgegeven.",
     "title": "Feature | Features"
   },
-  "fileViewer": {
-    "empty": "",
-    "error": "",
-    "fallback": "",
-    "truncated": "",
-    "truncatedEnd": "",
-    "truncatedOf": "",
-    "view": ""
-  },
+  "fileViewer": {},
   "fullscreen": {
     "exit": "Volledig scherm sluiten",
     "exitLabel": "✕",
