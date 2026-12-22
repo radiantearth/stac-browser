@@ -8,7 +8,7 @@ export default class XLSX extends ViewerPlugin {
   static viewer = defineAsyncComponent(() => import('../components/viewers/TableViewer.vue'));
 
   reader() {
-    return import('./readers/xlsx.js');
+    return import('./readers/XLSX.js');
   }
 
 }

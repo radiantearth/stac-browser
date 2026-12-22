@@ -8,7 +8,7 @@ export default class CSV extends ViewerPlugin {
   static viewer = defineAsyncComponent(() => import('../components/viewers/TableViewer.vue'));
 
   reader() {
-    return import('./readers/csv.js');
+    return import('./readers/CSV.js');
   }
 
 }

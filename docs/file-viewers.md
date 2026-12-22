@@ -215,7 +215,7 @@ The texts of the options are `fileViewer.table.options.<id>.label` and `fileView
 ```
 
 `open()` returns `{ text, bytes, truncated }`: the text, the number of bytes read and whether the limit was reached.
-The [`TextFileReader` class](../src/io/source.js) reads the text with a single request, see the [text reader](../src/viewers/readers/text.js).
+The [`TextFileReader` class](../src/io/source.js) reads the text with a single request, see the [text reader](../src/viewers/readers/Text.js).
 
 ### The file source
 
