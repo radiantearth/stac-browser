@@ -162,6 +162,7 @@
     "fallback": "You can still open or download the file with the button below.",
     "table": {
       "filterLoaded": "Only the rows loaded so far are filtered.",
+      "emptySheet": "The sheet is empty.",
       "header": "First row contains column names",
       "options": {
         "delimiter": {

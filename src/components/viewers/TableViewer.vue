@@ -1,9 +1,9 @@
 <template>
   <FileViewerModal
-    :title="title" :loading="loading" :error="error" :empty="empty"
+    :title="title" :loading="loading" :error="error" :empty="emptyFile"
     :truncated="truncatedBytes" :notes="notes" :size="bytesRead" :total="source.size"
   >
-    <template v-if="provider && !error && !empty">
+    <template v-if="provider && !error && !emptyFile">
       <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
         <label v-if="sheets.length > 1" class="d-flex align-items-center gap-2 mb-0">
           {{ $t('fileViewer.table.sheet') }}
@@ -11,7 +11,7 @@
             <option v-for="(sheet, i) in sheets" :key="i" :value="i">{{ sheet.name }}</option>
           </select>
         </label>
-        <b-form-checkbox v-if="hasHeader !== null" :model-value="hasHeader" @update:model-value="setHeader">
+        <b-form-checkbox v-if="hasHeader !== null && !empty" :model-value="hasHeader" @update:model-value="setHeader">
           {{ $t('fileViewer.table.header') }}
         </b-form-checkbox>
         <label v-for="option in options" :key="option.id" class="d-flex align-items-center gap-2 mb-0">
@@ -23,7 +23,8 @@
           </select>
         </label>
       </div>
-      <DataTable :provider="provider" :label="filename" :filterLabel="$t('filter')" :emptyText="$t('fileViewer.empty')" />
+      <p v-if="empty" class="fst-italic text-body-secondary mb-0">{{ $t('fileViewer.table.emptySheet') }}</p>
+      <DataTable v-else :provider="provider" :label="filename" :filterLabel="$t('filter')" :emptyText="$t('fileViewer.empty')" />
     </template>
   </FileViewerModal>
 </template>
@@ -60,6 +61,10 @@ export default {
     };
   },
   computed: {
+    // Workbooks with other sheets keep the sheet selection
+    emptyFile() {
+      return this.empty && this.sheets.length <= 1;
+    },
     notes() {
       const notes = [];
       if (this.truncatedRows) {

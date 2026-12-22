@@ -118,6 +118,16 @@ describe('TableViewer with XLSX', () => {
   beforeAll(() => I18N.setLocales(['en-US']));
   afterAll(() => I18N.setLocales([]));
 
+  test('keeps the sheet selection for empty sheets', async () => {
+    const bytes = new Uint8Array(readFileSync('tests/fixtures/files/empty-sheet.xlsx'));
+    const { wrapper } = await mountViewer(TableViewer, { plugin: Xlsx, bytes, asset: { type: XLSX_TYPE }, href: 'https://stac.example/data.xlsx' });
+    await vi.waitFor(() => expect(wrapper.text()).toContain('fileViewer.table.emptySheet'));
+    expect(wrapper.find('.file-viewer-empty').exists()).toBe(false);
+    expect(wrapper.find('table').exists()).toBe(false);
+    await select(wrapper, 'fileViewer.table.sheet').setValue('1');
+    await vi.waitFor(() => expect(headers(wrapper)).toEqual(['id', 'name', 'date', 'time', 'active', 'value', 'double']));
+  });
+
   test('shows the sheets as table', async () => {
     const { wrapper, store } = await mountXlsx({ 'file:size': XLSX.length });
     await vi.waitFor(() => expect(cells(wrapper)).not.toHaveLength(0));

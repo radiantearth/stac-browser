@@ -8,6 +8,8 @@ const ROW_REF = /\sr=["'](\d+)["']/;
 const CELL_REF = /\sr=["']([A-Z]+)(\d+)["']/;
 // References that the patterns can't read (e.g. with spaces or character references) could hide the size
 const ANY_REF = /\sr\s*=/;
+// Attributes that don't match end early, e.g. at a ">" in a quoted value, and could hide the reference
+const ATTRIBUTES = /^(?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*$/;
 const MAX_TAG_LENGTH = 4096;
 // read-excel-file returns times without a date on this day
 const TIME_ONLY_DATE = '1899-12-31';
@@ -64,6 +66,9 @@ export async function scanCellRange(stream, maxBytes) {
       for (let match = CELL_TAG.exec(text); match; match = CELL_TAG.exec(text)) {
         end = CELL_TAG.lastIndex;
         const attributes = match[2] || '';
+        if (!ATTRIBUTES.test(attributes)) {
+          throw new XlsxError('invalid');
+        }
         if (match[1] === 'row') {
           const ref = attributes.match(ROW_REF);
           if (!ref && ANY_REF.test(attributes)) {
@@ -89,9 +94,13 @@ export async function scanCellRange(stream, maxBytes) {
           columns = Math.max(columns, col);
         }
       }
-      // Keeps an incomplete tag at the end for the next chunk
+      // Keeps an incomplete tag at the end for the next chunk, overlong tags could hide cells
       const open = text.lastIndexOf('<');
-      text = open >= end && text.indexOf('>', open) < 0 && text.length - open <= MAX_TAG_LENGTH ? text.slice(open) : '';
+      const incomplete = open >= end && text.indexOf('>', open) < 0;
+      if (incomplete && text.length - open > MAX_TAG_LENGTH) {
+        throw new XlsxError('invalid');
+      }
+      text = incomplete ? text.slice(open) : '';
     }
   } finally {
     reader.cancel().catch(() => {});

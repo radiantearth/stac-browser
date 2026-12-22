@@ -87,8 +87,13 @@ test('finds the last row and column with content in any chunk size', async () =>
 });
 
 test('rejects cell references that it cannot read', async () => {
-  for (const xml of ['<row r = "1048576"><c><v>1</v></c></row>', '<row><c r = "XFD1048576"><v>1</v></c></row>', '<row><c r="XFD&#49;048576"><v>1</v></c></row>']) {
+  for (const xml of ['<row r = "1048576"><c><v>1</v></c></row>', '<row><c r = "XFD1048576"><v>1</v></c></row>', '<row><c r="XFD&#49;048576"><v>1</v></c></row>', '<row><c x=">" r="XFD1048576"><v>1</v></c></row>']) {
     // eslint-disable-next-line no-await-in-loop
     await expect(scanCellRange(textStream(xml, 7), Infinity), xml).rejects.toMatchObject({ code: 'invalid' });
   }
+});
+
+test('rejects tags that are too long to check', async () => {
+  const xml = `<row><c${' '.repeat(6000)}r="XFD1048576"><v>1</v></c></row>`;
+  await expect(scanCellRange(textStream(xml, 512), Infinity)).rejects.toMatchObject({ code: 'invalid' });
 });

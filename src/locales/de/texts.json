@@ -162,6 +162,7 @@
     "fallback": "Du kannst die Datei trotzdem über den Button unten öffnen oder herunterladen.",
     "table": {
       "filterLoaded": "Nur die bisher geladenen Zeilen werden gefiltert.",
+      "emptySheet": "Das Tabellenblatt ist leer.",
       "header": "Erste Zeile enthält die Spaltennamen",
       "options": {
         "delimiter": {
