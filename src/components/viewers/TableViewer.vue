@@ -17,7 +17,9 @@
         <label v-for="option in options" :key="option.id" class="d-flex align-items-center gap-2 mb-0">
           {{ $t(`fileViewer.table.options.${option.id}.label`) }}
           <select class="form-select form-select-sm w-auto" :value="option.value" @change="setOption(option.id, $event.target.value)">
-            <option v-for="item in option.values" :key="item.label" :value="item.value">{{ $t(`fileViewer.table.options.${option.id}.${item.label}`) }}</option>
+            <option v-for="item in option.values" :key="item.label" :value="item.value">
+              {{ $t(`fileViewer.table.options.${option.id}.${item.label}`) }}<template v-if="item.value.trim()">: {{ item.value }}</template>
+            </option>
           </select>
         </label>
       </div>

@@ -165,10 +165,10 @@
       "header": "First row contains column names",
       "options": {
         "delimiter": {
-          "comma": "Comma (,)",
+          "comma": "Comma",
           "label": "Delimiter",
-          "pipe": "Pipe (|)",
-          "semicolon": "Semicolon (;)",
+          "pipe": "Pipe",
+          "semicolon": "Semicolon",
           "tab": "Tab"
         }
       },

@@ -61,6 +61,7 @@ test.describe('File viewers', () => {
     await expect(grid.getByRole('columnheader', { name: 'name' })).toBeVisible();
     await expect(grid.getByRole('gridcell', { name: 'Doe; John' })).toBeVisible();
     await expect(modal.getByRole('combobox', { name: /delimiter/i })).toHaveValue(';');
+    await expect(modal.getByRole('combobox', { name: /delimiter/i }).locator('option')).toHaveText(['Comma: ,', 'Semicolon: ;', 'Tab', 'Pipe: |']);
 
     await expect(modal.locator('.spinner-border')).toHaveCount(0);
     await expect(modal).toContainText('2 rows');

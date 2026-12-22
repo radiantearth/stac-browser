@@ -165,10 +165,10 @@
       "header": "Erste Zeile enthält die Spaltennamen",
       "options": {
         "delimiter": {
-          "comma": "Komma (,)",
+          "comma": "Komma",
           "label": "Trennzeichen",
-          "pipe": "Senkrechter Strich (|)",
-          "semicolon": "Semikolon (;)",
+          "pipe": "Senkrechter Strich",
+          "semicolon": "Semikolon",
           "tab": "Tabulator"
         }
       },
