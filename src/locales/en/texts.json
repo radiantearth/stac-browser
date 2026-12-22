@@ -165,16 +165,17 @@
       "header": "First row contains column names",
       "options": {
         "delimiter": {
-          "comma": "Comma",
+          "comma": "Comma (,)",
           "label": "Delimiter",
-          "pipe": "Vertical bar",
-          "semicolon": "Semicolon",
+          "pipe": "Pipe (|)",
+          "semicolon": "Semicolon (;)",
           "tab": "Tab"
         }
       },
       "sheet": "Sheet",
       "truncatedColumns": "Only the first {count} columns are shown.",
-      "truncatedFields": "Long values are cut off."
+      "truncatedFields": "Long values are cut off.",
+      "truncatedRows": "At most {count} cells (rows × columns) are shown."
     },
     "truncated": "Only the first {size} of the file are shown.",
     "truncatedEnd": "(Text truncated due to its length)",

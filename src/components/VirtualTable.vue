@@ -73,6 +73,9 @@
           <tr v-if="bottomSpace > 0" aria-hidden="true" class="spacer">
             <td :colspan="renderedColumns" :style="{ height: `${bottomSpace}px` }" />
           </tr>
+          <tr v-if="emptyText && complete && shownRowCount === 0" class="empty-row">
+            <td :colspan="renderedColumns" class="fst-italic text-body-secondary">{{ emptyText }}</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -137,6 +140,11 @@ export default {
     prefixWidth: {
       type: String,
       default: '2.5rem'
+    },
+    // Shown in the table if it has no rows
+    emptyText: {
+      type: String,
+      default: null
     }
   },
   setup() { // eslint-disable-line vue/component-api-style
@@ -512,6 +520,8 @@ export default {
         return Math.round((Math.min(max, Math.max(4, chars)) + 1) * this.charWidth + this.cellPadding);
       });
       this.columnVirtualizer.measure();
+      // Without the column widths, the row numbers can fill the whole table, so they're measured again
+      this.$nextTick(() => this.measureOffset());
     },
     measureText() {
       const probe = document.createElement('span');

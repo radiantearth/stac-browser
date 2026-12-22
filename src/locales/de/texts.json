@@ -165,16 +165,17 @@
       "header": "Erste Zeile enthält die Spaltennamen",
       "options": {
         "delimiter": {
-          "comma": "Komma",
+          "comma": "Komma (,)",
           "label": "Trennzeichen",
-          "pipe": "Senkrechter Strich",
-          "semicolon": "Semikolon",
+          "pipe": "Senkrechter Strich (|)",
+          "semicolon": "Semikolon (;)",
           "tab": "Tabulator"
         }
       },
       "sheet": "Tabellenblatt",
       "truncatedColumns": "Nur die ersten {count} Spalten werden angezeigt.",
-      "truncatedFields": "Lange Werte werden abgeschnitten."
+      "truncatedFields": "Lange Werte werden abgeschnitten.",
+      "truncatedRows": "Es werden höchstens {count} Zellen (Zeilen × Spalten) angezeigt."
     },
     "truncated": "Nur die ersten {size} der Datei werden angezeigt.",
     "truncatedEnd": "(Text aufgrund der Länge gekürzt)",

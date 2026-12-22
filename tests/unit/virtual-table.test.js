@@ -24,6 +24,15 @@ async function mountTable(provider) {
 
 const cells = wrapper => wrapper.findAll('tbody tr[aria-rowindex]').map(row => row.findAll('td').map(td => td.text()));
 
+test('shows the text for empty tables in the table', async () => {
+  const provider = new ArrayTableProvider([{ name: 'a' }, { name: 'b' }], []);
+  const wrapper = mount(VirtualTable, { props: { provider, emptyText: 'The file is empty.' }, global: { mocks } });
+  await flushPromises();
+  expect(wrapper.findAll('thead th').map(th => th.text()).slice(1)).toEqual(['a', 'b']);
+  expect(wrapper.get('tbody .empty-row td').text()).toBe('The file is empty.');
+  expect(wrapper.get('tbody .empty-row td').attributes('colspan')).toBe('3');
+});
+
 test('shows the rows of the CSV, also without header row', async () => {
   const provider = await csvProvider('id;name\n1;"Doe; John"\n2;Jane\n');
   const wrapper = await mountTable(provider);

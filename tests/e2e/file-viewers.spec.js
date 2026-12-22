@@ -69,6 +69,21 @@ test.describe('File viewers', () => {
     await expect(modal.locator('.modal-footer').getByRole('button', { name: 'Download', exact: true })).toBeVisible();
   });
 
+  test('shows all columns of a CSV file that fit', async ({ page, worker }) => {
+    const href = 'https://stac.example/columns.csv';
+    const names = ['id', 'name', 'lat', 'lon', 'elevation', 'date', 'temperature', 'note'];
+    const csv = `${names.join(',')}
+1,Bern,46.9,7.4,540,2026-01-01,3.5,ok
+`;
+    const modal = await openViewer(page, worker, { href, type: 'text/csv' }, serveFile(href, new TextEncoder().encode(csv)).handler);
+
+    const grid = modal.getByRole('grid');
+    await expect(grid.getByRole('columnheader', { name: 'note' })).toBeVisible({ timeout: 15000 });
+    for (const name of names) {
+      await expect(grid.getByRole('columnheader', { name, exact: true })).toBeVisible();
+    }
+  });
+
   test('shows no loading indicator for large CSV files once the visible rows are loaded', async ({ page, worker }) => {
     const href = 'https://stac.example/large.csv';
     const lines = ['id,name'];

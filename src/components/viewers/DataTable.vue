@@ -2,7 +2,7 @@
   <div class="data-table">
     <b-form-input v-model="query" type="search" size="sm" class="mb-2" :placeholder="filterLabel" :aria-label="filterLabel" />
     <p v-if="filtered && !complete" class="small text-body-secondary">{{ $t('fileViewer.table.filterLoaded') }}</p>
-    <VirtualTable :provider="shown" :label="label" height="60vh">
+    <VirtualTable :provider="shown" :label="label" :emptyText="shownEmptyText" height="60vh">
       <template v-for="name in slotNames" #[name]="slotProps" :key="name">
         <slot :name="name" v-bind="slotProps || {}" />
       </template>
@@ -33,6 +33,10 @@ export default {
     filterLabel: {
       type: String,
       required: true
+    },
+    emptyText: {
+      type: String,
+      default: null
     }
   },
   emits: ['filtered'],
@@ -46,6 +50,9 @@ export default {
   computed: {
     shown() {
       return this.filtered || this.provider;
+    },
+    shownEmptyText() {
+      return this.filtered ? this.$t('table.emptyFilteredText') : this.emptyText || this.$t('table.emptyText');
     },
     slotNames() {
       return Object.keys(this.$slots);

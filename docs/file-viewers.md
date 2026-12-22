@@ -125,6 +125,7 @@ STAC Browser passes `v-model` and the prop `download` to the viewer, which passe
 - `loading` (boolean): Shows a loading indicator.
 - `error` (string): Shows an error message.
 - `truncated` (boolean), `size` (number) and `total` (number): Shows that only the first `size` bytes of the file are shown, and the file size `total` if known.
+- `notes` (array): Further notes about data that isn't shown (strings), e.g. cut off columns, shown together with `truncated`.
 - `empty` (boolean): Shows that the file is empty.
 - `downloadLabel` (string): Replaces the label of the button that downloads the whole file, e.g. if the viewer also downloads parts of the file.
 

@@ -1,6 +1,9 @@
 <template>
-  <FileViewerModal :title="title" :loading="loading" :error="error" :truncated="truncatedBytes" :size="bytesRead" :total="source.size">
-    <template v-if="provider && !error">
+  <FileViewerModal
+    :title="title" :loading="loading" :error="error" :empty="empty"
+    :truncated="truncatedBytes" :notes="notes" :size="bytesRead" :total="source.size"
+  >
+    <template v-if="provider && !error && !empty">
       <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
         <label v-if="sheets.length > 1" class="d-flex align-items-center gap-2 mb-0">
           {{ $t('fileViewer.table.sheet') }}
@@ -18,11 +21,7 @@
           </select>
         </label>
       </div>
-      <p v-if="truncatedFields || truncatedColumns" class="small text-body-secondary">
-        <template v-if="truncatedColumns">{{ $t('fileViewer.table.truncatedColumns', { count: limits.maxColumns }) }}</template>
-        <template v-if="truncatedFields">{{ $t('fileViewer.table.truncatedFields') }}</template>
-      </p>
-      <DataTable :provider="provider" :label="filename" :filterLabel="$t('filter')" />
+      <DataTable :provider="provider" :label="filename" :filterLabel="$t('filter')" :emptyText="$t('fileViewer.empty')" />
     </template>
   </FileViewerModal>
 </template>
@@ -50,11 +49,28 @@ export default {
       options: [],
       provider: null,
       hasHeader: null,
+      empty: false,
       truncatedBytes: false,
+      truncatedRows: false,
       truncatedFields: false,
       truncatedColumns: false,
       bytesRead: 0
     };
+  },
+  computed: {
+    notes() {
+      const notes = [];
+      if (this.truncatedRows) {
+        notes.push(this.$t('fileViewer.table.truncatedRows', { count: this.$n(this.limits.maxCells) }));
+      }
+      if (this.truncatedColumns) {
+        notes.push(this.$t('fileViewer.table.truncatedColumns', { count: this.limits.maxColumns }));
+      }
+      if (this.truncatedFields) {
+        notes.push(this.$t('fileViewer.table.truncatedFields'));
+      }
+      return notes;
+    }
   },
   created() {
     this.run(async signal => {
@@ -96,7 +112,10 @@ export default {
       const provider = this.provider;
       this.hasHeader = typeof provider.hasHeader === 'boolean' ? provider.hasHeader : null;
       this.bytesRead = provider.bytesRead || 0;
+      this.empty = Boolean(provider.complete) && provider.columns.length === 0 && provider.rowCount === 0;
       this.truncatedBytes = Boolean(provider.truncatedBytes);
+      // Limited by the cells, not by the bytes
+      this.truncatedRows = Boolean(provider.truncated) && !this.truncatedBytes;
       this.truncatedFields = Boolean(provider.truncatedFields);
       this.truncatedColumns = Boolean(provider.truncatedColumns);
       if (provider.error && !this.error) {

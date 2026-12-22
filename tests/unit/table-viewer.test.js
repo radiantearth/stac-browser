@@ -84,6 +84,26 @@ describe('TableViewer with CSV', () => {
     expect(headers(wrapper)).toEqual(['x', 'y']);
   });
 
+  test('shows a note in the table for files without rows', async () => {
+    const { wrapper } = await mountCsv('id,name\n');
+    await vi.waitFor(() => expect(wrapper.find('tbody .empty-row').exists()).toBe(true));
+    expect(headers(wrapper)).toEqual(['id', 'name']);
+    expect(wrapper.get('tbody .empty-row').text()).toBe('fileViewer.empty');
+  });
+
+  test('shows only a note for empty files', async () => {
+    const { wrapper } = await mountCsv('');
+    await vi.waitFor(() => expect(wrapper.find('.file-viewer-empty').exists()).toBe(true));
+    expect(wrapper.find('table').exists()).toBe(false);
+  });
+
+  test('notes cut off columns in the info box', async () => {
+    const row = Array.from({ length: 600 }, (_, i) => `c${i}`).join(',');
+    const { wrapper } = await mountCsv(`${row}\n${row}\n`);
+    await vi.waitFor(() => expect(wrapper.find('.alert-info').exists()).toBe(true));
+    expect(wrapper.get('.alert-info').text()).toContain('fileViewer.table.truncatedColumns');
+  });
+
   test('filters the loaded rows', async () => {
     const { wrapper } = await mountCsv('id,name\n1,Alpha\n2,Beta\n3,alphabet\n');
     await vi.waitFor(() => expect(cells(wrapper)).toHaveLength(3));
