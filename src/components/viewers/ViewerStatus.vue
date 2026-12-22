@@ -9,11 +9,11 @@
     </b-alert>
     <b-alert v-else-if="truncated" variant="info" show>
       <i18n-t v-if="total" keypath="fileViewer.truncatedOf" scope="global" tag="span">
-        <template #size><span v-html="formatFileSize(size)" /></template>
-        <template #total><span v-html="formatFileSize(total)" /></template>
+        <template #size><span v-html="formattedSize" /></template>
+        <template #total><span v-html="formattedTotal" /></template>
       </i18n-t>
       <i18n-t v-else keypath="fileViewer.truncated" scope="global" tag="span">
-        <template #size><span v-html="formatFileSize(size)" /></template>
+        <template #size><span v-html="formattedSize" /></template>
       </i18n-t>
       {{ $t('fileViewer.fallback') }}
     </b-alert>
@@ -49,6 +49,14 @@ export default {
     total: {
       type: Number,
       default: null
+    }
+  },
+  computed: {
+    formattedSize() {
+      return this.formatFileSize(this.size);
+    },
+    formattedTotal() {
+      return this.formatFileSize(this.total);
     }
   }
 };
