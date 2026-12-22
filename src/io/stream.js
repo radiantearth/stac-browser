@@ -47,6 +47,56 @@ export async function gunzipIfCompressed(stream) {
   };
 }
 
+/**
+ * Reads at least `minBytes` from the start of a stream (fewer if it ends before),
+ * and returns them together with a stream of all bytes.
+ */
+export async function peekStream(stream, minBytes) {
+  const reader = stream.getReader();
+  const chunks = [];
+  let length = 0;
+  let done = false;
+  while (length < minBytes) {
+    // eslint-disable-next-line no-await-in-loop
+    const result = await reader.read();
+    if (result.done) {
+      done = true;
+      break;
+    }
+    chunks.push(result.value);
+    length += result.value.length;
+  }
+  const head = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) {
+    head.set(chunk, offset);
+    offset += chunk.length;
+  }
+  const restored = new ReadableStream({
+    start(controller) {
+      if (head.length > 0) {
+        controller.enqueue(head);
+      }
+      if (done) {
+        controller.close();
+      }
+    },
+    async pull(controller) {
+      const result = await reader.read();
+      if (result.done) {
+        controller.close();
+      }
+      else {
+        controller.enqueue(result.value);
+      }
+    },
+    cancel(reason) {
+      return reader.cancel(reason);
+    }
+  });
+  return { head, stream: restored };
+}
+
 export function getDecoder(charset) {
   try {
     return new TextDecoder(charset || 'utf-8');

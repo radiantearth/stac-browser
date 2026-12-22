@@ -95,3 +95,16 @@ test('decompresses gzip-compressed files on request', async () => {
   expect(raw.gzip).toBe(false);
   expect(new Uint8Array(await new Response(raw.stream).arrayBuffer())).toEqual(bytes);
 });
+
+test('peeks at the start of a stream and keeps all bytes', async () => {
+  const { peekStream } = await import('../../src/io/stream.js');
+  const chunks = ['ab', 'cd', 'efgh'].map(encode);
+  const stream = new ReadableStream({ start(controller) { chunks.forEach(chunk => controller.enqueue(chunk)); controller.close(); } });
+  const { head, stream: all } = await peekStream(stream, 3);
+  expect(new TextDecoder().decode(head)).toBe('abcd');
+  expect(await new Response(all).text()).toBe('abcdefgh');
+
+  const short = await peekStream(new Blob(['xy']).stream(), 10);
+  expect(new TextDecoder().decode(short.head)).toBe('xy');
+  expect(await new Response(short.stream).text()).toBe('xy');
+});

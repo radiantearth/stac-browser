@@ -38,6 +38,7 @@ There is one viewer for each type of data, and format plugins that read the file
   - `JSON`: JSON files (media type `application/json` and all media types that end with `+json`, e.g. `application/geo+json`).
     Invalid files are shown as they are.
   - `XML`: XML files (media types `application/xml`, `text/xml` and all media types that end with `+xml`).
+    The charset is taken from the response or the media type, otherwise from the XML declaration.
 - **Text**: Shows text, at most 2 MB.
   - `Markdown`: Markdown files (media types `text/markdown`, `text/x-markdown`), rendered without HTML.
   - `Text`: Plain text files (media type `text/plain`).
@@ -223,6 +224,7 @@ The texts of the options are `fileViewer.table.options.<id>.label` and `fileView
 the formatted text, the number of bytes read, whether the limit was reached and whether the content is invalid.
 Invalid content is returned as it is and shown without highlighting.
 The [`TextFileReader` class](../src/io/source.js) reads the text with a single request, see the [JSON reader](../src/viewers/readers/JSON.js) for an example.
+Readers can override its method `openStream(signal)`, which returns the stream and the charset, e.g. the [XML reader](../src/viewers/readers/XML.js) reads the charset from the XML declaration.
 
 #### Text readers
 

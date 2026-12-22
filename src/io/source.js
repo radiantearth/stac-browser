@@ -241,15 +241,21 @@ export class TextFileReader {
   }
 
   async open({ signal }) {
-    this.reader = new TextStreamReader(await this.source.stream(signal), {
+    const { stream, charset } = await this.openStream(signal);
+    this.reader = new TextStreamReader(stream, {
       maxBytes: this.maxBytes,
-      charset: this.source.getCharset(),
+      charset,
       getTotal: () => this.source.size
     });
     const text = await this.reader.read(this.maxBytes);
     const { bytes, truncated } = this.reader;
     this.reader.close();
     return this.transform({ text, bytes, truncated });
+  }
+
+  // Readers can override it, e.g. to read the charset from the file
+  async openStream(signal) {
+    return { stream: await this.source.stream(signal), charset: this.source.getCharset() };
   }
 
   transform(content) {

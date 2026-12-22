@@ -46,6 +46,14 @@ describe('StructuredViewer', () => {
     expect(wrapper.get('.code-scroll').text()).toMatch(/"id": 39999\n {2}\}\n\]$/);
   });
 
+  test('reads the charset of XML files from the declaration if the response has none', async () => {
+    const xml = '<?xml version="1.0" encoding="ISO-8859-1"?><ort>Zürich</ort>';
+    const bytes = Uint8Array.from(xml, char => char.charCodeAt(0));
+    const { wrapper } = await mountViewer(StructuredViewer, { plugin: plugins.XML, bytes, asset: { type: 'application/xml' } });
+    await vi.waitFor(() => expect(wrapper.find('.code').exists()).toBe(true));
+    expect(wrapper.get('.code-scroll').text()).toContain('<ort>Zürich</ort>');
+  });
+
   test('ends truncated files with a note', async () => {
     const xml = `<a>${'<b>1</b>'.repeat(limits.maxWholeFileBytes / 8 + 10)}</a>`;
     const { wrapper } = await mount(StructuredViewer, plugins.XML, xml, 'application/xml');
