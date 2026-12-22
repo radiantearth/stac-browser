@@ -216,9 +216,12 @@ export default {
       }
       return getViewer(this.data, { asset: this.isAsset });
     },
+    mediaType() {
+      return getMediaType(this.data.type);
+    },
     openInViewer() {
       // Plain text is opened through the viewer, its dialog offers to open the whole file
-      return Boolean(this.viewer) && this.browserCanOpenFile && getMediaType(this.data.type) === 'text/plain';
+      return Boolean(this.viewer) && this.browserCanOpenFile && this.mediaType === 'text/plain';
     },
     canDownload() {
       return this.isAsset && this.isBrowserProtocol && !disableDownloadTypes.includes(this.data?.type);
@@ -301,7 +304,7 @@ export default {
       if (this.data.canBrowserDisplayImage()) {
         return true;
       }
-      switch(getMediaType(this.data.type)) {
+      switch(this.mediaType) {
         case 'text/html':
         case 'application/xhtml+xml':
         case 'text/plain':
