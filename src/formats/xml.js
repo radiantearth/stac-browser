@@ -87,14 +87,21 @@ export function tokenizeXml(text) {
 /**
  * Indents XML, one element per line. Elements that contain only text stay on one line.
  * Whitespace-only text between elements is removed, other text is trimmed.
+ * Returns the text as it is if the result would be longer than `maxLength`, e.g. for deeply nested documents.
  */
-export function prettyPrintXml(text, indent = '  ') {
+export function prettyPrintXml(text, maxLength = Infinity, indent = '  ') {
   const tokens = tokenizeXml(text)
     .map(token => token.type === 'text' ? { ...token, value: token.value.trim() } : token)
     .filter(token => token.type !== 'text' || token.value.length > 0);
   const lines = [];
   let depth = 0;
+  // The indentation and line breaks that are added
+  let length = text.length;
   for (let i = 0; i < tokens.length; i++) {
+    length += indent.length * Math.max(0, depth) + 1;
+    if (length > maxLength) {
+      return text;
+    }
     const token = tokens[i];
     const pad = indent.repeat(Math.max(0, depth));
     if (token.type === 'open') {

@@ -12,5 +12,7 @@ export default {
   maxColumns: 500,
   maxFieldLength: 10000,
   // Highlighting runs on the main thread and gets slow for large documents
-  maxHighlightLength: 512 * 1024
+  maxHighlightLength: 512 * 1024,
+  // Indented structured data (e.g. JSON) in characters, longer results (e.g. of deeply nested files) are shown as they are
+  maxFormattedLength: 8 * 1000 * 1000
 };

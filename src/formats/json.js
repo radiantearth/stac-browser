@@ -13,12 +13,22 @@ function nextNonWhitespace(text, start) {
 /**
  * Indents JSON token by token without parsing it, so that incomplete or invalid documents can be printed, too.
  * Values are kept as they are, e.g. numbers that JavaScript can't represent exactly.
+ * Returns the text as it is if the result would be longer than `maxLength`, e.g. for deeply nested documents.
  */
-export function prettyPrintJson(text, indent = '  ') {
+export function prettyPrintJson(text, maxLength = Infinity, indent = '  ') {
   const parts = [];
   let depth = 0;
+  let length = text.length;
+  const newline = () => {
+    const line = `\n${indent.repeat(depth)}`;
+    length += line.length;
+    return line;
+  };
   let i = 0;
   while (i < text.length) {
+    if (length > maxLength) {
+      return text;
+    }
     const char = text[i];
     if (char === '"') {
       let end = i + 1;
@@ -37,14 +47,14 @@ export function prettyPrintJson(text, indent = '  ') {
         continue;
       }
       depth++;
-      parts.push(char, '\n', indent.repeat(depth));
+      parts.push(char, newline());
     }
     else if (char === '}' || char === ']') {
       depth = Math.max(0, depth - 1);
-      parts.push('\n', indent.repeat(depth), char);
+      parts.push(newline(), char);
     }
     else if (char === ',') {
-      parts.push(',\n', indent.repeat(depth));
+      parts.push(',', newline());
     }
     else if (char === ':') {
       parts.push(': ');
@@ -54,5 +64,5 @@ export function prettyPrintJson(text, indent = '  ') {
     }
     i++;
   }
-  return parts.join('');
+  return length > maxLength ? text : parts.join('');
 }

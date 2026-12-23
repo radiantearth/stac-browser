@@ -22,6 +22,12 @@ test('removes whitespace between elements and handles doctypes with internal sub
   expect(prettyPrintXml(xml)).toBe('<!DOCTYPE a [<!ENTITY x "y">]>\n<a>\n  <b>t</b>\n</a>');
 });
 
+test('returns the text as it is if the result gets too long', () => {
+  const nested = `${'<a>'.repeat(2000)}${'</a>'.repeat(2000)}`;
+  expect(prettyPrintXml(nested, 100000)).toBe(nested);
+  expect(prettyPrintXml('<a><b/></a>', 100)).toBe('<a>\n  <b/>\n</a>');
+});
+
 test('prints incomplete documents', () => {
   expect(prettyPrintXml('<a><b>1</b><c attr="x')).toBe('<a>\n  <b>1</b>\n  <c attr="x');
 });

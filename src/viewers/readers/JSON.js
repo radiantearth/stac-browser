@@ -5,6 +5,7 @@ class JsonReader extends TextFileReader {
 
   constructor(source, { limits }) {
     super(source, { maxBytes: limits.maxWholeFileBytes });
+    this.maxFormattedLength = limits.maxFormattedLength;
     this.language = () => import('@shikijs/langs/json');
   }
 
@@ -16,7 +17,7 @@ class JsonReader extends TextFileReader {
         return { ...content, invalid: true };
       }
     }
-    return { ...content, text: prettyPrintJson(content.text), invalid: false };
+    return { ...content, text: prettyPrintJson(content.text, this.maxFormattedLength), invalid: false };
   }
 
 }

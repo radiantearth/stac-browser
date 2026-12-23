@@ -54,6 +54,20 @@ describe('StructuredViewer', () => {
     expect(wrapper.get('.code-scroll').text()).toContain('<ort>Zürich</ort>');
   });
 
+  test('reads UTF-16 XML files with a byte order mark if the response has no charset', async () => {
+    const xml = '﻿<?xml version="1.0" encoding="UTF-16"?><ort>Zürich</ort>';
+    const units = Array.from(xml, char => char.charCodeAt(0));
+    const littleEndian = Uint8Array.from(units.flatMap(unit => [unit & 0xFF, unit >> 8]));
+    const bigEndian = Uint8Array.from(units.flatMap(unit => [unit >> 8, unit & 0xFF]));
+    for (const bytes of [littleEndian, bigEndian]) {
+      // eslint-disable-next-line no-await-in-loop
+      const { wrapper } = await mountViewer(StructuredViewer, { plugin: plugins.XML, bytes, asset: { type: 'application/xml' } });
+      // eslint-disable-next-line no-await-in-loop
+      await vi.waitFor(() => expect(wrapper.find('.code').exists()).toBe(true));
+      expect(wrapper.get('.code-scroll').text()).toBe('<?xml version="1.0" encoding="UTF-16"?>\n<ort>Zürich</ort>');
+    }
+  });
+
   test('ends truncated files with a note', async () => {
     const xml = `<a>${'<b>1</b>'.repeat(limits.maxWholeFileBytes / 8 + 10)}</a>`;
     const { wrapper } = await mount(StructuredViewer, plugins.XML, xml, 'application/xml');

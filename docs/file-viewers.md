@@ -35,10 +35,11 @@ There is one viewer for each type of data, and format plugins that read the file
     Formulas are not evaluated, the values stored in the file are shown. At most 500 columns per sheet are shown.
     The whole file needs to be loaded, so only files up to 2 MB with at most 20 MB of uncompressed content and 1 million cells are supported.
 - **Structured**: Shows structured data indented and highlighted, at most 2 MB, highlighted up to 512 kB.
+  Files that would get longer than 8 million characters when indented (e.g. deeply nested files) are shown as they are.
   - `JSON`: JSON files (media type `application/json` and all media types that end with `+json`, e.g. `application/geo+json`).
     Invalid files are shown as they are.
   - `XML`: XML files (media types `application/xml`, `text/xml` and all media types that end with `+xml`).
-    The charset is taken from the response or the media type, otherwise from the XML declaration.
+    The charset is taken from the response or the media type, otherwise from the byte order mark (UTF-16) or the XML declaration.
 - **Text**: Shows text, at most 2 MB.
   - `Markdown`: Markdown files (media types `text/markdown`, `text/x-markdown`), rendered without HTML.
   - `Text`: Plain text files (media type `text/plain`).
