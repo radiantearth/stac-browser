@@ -58,6 +58,7 @@ export function prettyPrintJson(text, maxLength = Infinity, indent = '  ') {
     }
     else if (char === ':') {
       parts.push(': ');
+      length++;
     }
     else if (!isWhitespace(char)) {
       parts.push(char);

@@ -25,6 +25,8 @@ test('returns the text as it is if the result gets too long', () => {
   expect(prettyPrintJson(nested, 100000)).toBe(nested);
   expect(prettyPrintJson('[1,2]', 12)).toBe('[\n  1,\n  2\n]');
   expect(prettyPrintJson('[1,2]', 11)).toBe('[1,2]');
+  expect(prettyPrintJson('{"a":1}', 12)).toBe('{\n  "a": 1\n}');
+  expect(prettyPrintJson('{"a":1}', 11)).toBe('{"a":1}');
 });
 
 test('prints incomplete and invalid documents without failing', () => {
