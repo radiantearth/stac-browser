@@ -1,13 +1,28 @@
 // @vitest-environment happy-dom
-import { describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { TextReader, Uint8ArrayWriter, ZipWriter } from '@zip.js/zip.js/lib/zip-core-custom.js';
+import { BlobReader, TextReader, Uint8ArrayWriter, ZipReader, ZipWriter } from '@zip.js/zip.js/lib/zip-core-custom.js';
 import { mountViewer } from './helpers.js';
 
 // Avoids loading the store, which needs the configuration of STAC Browser
 vi.mock('../../src/store/utils.js', () => ({
   getErrorMessage: error => error.message
 }));
+
+// Files saved through StreamSaver, `write` replaces writing the chunks
+const streamSaver = vi.hoisted(() => ({ files: [], write: null }));
+vi.mock('streamsaver-js', () => ({
+  default: {
+    createWriteStream(filename, options) {
+      const file = { filename, options, chunks: [] };
+      streamSaver.files.push(file);
+      return new WritableStream({
+        write: chunk => streamSaver.write ? streamSaver.write(chunk) : file.chunks.push(chunk)
+      });
+    }
+  }
+}));
+vi.mock('../../src/io/download.js', async importOriginal => ({ ...(await importOriginal()), canSaveStreams: () => true }));
 
 const { default: ArchiveViewer } = await import('../../src/components/viewers/ArchiveViewer.vue');
 const { default: Zip } = await import('../../src/viewers/ZIP.js');
@@ -25,6 +40,73 @@ async function mountArchive(asset, storeOptions = {}) {
   await vi.waitFor(() => expect(names(result.wrapper)).toHaveLength(4));
   return result;
 }
+
+// Mounts the archive with a store that tracks the downloads
+async function mountForDownload() {
+  const result = await mountArchive({ 'file:size': ZIP.length });
+  const downloads = [];
+  Object.assign(result.store.state, { pathPrefix: '/' });
+  result.store.commit = (type, payload) => downloads.push(type === 'startDownload' ? [type, payload.href] : [type, payload]);
+  return { ...result, downloads };
+}
+
+// The download was tracked and has ended
+async function expectFinished(wrapper, downloads) {
+  await vi.waitFor(() => expect(downloads.map(([type]) => type)).toEqual(['startDownload', 'finishDownload']));
+  expect(downloads[0][1]).toBe(downloads[1][1]);
+  await vi.waitFor(() => expect(wrapper.find('.progress').exists()).toBe(false));
+}
+
+describe('ArchiveViewer downloads', () => {
+  beforeEach(() => {
+    streamSaver.files.length = 0;
+    streamSaver.write = null;
+    // happy-dom doesn't set it, StreamSaver needs it for its helper page
+    Object.defineProperty(window, 'origin', { value: 'https://stac.example', configurable: true });
+  });
+
+  test('saves a selected file extracted from the archive', async () => {
+    const { wrapper, downloads } = await mountForDownload();
+    await checkbox(wrapper, 'readme.txt').setValue(true);
+    await downloadButton(wrapper).trigger('click');
+    await expectFinished(wrapper, downloads);
+    expect(streamSaver.files.map(file => [file.filename, file.options])).toEqual([['readme.txt', { size: 10 }]]);
+    expect(await new Blob(streamSaver.files[0].chunks).text()).toBe('Hello ZIP\n');
+    expect(wrapper.find('.alert-danger').exists()).toBe(false);
+  });
+
+  test('saves several selected files as new archive', async () => {
+    const { wrapper, downloads } = await mountForDownload();
+    await checkbox(wrapper, 'data/').setValue(true);
+    await downloadButton(wrapper).trigger('click');
+    await expectFinished(wrapper, downloads);
+    expect(streamSaver.files.map(file => file.filename)).toEqual(['data-selection.zip']);
+    const entries = await new ZipReader(new BlobReader(new Blob(streamSaver.files[0].chunks)), { useWebWorkers: false }).getEntries();
+    expect(entries.map(entry => entry.filename)).toEqual(['data/lorem.txt', 'data/über.csv']);
+  });
+
+  test('shows an error if saving fails', async () => {
+    const { wrapper, downloads } = await mountForDownload();
+    streamSaver.write = () => {
+      throw new Error('Disk full');
+    };
+    await checkbox(wrapper, 'readme.txt').setValue(true);
+    await downloadButton(wrapper).trigger('click');
+    await expectFinished(wrapper, downloads);
+    expect(wrapper.get('.alert-danger').text()).toBe('Disk full');
+  });
+
+  test('stops the download on cancel without an error', async () => {
+    const { wrapper, downloads } = await mountForDownload();
+    streamSaver.write = () => new Promise(() => {});
+    await checkbox(wrapper, 'readme.txt').setValue(true);
+    await downloadButton(wrapper).trigger('click');
+    await vi.waitFor(() => expect(wrapper.find('.progress').exists()).toBe(true));
+    await wrapper.findAll('button').find(b => b.text() === 'cancel').trigger('click');
+    await expectFinished(wrapper, downloads);
+    expect(wrapper.find('.alert-danger').exists()).toBe(false);
+  });
+});
 
 describe('ArchiveViewer', () => {
   test('lists the entries as table by reading only the end of the archive', async () => {
