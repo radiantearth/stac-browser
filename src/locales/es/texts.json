@@ -98,6 +98,10 @@
     "badRequest": "La petición es inválida. Esto puede deberse a parámetros incorrectos, por ejemplo, en la búsqueda, o puede ser un bug en STAC Browser.",
     "contactProvider": "Por favor contacte al proveedor de servicio para resolver este problema.",
     "default": "La página solicitada no se pudo cargar.",
+    "file": {
+      "invalid": "",
+      "tooLarge": ""
+    },
     "forbidden": "Las credenciales especificadas en esta solicitud son inválidas, por ejemplo, un token de la API caducado o inválido. Por favor proporcione otras credenciales y pruebe de nuevo.",
     "invalidJsonObject": "La respuesta no es un objeto JSON válido.",
     "invalidStacCollections": "La respuesta de la API no es una lista válida de Colecciones STAC.",
@@ -156,11 +160,30 @@
     "empty": "El archivo está vacío.",
     "error": "No se puede mostrar el archivo: {message}",
     "fallback": "Todavía puedes abrir o descargar el archivo con el botón de abajo.",
+    "table": {
+      "filterLoaded": "",
+      "emptySheet": "",
+      "header": "",
+      "options": {
+        "delimiter": {
+          "comma": "",
+          "label": "",
+          "pipe": "",
+          "semicolon": "",
+          "tab": ""
+        }
+      },
+      "sheet": "",
+      "truncatedColumns": "",
+      "truncatedFields": "",
+      "truncatedRows": ""
+    },
     "truncated": "Solo se muestran los primeros {size} del archivo.",
     "truncatedEnd": "(Texto recortado por su longitud)",
     "truncatedOf": "Solo se muestran los primeros {size} de {total}.",
     "view": "Mostrar contenido"
   },
+  "filter": "",
   "fullscreen": {
     "exit": "Salir de pantalla completa",
     "exitLabel": "✕",
@@ -491,8 +514,18 @@
   "switchToDarkMode": "Cambiar a modo oscuro",
   "switchToLightMode": "Cambiar a modo claro",
   "table": {
+    "column": "",
     "emptyFilteredText": "No hay ningún registro que concuerde con su búsqueda",
     "emptyText": "No hay registros para mostrar",
+    "limitedRows": "",
+    "limitedRowsOf": "",
+    "limitedRowsOfEstimate": "",
+    "loadedRows": "",
+    "loadedRowsOf": "",
+    "loadedRowsOfEstimate": "",
+    "rowNumber": "",
+    "rows": "",
+    "scrollToLoadMore": "",
     "sort": {
       "asc": "Click para ordenar en orden ascendente",
       "clear": "Click para restablecer el orden",
