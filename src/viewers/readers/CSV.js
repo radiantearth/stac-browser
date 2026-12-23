@@ -18,6 +18,7 @@ class DelimitedTextReader {
     this.limits = limits;
     this.wholeFile = false;
     this.provider = null;
+    this.removeAbortListener = null;
   }
 
   get options() {
@@ -61,7 +62,9 @@ class DelimitedTextReader {
       maxFieldLength: limits.maxFieldLength
     });
     this.provider = provider;
-    signal?.addEventListener('abort', () => provider.close(), { once: true });
+    const onAbort = () => provider.close();
+    signal?.addEventListener('abort', onAbort, { once: true });
+    this.removeAbortListener = () => signal?.removeEventListener('abort', onAbort);
     await provider.open();
     if (this.provider !== provider) {
       throw abortError();
@@ -73,6 +76,8 @@ class DelimitedTextReader {
   }
 
   close() {
+    this.removeAbortListener?.();
+    this.removeAbortListener = null;
     this.provider?.close();
   }
 

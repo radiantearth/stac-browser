@@ -3,7 +3,8 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { flushPromises } from '@vue/test-utils';
 import I18N from '@radiantearth/stac-fields/I18N';
-import { mountViewer } from './helpers.js';
+import { fakeStore, mountViewer } from './helpers.js';
+import limits from '../../src/limits.js';
 
 // Avoids loading the store, which needs the configuration of STAC Browser
 vi.mock('../../src/store/utils.js', () => ({
@@ -38,6 +39,8 @@ vi.mock('../../src/formats/xlsxClient.js', async importOriginal => {
 const { default: TableViewer } = await import('../../src/components/viewers/TableViewer.vue');
 const { default: Csv } = await import('../../src/viewers/CSV.js');
 const { default: Xlsx } = await import('../../src/viewers/XLSX.js');
+const { default: createCsvReader } = await import('../../src/viewers/readers/CSV.js');
+const { FileSource } = await import('../../src/io/source.js');
 
 // happy-dom replaces URL, so the path is relative to the project folder
 const XLSX = new Uint8Array(readFileSync('tests/fixtures/files/basic.xlsx'));
@@ -91,6 +94,29 @@ describe('TableViewer with CSV', () => {
       setTimeout(resolve, 50);
     });
     expect(store.requests).toEqual([]);
+  });
+
+  test('removes the abort listener when the delimiter changes or the reader closes', async () => {
+    const { signal } = new AbortController();
+    const listeners = new Set();
+    const add = signal.addEventListener.bind(signal);
+    const remove = signal.removeEventListener.bind(signal);
+    signal.addEventListener = (type, listener, options) => {
+      listeners.add(listener);
+      add(type, listener, options);
+    };
+    signal.removeEventListener = (type, listener) => {
+      listeners.delete(listener);
+      remove(type, listener);
+    };
+    const source = new FileSource(fakeStore(new TextEncoder().encode('a,b;c\n1,2;3\n')), { href: 'https://stac.example/data.csv', type: 'text/csv' });
+    const reader = createCsvReader(source, { limits });
+    await reader.open({ signal });
+    await reader.setOption('delimiter', ';', signal);
+    await reader.setOption('delimiter', ',', signal);
+    expect(listeners.size).toBe(1);
+    reader.close();
+    expect(listeners.size).toBe(0);
   });
 
   test('shows a note in the table for files without rows', async () => {
