@@ -4,10 +4,11 @@ import { parseMediaType } from '../mediatypes.js';
 
 export class RangeNotSupportedError extends Error {
 
+  // The body may be the whole file, so it's cancelled instead of being kept for the error message
   constructor(response) {
     super('The server does not support range requests');
     this.name = 'RangeNotSupportedError';
-    this.response = response;
+    response?.data?.cancel?.().catch(() => {});
   }
 
 }
@@ -234,7 +235,6 @@ export class FileSource {
             throw error;
           }
           if (response.status !== 206) {
-            response.data.cancel().catch(() => {});
             throw new RangeNotSupportedError(response);
           }
           // Parts are read one after the other, pull() isn't called again before it resolves
@@ -251,7 +251,7 @@ export class FileSource {
 
   /**
    * Returns the stream of the bytes in [start, end).
-   * Throws a RangeNotSupportedError with the response if the server sends the whole file instead.
+   * Throws a RangeNotSupportedError if the server sends the whole file instead.
    */
   async streamRange(start, end, signal) {
     const response = await this.request({ range: `${start}-${end - 1}`, signal });

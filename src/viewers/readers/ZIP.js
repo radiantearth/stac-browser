@@ -85,7 +85,8 @@ function bundleSize(files) {
   const size = files.reduce((sum, { name, compressedSize, zipEntry }) => {
     return sum + 76 + 2 * new TextEncoder().encode(name).length + compressedSize + (zipEntry.rawComment?.length ?? 0);
   }, 22);
-  return files.length < 0xffff && size < U32_MAX ? size : null;
+  const zip64 = files.length >= 0xffff || size >= U32_MAX || files.some(file => file.size >= U32_MAX);
+  return zip64 ? null : size;
 }
 
 /**
@@ -222,11 +223,11 @@ class ZipReader {
   // Only servers with range requests are supported, the archive is never loaded completely
   async open({ signal }) {
     await this.source.getSize(signal);
+    this.access = new HttpRangeReader(this.source, signal);
     try {
-      return await this.list(new HttpRangeReader(this.source, signal), signal);
+      return await this.list(this.access, signal);
     } catch (error) {
       if (error instanceof RangeNotSupportedError) {
-        error.response?.data?.cancel?.().catch(() => {});
         throw Object.assign(new Error('The server does not support range requests'), { code: 'unsupported' });
       }
       throw error;
@@ -263,7 +264,13 @@ class ZipReader {
     return this.canDownload(entry) && (entry.method === 0 || entry.method === 8);
   }
 
+  // Downloads continue after the dialog is closed, their requests are cancelled with the signal of the download
+  useSignal(signal) {
+    this.access.signal = signal;
+  }
+
   async extract(entry, signal) { // eslint-disable-line require-await
+    this.useSignal(signal);
     return {
       stream: withErrorCodes(readEntry(entry.zipEntry, { checkCrc32: true, signal })),
       size: entry.size
@@ -271,6 +278,7 @@ class ZipReader {
   }
 
   async bundle(entries, signal) { // eslint-disable-line require-await
+    this.useSignal(signal);
     const files = entries.filter(e => this.canDownload(e));
     const options = { dataDescriptor: false, extendedTimestamp: false };
     let controller;
