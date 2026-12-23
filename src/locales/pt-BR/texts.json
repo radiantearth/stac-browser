@@ -16,6 +16,7 @@
       "withSource": "Copiar URL para {source}"
     },
     "currentlyShown": "Este é o recurso que está sendo exibido.",
+    "definition": "",
     "download": {
       "generic": "Download",
       "withSource": "Download de {source}"
@@ -97,6 +98,10 @@
     "badRequest": "A solicitação é inválida. Isto pode ser devido a parâmetros inválidos, por exemplo, uma solicitação de pesquisa ou pode ser um bug no STAC Browser.",
     "contactProvider": "Entre em contato com o operador do serviço para resolver esse problema.",
     "default": "A página solicitada não pôde ser carregada.",
+    "file": {
+      "invalid": "",
+      "tooLarge": ""
+    },
     "forbidden": "As credenciais fornecidas para esta solicitação são inválidas, por exemplo, um token de API expirado ou inválido. Forneça outras credenciais e tente novamente.",
     "invalidJsonObject": "A resposta não é um objeto JSON válido.",
     "invalidStacCollections": "A resposta da API não é uma lista válida de coleções STAC.",
@@ -151,7 +156,34 @@
     "noProperties": "Nenhuma propriedade fornecida.",
     "title": "Feição | Feições"
   },
-  "fileViewer": {},
+  "fileViewer": {
+    "empty": "",
+    "error": "",
+    "fallback": "",
+    "table": {
+      "filterLoaded": "",
+      "emptySheet": "",
+      "header": "",
+      "options": {
+        "delimiter": {
+          "comma": "",
+          "label": "",
+          "pipe": "",
+          "semicolon": "",
+          "tab": ""
+        }
+      },
+      "sheet": "",
+      "truncatedColumns": "",
+      "truncatedFields": "",
+      "truncatedRows": ""
+    },
+    "truncated": "",
+    "truncatedEnd": "",
+    "truncatedOf": "",
+    "view": ""
+  },
+  "filter": "",
   "fullscreen": {
     "exit": "Sair da tela cheia",
     "exitLabel": "✕",
@@ -482,8 +514,18 @@
   "switchToDarkMode": "Mudar para o modo escuro",
   "switchToLightMode": "Mudar para o modo claro",
   "table": {
+    "column": "",
     "emptyFilteredText": "Não há registros que correspondem à sua solicitação",
     "emptyText": "Não há registros para mostrar",
+    "limitedRows": "",
+    "limitedRowsOf": "",
+    "limitedRowsOfEstimate": "",
+    "loadedRows": "",
+    "loadedRowsOf": "",
+    "loadedRowsOfEstimate": "",
+    "rowNumber": "",
+    "rows": "",
+    "scrollToLoadMore": "",
     "sort": {
       "asc": "Clique para ordenar em ordem crescente",
       "clear": "Clique para remover a ordenação",
