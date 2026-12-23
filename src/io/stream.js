@@ -47,6 +47,20 @@ export async function gunzipIfCompressed(stream) {
   };
 }
 
+// Like in browsers, a byte order mark overrides the charset of the response or the media type
+export function getBomCharset(bytes) {
+  if (bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+    return 'utf-8';
+  }
+  if (bytes[0] === 0xFF && bytes[1] === 0xFE) {
+    return 'utf-16le';
+  }
+  if (bytes[0] === 0xFE && bytes[1] === 0xFF) {
+    return 'utf-16be';
+  }
+  return null;
+}
+
 /**
  * Reads at least `minBytes` from the start of a stream (fewer if it ends before),
  * and returns them together with a stream of all bytes.

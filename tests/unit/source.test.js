@@ -28,6 +28,20 @@ test('stops at the limit', async () => {
   expect(await reader.open({ signal: null })).toEqual({ text: 'x'.repeat(50), bytes: 50, truncated: true });
 });
 
+test('a byte order mark overrides the charset', async () => {
+  const units = Array.from('﻿Zürich', char => char.charCodeAt(0));
+  const files = [
+    [Uint8Array.from(units.flatMap(unit => [unit >> 8, unit & 0xFF])), 'text/plain; charset=utf-16'],
+    [Uint8Array.from(units.flatMap(unit => [unit & 0xFF, unit >> 8])), 'text/plain'],
+    [encode('﻿Zürich'), 'text/plain; charset=iso-8859-1']
+  ];
+  for (const [bytes, type] of files) {
+    const reader = new TextFileReader(new FileSource(fakeStore(bytes), { href: 'https://example.com/a.txt', type }), { maxBytes: 1000 });
+    // eslint-disable-next-line no-await-in-loop
+    expect((await reader.open({ signal: null })).text, type).toBe('Zürich');
+  }
+});
+
 // A gzip-compressed response of another origin: Content-Length is the compressed size, Content-Encoding is hidden
 function compressedStore(chunks, compressedSize) {
   return {

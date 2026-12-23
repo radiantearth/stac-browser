@@ -5,17 +5,6 @@ import { prettyPrintXml } from '../../formats/xml.js';
 // The encoding in the XML declaration, optionally after a UTF-8 BOM (decoded as Latin-1)
 const DECLARATION = /^(?:ï»¿)?<\?xml\s[^>]*?\bencoding\s*=\s*["']([\w.:-]+)["']/;
 
-// XML files in UTF-16 start with a byte order mark
-function getUtf16Charset(head) {
-  if (head[0] === 0xFF && head[1] === 0xFE) {
-    return 'utf-16le';
-  }
-  if (head[0] === 0xFE && head[1] === 0xFF) {
-    return 'utf-16be';
-  }
-  return null;
-}
-
 class XmlReader extends TextFileReader {
 
   constructor(source, { limits }) {
@@ -24,7 +13,7 @@ class XmlReader extends TextFileReader {
     this.language = () => import('@shikijs/langs/xml');
   }
 
-  // Without a charset in the response or the media type, the byte order mark or the XML declaration names it
+  // Without a charset in the response or the media type, the XML declaration names it (a byte order mark overrides it)
   async openStream(signal) {
     const result = await super.openStream(signal);
     if (result.charset) {
@@ -32,7 +21,7 @@ class XmlReader extends TextFileReader {
     }
     const { head, stream } = await peekStream(result.stream, 256);
     const match = new TextDecoder('latin1').decode(head.subarray(0, 256)).match(DECLARATION);
-    return { stream, charset: getUtf16Charset(head) ?? (match ? match[1] : null) };
+    return { stream, charset: match ? match[1] : null };
   }
 
   transform(content) {
