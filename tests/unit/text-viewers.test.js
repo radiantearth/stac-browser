@@ -54,12 +54,16 @@ describe('StructuredViewer', () => {
     expect(wrapper.get('.code-scroll').text()).toContain('<ort>Zürich</ort>');
   });
 
-  test('reads UTF-16 XML files with a byte order mark if the response has no charset', async () => {
-    const xml = '﻿<?xml version="1.0" encoding="UTF-16"?><ort>Zürich</ort>';
-    const units = Array.from(xml, char => char.charCodeAt(0));
-    const littleEndian = Uint8Array.from(units.flatMap(unit => [unit & 0xFF, unit >> 8]));
-    const bigEndian = Uint8Array.from(units.flatMap(unit => [unit >> 8, unit & 0xFF]));
-    for (const bytes of [littleEndian, bigEndian]) {
+  test('reads UTF-16 XML files with and without byte order mark if the response has no charset', async () => {
+    const xml = '<?xml version="1.0" encoding="UTF-16"?><ort>Zürich</ort>';
+    const files = [`\uFEFF${xml}`, xml].flatMap(text => {
+      const units = Array.from(text, char => char.charCodeAt(0));
+      return [
+        Uint8Array.from(units.flatMap(unit => [unit & 0xFF, unit >> 8])),
+        Uint8Array.from(units.flatMap(unit => [unit >> 8, unit & 0xFF]))
+      ];
+    });
+    for (const bytes of files) {
       // eslint-disable-next-line no-await-in-loop
       const { wrapper } = await mountViewer(StructuredViewer, { plugin: plugins.XML, bytes, asset: { type: 'application/xml' } });
       // eslint-disable-next-line no-await-in-loop

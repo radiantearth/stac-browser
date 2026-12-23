@@ -40,6 +40,10 @@ There is one viewer for each type of data, and format plugins that read the file
     Invalid files are shown as they are.
   - `XML`: XML files (media types `application/xml`, `text/xml` and all media types that end with `+xml`).
     The charset is taken from the response or the media type, otherwise from the XML declaration.
+    Known limitations of the indentation: Text is trimmed and text next to child elements gets its own line,
+    so whitespace isn't kept, also not with `xml:space="preserve"`.
+    A `]>` in a quoted value of an internal DTD subset ends the DOCTYPE early, so a line break is shown inside the value.
+    The download contains the original file.
 - **Text**: Shows text, at most 2 MB.
   - `Markdown`: Markdown files (media types `text/markdown`, `text/x-markdown`), rendered without HTML.
   - `Text`: Plain text files (media type `text/plain`).

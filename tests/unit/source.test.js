@@ -29,11 +29,11 @@ test('stops at the limit', async () => {
 });
 
 test('a byte order mark overrides the charset', async () => {
-  const units = Array.from('﻿Zürich', char => char.charCodeAt(0));
+  const units = Array.from('\uFEFFZürich', char => char.charCodeAt(0));
   const files = [
     [Uint8Array.from(units.flatMap(unit => [unit >> 8, unit & 0xFF])), 'text/plain; charset=utf-16'],
     [Uint8Array.from(units.flatMap(unit => [unit & 0xFF, unit >> 8])), 'text/plain'],
-    [encode('﻿Zürich'), 'text/plain; charset=iso-8859-1']
+    [encode('\uFEFFZürich'), 'text/plain; charset=iso-8859-1']
   ];
   for (const [bytes, type] of files) {
     const reader = new TextFileReader(new FileSource(fakeStore(bytes), { href: 'https://example.com/a.txt', type }), { maxBytes: 1000 });
