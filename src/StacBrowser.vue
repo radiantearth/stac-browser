@@ -1,4 +1,7 @@
 <template>
+  <Teleport to="head">
+    <link v-if="faviconImageFromVueX" rel="icon" :href="faviconImageFromVueX">
+  </Teleport>
   <Loading v-if="!browserReady" fill />
   <b-container v-else id="stac-browser">
     <WidgetHook id="root-start" />
@@ -185,6 +188,7 @@ export default defineComponent({
       allowExternalAccessFromVueX: 'allowExternalAccess',
       showFavoritesFromVueX: 'showFavorites',
       footerLinksFromVueX: 'footerLinks',
+      faviconImageFromVueX: 'faviconImage',
       localeFromVueX: 'locale',
       fallbackLocaleFromVueX: 'fallbackLocale',
       detectLocaleFromBrowserFromVueX: 'detectLocaleFromBrowser',
