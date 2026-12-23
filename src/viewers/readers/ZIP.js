@@ -99,23 +99,20 @@ export function sizeFromTail(bytes) {
   for (let i = bytes.length - 22; i >= 0; i--) {
     // The comment length must match, as the comment may contain the signature
     if (dv.getUint32(i, true) === 0x06054b50 && i + 22 + dv.getUint16(i + 20, true) === bytes.length) {
-      const cdSize = dv.getUint32(i + 12, true);
-      const cdOffset = dv.getUint32(i + 16, true);
-      if (cdSize !== U32_MAX && cdOffset !== U32_MAX) {
-        return cdOffset + cdSize + bytes.length - i;
-      }
-      // The ZIP64 locator in front of the record points to the ZIP64 end of central directory record
+      // The ZIP64 locator in front of the record points to the ZIP64 end of central directory record,
+      // which also exists if only the number of entries needs ZIP64
       const locator = i - 20;
-      if (locator < 0 || dv.getUint32(locator, true) !== 0x07064b50) {
-        return null;
-      }
-      const record = Number(dv.getBigUint64(locator + 8, true));
-      for (let j = locator - 56; j >= 0; j--) {
-        if (dv.getUint32(j, true) === 0x06064b50 && j + 12 + Number(dv.getBigUint64(j + 4, true)) === locator) {
-          return record + bytes.length - j;
+      if (locator >= 0 && dv.getUint32(locator, true) === 0x07064b50) {
+        const record = Number(dv.getBigUint64(locator + 8, true));
+        for (let j = locator - 56; j >= 0; j--) {
+          if (dv.getUint32(j, true) === 0x06064b50 && j + 12 + Number(dv.getBigUint64(j + 4, true)) === locator) {
+            return record + bytes.length - j;
+          }
         }
       }
-      return null;
+      const cdSize = dv.getUint32(i + 12, true);
+      const cdOffset = dv.getUint32(i + 16, true);
+      return cdSize !== U32_MAX && cdOffset !== U32_MAX ? cdOffset + cdSize + bytes.length - i : null;
     }
   }
   return null;
@@ -236,7 +233,8 @@ class ZipReader {
 
   async list(access, signal) {
     const tail = await access.readTail(TAIL_SIZE);
-    const size = access.size ?? sizeFromTail(tail.bytes);
+    // A shorter answer than requested contains the whole file, also data in front of the archive
+    const size = access.size ?? (tail.bytes.length < TAIL_SIZE ? tail.bytes.length : sizeFromTail(tail.bytes));
     if (size === null) {
       throw Object.assign(new Error('The end of central directory record was not found'), { code: 'invalid' });
     }
