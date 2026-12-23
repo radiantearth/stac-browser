@@ -128,6 +128,21 @@ test('lists ZIP64 archives if the server doesn\'t provide the size', async () =>
   expect(await extract(reader, entries[1])).toBe(LOREM);
 });
 
+test('lists ZIP64 archives that only need ZIP64 for the number of entries if the server doesn\'t provide the size', async () => {
+  const bytes = await createZip([['readme.txt', 'Hello ZIP\n'], ['data/lorem.txt', LOREM]], { zip64: true, level: 6 });
+  // The end of central directory record gets the real size and offset of the central directory from the ZIP64 record
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const end = bytes.length - 22;
+  const record = Number(dv.getBigUint64(end - 20 + 8, true));
+  dv.setUint32(end + 12, Number(dv.getBigUint64(record + 40, true)), true);
+  dv.setUint32(end + 16, Number(dv.getBigUint64(record + 48, true)), true);
+  dv.setUint16(end + 8, 0xffff, true);
+  dv.setUint16(end + 10, 0xffff, true);
+  const { reader, entries } = await openZip(bytes, { asset: {}, exposeSize: false });
+  expect(entries.map(e => e.name)).toEqual(['readme.txt', 'data/lorem.txt']);
+  expect(await extract(reader, entries[1])).toBe(LOREM);
+});
+
 test('rejects archives if the server doesn\'t support range requests', async () => {
   await expect(openZip(fixture('basic.zip'), { asset: {}, ranges: false })).rejects.toMatchObject({ code: 'unsupported' });
 });
@@ -137,8 +152,12 @@ test('handles data prepended to the archive', async () => {
   const bytes = new Uint8Array(100 + zip.length);
   bytes.fill(0x20, 0, 100);
   bytes.set(zip, 100);
-  const { reader, entries } = await openZip(bytes);
-  expect(await extract(reader, entries[2])).toBe(LOREM);
+  for (const options of [{}, { asset: {}, exposeSize: false }]) {
+    // eslint-disable-next-line no-await-in-loop
+    const { reader, entries } = await openZip(bytes, options);
+    // eslint-disable-next-line no-await-in-loop
+    expect(await extract(reader, entries[2])).toBe(LOREM);
+  }
 });
 
 test('rejects archives if the size in the metadata is wrong', async () => {

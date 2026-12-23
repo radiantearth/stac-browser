@@ -52,6 +52,8 @@ There is one viewer for each type of data, and format plugins that read the file
   - `ZIP`: ZIP archives (media type `application/zip` and all `application/...+zip` media types such as `application/x.shapefile+zip`).
     The list of files in the archive may be at most 2 MB.
     Only the end of the archive and the selected files are requested, so the server needs to support HTTP range requests.
+    Known limitation: If neither the server nor `file:size` provides the size of the file,
+    archives larger than 64 kB with data in front of them (e.g. self-extracting archives) are shown as invalid.
 
 The format plugins are stored in the folder [`src/viewers`](../src/viewers) if you want to inspect them.
 
