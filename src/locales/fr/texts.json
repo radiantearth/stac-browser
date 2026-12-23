@@ -98,10 +98,7 @@
     "badRequest": "La requête n'est pas valide. Cela peut être dû à des paramètres de recherche invalides ou à un bogue au niveau de STAC Browser",
     "contactProvider": "Veuillez contacter l'exploitant du service afin de résoudre ce problème.",
     "default": "La page demandée n'a pas pu être chargée.",
-    "file": {
-      "invalid": "",
-      "tooLarge": ""
-    },
+    "file": {},
     "forbidden": "Les informations d'authentification spécifiées pour cette requête ne sont pas valides, par exemple un jeton d'API expiré ou est non valide. Veuillez fournir d'autres informations d'authentification et réessayer",
     "invalidJsonObject": "La réponse n'est pas un objet JSON valide.",
     "invalidStacCollections": "La réponse de l'API n'est pas une liste valide de collections STAC.",
@@ -157,33 +154,12 @@
     "title": "Entité | Entités"
   },
   "fileViewer": {
-    "empty": "",
-    "error": "",
-    "fallback": "",
     "table": {
-      "filterLoaded": "",
-      "emptySheet": "",
-      "header": "",
       "options": {
-        "delimiter": {
-          "comma": "",
-          "label": "",
-          "pipe": "",
-          "semicolon": "",
-          "tab": ""
-        }
-      },
-      "sheet": "",
-      "truncatedColumns": "",
-      "truncatedFields": "",
-      "truncatedRows": ""
-    },
-    "truncated": "",
-    "truncatedEnd": "",
-    "truncatedOf": "",
-    "view": ""
+        "delimiter": {}
+      }
+    }
   },
-  "filter": "",
   "fullscreen": {
     "exit": "Quitter le mode plein écran",
     "exitLabel": "✕",
@@ -514,18 +490,8 @@
   "switchToDarkMode": "Basculer en mode sombre",
   "switchToLightMode": "Basculer en mode clair",
   "table": {
-    "column": "",
     "emptyFilteredText": "Il n'y a aucun enregistrement correspondant à votre requête",
     "emptyText": "Il n'y a aucun enregistrement à afficher",
-    "limitedRows": "",
-    "limitedRowsOf": "",
-    "limitedRowsOfEstimate": "",
-    "loadedRows": "",
-    "loadedRowsOf": "",
-    "loadedRowsOfEstimate": "",
-    "rowNumber": "",
-    "rows": "",
-    "scrollToLoadMore": "",
     "sort": {
       "asc": "Cliquez pour trier par ordre croissant",
       "clear": "Cliquez pour effacer le tri",

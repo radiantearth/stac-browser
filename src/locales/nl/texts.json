@@ -98,10 +98,7 @@
     "badRequest": "Het verzoek is ongeldig. Dit kan komen door ongeldige parameters, bijvoorbeeld in een zoekopdracht, of door een fout in STAC Browser.",
     "contactProvider": "Neem contact op met de beheerder van de dienst om dit probleem op te lossen.",
     "default": "De opgevraagde pagina kon niet worden geladen.",
-    "file": {
-      "invalid": "",
-      "tooLarge": ""
-    },
+    "file": {},
     "forbidden": "De inloggegevens voor dit verzoek zijn ongeldig, bijvoorbeeld door een verlopen of ongeldig API-token. Geef andere inloggegevens op en probeer het opnieuw.",
     "invalidJsonObject": "Het antwoord is geen geldig JSON-object.",
     "invalidStacCollections": "Het antwoord van de API is geen geldige lijst met STAC-collecties.",
@@ -157,33 +154,12 @@
     "title": "Feature | Features"
   },
   "fileViewer": {
-    "empty": "",
-    "error": "",
-    "fallback": "",
     "table": {
-      "filterLoaded": "",
-      "emptySheet": "",
-      "header": "",
       "options": {
-        "delimiter": {
-          "comma": "",
-          "label": "",
-          "pipe": "",
-          "semicolon": "",
-          "tab": ""
-        }
-      },
-      "sheet": "",
-      "truncatedColumns": "",
-      "truncatedFields": "",
-      "truncatedRows": ""
-    },
-    "truncated": "",
-    "truncatedEnd": "",
-    "truncatedOf": "",
-    "view": ""
+        "delimiter": {}
+      }
+    }
   },
-  "filter": "",
   "fullscreen": {
     "exit": "Volledig scherm sluiten",
     "exitLabel": "✕",
@@ -514,18 +490,8 @@
   "switchToDarkMode": "Overschakelen naar donkere modus",
   "switchToLightMode": "Overschakelen naar lichte modus",
   "table": {
-    "column": "",
     "emptyFilteredText": "Er zijn geen resultaten die aan je zoekopdracht voldoen",
     "emptyText": "Er zijn geen gegevens om te tonen",
-    "limitedRows": "",
-    "limitedRowsOf": "",
-    "limitedRowsOfEstimate": "",
-    "loadedRows": "",
-    "loadedRowsOf": "",
-    "loadedRowsOfEstimate": "",
-    "rowNumber": "",
-    "rows": "",
-    "scrollToLoadMore": "",
     "sort": {
       "asc": "Klik om oplopend te sorteren",
       "clear": "Klik om de sortering op te heffen",

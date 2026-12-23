@@ -16,12 +16,10 @@
       "withSource": "Kopiuj adres URL do {source}"
     },
     "currentlyShown": "To jest aktualnie wyświetlany zasób",
-    "definition": "",
     "download": {
       "generic": "Pobierz",
       "withSource": "Pobierz z {source}"
     },
-    "hideFromMap": "",
     "inItems": "Zasób w elementach | Zasoby w elementach",
     "role": {
       "data": "Dane",
@@ -98,10 +96,7 @@
     "badRequest": "Żądanie jest nieprawidłowe. Może to być spowodowane nieprawidłowymi parametrami, np. w zapytaniu wyszukiwania, lub błędem w STAC Browser.",
     "contactProvider": "Skontaktuj się z administratorem, aby rozwiązaźć ten problem.",
     "default": "Nie można załadować żądanej strony.",
-    "file": {
-      "invalid": "",
-      "tooLarge": ""
-    },
+    "file": {},
     "forbidden": "Podane dane uwierzytelniające sa nieprawidłowe, np. wygasły lub błędny token API. Podaj poprawne dane i spróbuj ponownie.",
     "invalidJsonObject": "Odpowiedź nie jest prawidłowym obiektem JSON.",
     "invalidStacCollections": "Odpowiedź API nie jest prawdiłową listą kolekcji STAC.",
@@ -157,33 +152,12 @@
     "title": "Obiekt | Obiekty"
   },
   "fileViewer": {
-    "empty": "",
-    "error": "",
-    "fallback": "",
     "table": {
-      "filterLoaded": "",
-      "emptySheet": "",
-      "header": "",
       "options": {
-        "delimiter": {
-          "comma": "",
-          "label": "",
-          "pipe": "",
-          "semicolon": "",
-          "tab": ""
-        }
-      },
-      "sheet": "",
-      "truncatedColumns": "",
-      "truncatedFields": "",
-      "truncatedRows": ""
-    },
-    "truncated": "",
-    "truncatedEnd": "",
-    "truncatedOf": "",
-    "view": ""
+        "delimiter": {}
+      }
+    }
   },
-  "filter": "",
   "fullscreen": {
     "exit": "Wyjdź z trybu pełnoekranowego",
     "exitLabel": "✕",
@@ -271,19 +245,15 @@
       "title": "Duży zbiór danych"
     },
     "fit": "Dopasuj do zasięgu",
-    "focusHint": "",
     "layers": {
       "base": "Warstwy podstawowe",
       "footprint": "Miniatura",
-      "moveDown": "",
-      "moveUp": "",
       "title": "Warstwy",
       "unnamed": "Bez nazwy #{id}"
     },
     "location": {
       "description": "Przejdź do swojej lokalizacji"
     },
-    "maxLayers": "",
     "nobasemap": "Brak dostępnych map podstawowych.",
     "nodata": "Brak informacji przestrzennych w metadanych.",
     "zoom": {
@@ -376,7 +346,6 @@
     "arrayOverlapsDescription": "Tablica zawiera co najmniej jedną z podanych wartości",
     "between": "pomiędzy",
     "betweenOperatorDescription": "Sprawdza, czy wartość liczbowa pola mieści się w podanym zakresie. Zakres jest obustronnie domknięty.",
-    "collectionsRequired": "",
     "dateDescription": "Wszystkie czasy w Uniwersalnym Czasie Koordynowanym (UTC).",
     "disabledDueToSingleDate": "Ten filtr jest wyłączony, ponieważ zakres czasowy kolekcji to pojedyncza data i godzina.",
     "droppedFilters": "Poniższe filtry nie są tutaj obsługiwane i zostały usunięte: {filters}.",
@@ -514,18 +483,8 @@
   "switchToDarkMode": "Przełącz na tryb ciemny",
   "switchToLightMode": "Przełącz na tryb jasny",
   "table": {
-    "column": "",
     "emptyFilteredText": "Brak rekordów spełniających żądanie",
     "emptyText": "Brak rekordów do wyświetlenia",
-    "limitedRows": "",
-    "limitedRowsOf": "",
-    "limitedRowsOfEstimate": "",
-    "loadedRows": "",
-    "loadedRowsOf": "",
-    "loadedRowsOfEstimate": "",
-    "rowNumber": "",
-    "rows": "",
-    "scrollToLoadMore": "",
     "sort": {
       "asc": "Kliknij, aby sortować rosnąco",
       "clear": "Kliknij, aby wyczyścić sortowanie",
