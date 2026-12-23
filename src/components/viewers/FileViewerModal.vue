@@ -12,14 +12,17 @@
         {{ error }}
         {{ $t('fileViewer.fallback') }}
       </b-alert>
-      <b-alert v-else-if="truncated" variant="info" visible>
-        <i18n-t v-if="total" keypath="fileViewer.truncatedOf" scope="global" tag="span">
-          <template #size><span v-html="formattedSize" /></template>
-          <template #total><span v-html="formattedTotal" /></template>
-        </i18n-t>
-        <i18n-t v-else keypath="fileViewer.truncated" scope="global" tag="span">
-          <template #size><span v-html="formattedSize" /></template>
-        </i18n-t>
+      <b-alert v-else-if="truncated || notes.length > 0" variant="info" visible>
+        <template v-if="truncated">
+          <i18n-t v-if="total" keypath="fileViewer.truncatedOf" scope="global" tag="span">
+            <template #size><span v-html="formattedSize" /></template>
+            <template #total><span v-html="formattedTotal" /></template>
+          </i18n-t>
+          <i18n-t v-else keypath="fileViewer.truncated" scope="global" tag="span">
+            <template #size><span v-html="formattedSize" /></template>
+          </i18n-t>
+        </template>
+        <span v-for="note in notes" :key="note">{{ note }} </span>
         {{ $t('fileViewer.fallback') }}
       </b-alert>
     </div>
@@ -84,6 +87,11 @@ export default {
     total: {
       type: Number,
       default: null
+    },
+    // Further notes about data that isn't shown, e.g. cut off columns
+    notes: {
+      type: Array,
+      default: () => []
     },
     empty: {
       type: Boolean,

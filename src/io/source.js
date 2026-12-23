@@ -1,6 +1,16 @@
 import { getErrorMessage } from '../store/utils.js';
-import { TextStreamReader } from './stream.js';
+import { gunzipIfCompressed, TextStreamReader } from './stream.js';
 import { parseMediaType } from '../mediatypes.js';
+
+export class RangeNotSupportedError extends Error {
+
+  constructor(response) {
+    super('The server does not support range requests');
+    this.name = 'RangeNotSupportedError';
+    this.response = response;
+  }
+
+}
 
 export function isAbortError(error) {
   return error?.name === 'AbortError' || error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED';
@@ -26,6 +36,15 @@ function getHeader(response, name) {
     return null;
   }
   return (typeof headers.get === 'function' ? headers.get(name) : headers[name]) ?? null;
+}
+
+// gzip-compressed files are detected by their first bytes, not by the media type
+async function decompress(result, gunzip) {
+  if (!gunzip) {
+    return { ...result, gzip: false };
+  }
+  const { stream, gzip } = await gunzipIfCompressed(result.stream);
+  return { ...result, stream, gzip };
 }
 
 /**
@@ -69,17 +88,48 @@ export class FileSource {
     };
   }
 
-  async request({ signal = null } = {}) {
-    const axiosOptions = { adapter: 'fetch', responseType: 'stream', signal };
-    const response = await this.store.dispatch('request', { link: this.link(), download: true, axiosOptions });
+  async request({ range = null, signal = null, method = 'GET' } = {}) {
+    const axiosOptions = { adapter: 'fetch', responseType: method === 'HEAD' ? 'text' : 'stream', signal };
+    const link = this.link(range ? { Range: `bytes=${range}` } : {}, method);
+    let response;
+    try {
+      // The size is optional, so failing HEAD requests don't ask the user to log in
+      response = await this.store.dispatch('request', { link, download: true, axiosOptions, noRetry: method === 'HEAD' });
+    } catch (error) {
+      if (!range || error?.response || isAbortError(error) || signal?.aborted) {
+        throw error;
+      }
+      // Some range requests need a CORS preflight, which servers may reject: the file is requested as a whole,
+      // which callers handle like servers without support for ranges
+      const headers = Object.assign({}, link.headers);
+      delete headers.Range;
+      response = await this.store.dispatch('request', { link: Object.assign({}, link, { headers }), download: true, axiosOptions });
+    }
     const contentType = getHeader(response, 'content-type');
     if (contentType) {
       this.contentType = contentType;
     }
-    if (this.size === null && response.status === 200 && !getHeader(response, 'content-encoding') && isSameOrigin(this.url)) {
+    if (this.size === null && method === 'GET' && response.status === 200 && !getHeader(response, 'content-encoding') && isSameOrigin(this.url)) {
       this.size = toNumber(getHeader(response, 'content-length'));
     }
     return response;
+  }
+
+  /**
+   * Requests the size of the file through a HEAD request, if not known yet.
+   */
+  async getSize(signal) {
+    if (this.size === null) {
+      try {
+        const response = await this.request({ method: 'HEAD', signal });
+        this.size = toNumber(getHeader(response, 'content-length'));
+      } catch (error) {
+        if (isAbortError(error)) {
+          throw error;
+        }
+      }
+    }
+    return this.size;
   }
 
   getCharset() {
@@ -92,6 +142,88 @@ export class FileSource {
   async stream(signal) {
     const response = await this.request({ signal });
     return response.data;
+  }
+
+  updateSizeFromRange(response) {
+    const match = String(getHeader(response, 'content-range') || '').match(/\/(\d+)$/);
+    if (match) {
+      this.size = toNumber(match[1]);
+    }
+  }
+
+  /**
+   * Returns the stream of the first `length` bytes and whether the server sent only these bytes.
+   * Servers that don't support ranges send the whole file, the caller has to stop reading.
+   * With `gunzip`, gzip-compressed files are decompressed and `gzip` is `true`.
+   */
+  async streamStart(length, signal, { gunzip = false } = {}) {
+    const response = await this.request({ range: `0-${length - 1}`, signal });
+    const partial = response.status === 206;
+    if (partial) {
+      this.updateSizeFromRange(response);
+    }
+    return decompress({ stream: response.data, partial }, gunzip);
+  }
+
+  /**
+   * Returns a stream of the whole file that requests the next part only when it's read.
+   * Browsers download a response completely even if it isn't read, so it's requested in parts.
+   * Returns `partial: false` if the server doesn't support ranges and sends the whole file at once.
+   * With `gunzip`, gzip-compressed files are decompressed and `gzip` is `true`.
+   */
+  async streamInParts(partSize, signal, { gunzip = false } = {}) {
+    return decompress(await this.streamRawInParts(partSize, signal), gunzip);
+  }
+
+  async streamRawInParts(partSize, signal) {
+    const first = await this.streamStart(partSize, signal);
+    if (!first.partial) {
+      return first;
+    }
+    let reader = first.stream.getReader();
+    let offset = 0;
+    let partEnd = partSize;
+    const source = this;
+    const stream = new ReadableStream({
+      async pull(controller) {
+        for (;;) {
+          // eslint-disable-next-line no-await-in-loop
+          const { value, done } = await reader.read();
+          if (!done) {
+            offset += value.length;
+            controller.enqueue(value);
+            return;
+          }
+          if (offset < partEnd || (source.size !== null && offset >= source.size)) {
+            controller.close();
+            return;
+          }
+          partEnd = offset + partSize;
+          let response;
+          try {
+            // eslint-disable-next-line no-await-in-loop
+            response = await source.request({ range: `${offset}-${partEnd - 1}`, signal });
+          } catch (error) {
+            if (error?.response?.status === 416) {
+              controller.close();
+              return;
+            }
+            throw error;
+          }
+          if (response.status !== 206) {
+            response.data.cancel().catch(() => {});
+            throw new RangeNotSupportedError(response);
+          }
+          // Parts are read one after the other, pull() isn't called again before it resolves
+          // eslint-disable-next-line require-atomic-updates
+          reader = response.data.getReader();
+        }
+      },
+      cancel(reason) {
+        return reader.cancel(reason);
+      }
+    }, { highWaterMark: 0 });
+    return { stream, partial: true };
   }
 
 }

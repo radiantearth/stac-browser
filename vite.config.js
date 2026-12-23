@@ -142,7 +142,11 @@ export default defineConfig(async ({ mode }) => {
         "json-source-map",
         "stac-node-validator",
         "stac-node-validator/src/baseValidator.js",
-        "@musement/iso-duration"
+        "@musement/iso-duration",
+        "read-excel-file/universal-single-thread",
+        "papaparse",
+        "@zip.js/zip.js/lib/zip-core-custom.js",
+        "@tanstack/vue-virtual"
       ],
     },
     plugins: [

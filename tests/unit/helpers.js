@@ -7,9 +7,9 @@ export function fakeStore(bytes, { ranges = true, failRanges = false, exposeSize
   const store = {
     requests,
     state: {},
-    dispatch(action, { link, download }) {
+    dispatch(action, { link, download, noRetry }) {
       const range = link.headers?.Range ?? null;
-      requests.push({ method: link.method, range, download });
+      requests.push({ method: link.method, range, download, ...(noRetry ? { noRetry } : {}) });
       if (range && failRanges) {
         // Like a rejected CORS preflight: no response
         throw Object.assign(new Error('Network Error'), { isAxiosError: true, code: 'ERR_NETWORK' });

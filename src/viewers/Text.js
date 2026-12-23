@@ -8,7 +8,7 @@ export default class Text extends ViewerPlugin {
   static viewer = defineAsyncComponent(() => import('../components/viewers/TextViewer.vue'));
 
   reader() {
-    return import('./readers/text.js');
+    return import('./readers/Text.js');
   }
 
 }

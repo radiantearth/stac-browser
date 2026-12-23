@@ -9,6 +9,11 @@ const { FileSource, TextFileReader } = await import('../../src/io/source.js');
 
 const encode = text => new TextEncoder().encode(text);
 
+async function gzip(text) {
+  const stream = new Blob([encode(text)]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
 test('reads text with a single request', async () => {
   const text = 'ä'.repeat(50);
   const store = fakeStore(encode(text));
@@ -57,6 +62,12 @@ test('uses the Content-Length of the same origin', async () => {
   }
 });
 
+test('requests the size without asking to log in', async () => {
+  const store = fakeStore(encode('x'.repeat(100)));
+  expect(await new FileSource(store, { href: 'https://example.com/a.txt' }).getSize(null)).toBe(100);
+  expect(store.requests).toEqual([{ method: 'HEAD', range: null, download: true, noRetry: true }]);
+});
+
 test('reads the charset of the response, otherwise of the asset', () => {
   const source = new FileSource(fakeStore(encode('')), { href: 'https://example.com/a.txt', type: 'text/plain; Charset="ISO-8859-1"' });
   expect(source.getCharset()).toBe('ISO-8859-1');
@@ -67,4 +78,20 @@ test('reads the charset of the response, otherwise of the asset', () => {
   source.contentType = 'text/plain; charset';
   expect(source.getCharset()).toBe('ISO-8859-1');
   expect(new FileSource(fakeStore(encode('')), { href: 'https://example.com/a.txt', type: 'text/plain' }).getCharset()).toBe(null);
+});
+
+test('decompresses gzip-compressed files on request', async () => {
+  const bytes = await gzip('a,b\n1,2\n');
+  const source = new FileSource(fakeStore(bytes), { href: 'https://example.com/a.csv.gz' });
+  const result = await source.streamInParts(1024, null, { gunzip: true });
+  expect(result.gzip).toBe(true);
+  expect(await new Response(result.stream).text()).toBe('a,b\n1,2\n');
+
+  const plain = await new FileSource(fakeStore(encode('a,b')), { href: 'https://example.com/a.csv' }).streamInParts(1024, null, { gunzip: true });
+  expect(plain.gzip).toBe(false);
+  expect(await new Response(plain.stream).text()).toBe('a,b');
+
+  const raw = await new FileSource(fakeStore(bytes), { href: 'https://example.com/a.csv.gz' }).streamInParts(1024, null);
+  expect(raw.gzip).toBe(false);
+  expect(new Uint8Array(await new Response(raw.stream).arrayBuffer())).toEqual(bytes);
 });

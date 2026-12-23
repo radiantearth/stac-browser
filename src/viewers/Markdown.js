@@ -8,7 +8,7 @@ export default class Markdown extends ViewerPlugin {
   static viewer = defineAsyncComponent(() => import('../components/viewers/TextViewer.vue'));
 
   reader() {
-    return import('./readers/text.js').then(module => module.markdown);
+    return import('./readers/Text.js').then(module => module.markdown);
   }
 
 }

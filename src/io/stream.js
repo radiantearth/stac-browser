@@ -1,3 +1,52 @@
+const GZIP_MAGIC = [0x1f, 0x8b];
+
+/**
+ * Detects gzip-compressed data by its first bytes and decompresses it.
+ * Data that the browser already decompressed (Content-Encoding) is passed through.
+ */
+export async function gunzipIfCompressed(stream) {
+  const reader = stream.getReader();
+  let first = await reader.read();
+  // Make sure two bytes are available for the check
+  while (!first.done && first.value.length < 2) {
+    // eslint-disable-next-line no-await-in-loop
+    const next = await reader.read();
+    if (next.done) {
+      break;
+    }
+    const merged = new Uint8Array(first.value.length + next.value.length);
+    merged.set(first.value);
+    merged.set(next.value, first.value.length);
+    first = { done: false, value: merged };
+  }
+  const gzip = !first.done && first.value[0] === GZIP_MAGIC[0] && first.value[1] === GZIP_MAGIC[1];
+  let pending = first;
+  const restored = new ReadableStream({
+    async pull(controller) {
+      let result = pending;
+      if (result) {
+        pending = null;
+      }
+      else {
+        result = await reader.read();
+      }
+      if (result.done) {
+        controller.close();
+      }
+      else {
+        controller.enqueue(result.value);
+      }
+    },
+    cancel(reason) {
+      return reader.cancel(reason);
+    }
+  });
+  return {
+    gzip,
+    stream: gzip ? restored.pipeThrough(new DecompressionStream('gzip')) : restored
+  };
+}
+
 export function getDecoder(charset) {
   try {
     return new TextDecoder(charset || 'utf-8');
@@ -78,4 +127,46 @@ export class TextStreamReader {
     }
   }
 
+}
+
+/**
+ * Reads a stream into a Blob and fails if it's larger than `maxBytes`.
+ * Chunks are moved to Blobs regularly, which browsers can keep outside of the JS heap.
+ */
+export async function readBlob(stream, { maxBytes, onProgress = null }) {
+  const reader = stream.getReader();
+  const blobs = [];
+  let batch = [];
+  let batchSize = 0;
+  let bytes = 0;
+  try {
+    for (;;) {
+      // eslint-disable-next-line no-await-in-loop
+      const { value, done } = await reader.read();
+      if (done) {
+        break;
+      }
+      bytes += value.length;
+      if (bytes > maxBytes) {
+        const error = new Error(`The file is larger than ${maxBytes} bytes`);
+        error.code = 'tooLarge';
+        throw error;
+      }
+      batch.push(value);
+      batchSize += value.length;
+      if (batchSize >= 16 * 1024 * 1024) {
+        blobs.push(new Blob(batch));
+        batch = [];
+        batchSize = 0;
+      }
+      if (onProgress) {
+        onProgress(bytes);
+      }
+    }
+  } catch (error) {
+    reader.cancel().catch(() => {});
+    throw error;
+  }
+  blobs.push(new Blob(batch));
+  return new Blob(blobs);
 }
