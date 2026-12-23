@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, test, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { TextReader, Uint8ArrayWriter, ZipWriter } from '@zip.js/zip.js/lib/zip-core-custom.js';
 import { mountViewer } from './helpers.js';
 
 // Avoids loading the store, which needs the configuration of STAC Browser
@@ -61,6 +62,28 @@ describe('ArchiveViewer', () => {
     expect(checkbox(wrapper, 'data/lorem.txt').element.checked).toBe(false);
     await checkbox(wrapper, 'readme.txt').setValue(true);
     expect(downloadButton(wrapper).text()).toBe('fileViewer.archive.downloadSelectedFile');
+  });
+
+  test('shows long names completely and selects the files in subfolders', async () => {
+    const long = `${'folder/'.repeat(60)}file.txt`;
+    const writer = new ZipWriter(new Uint8ArrayWriter(), { useWebWorkers: false, level: 0 });
+    for (const name of ['a/', 'a/b/', 'a/b/c.txt', 'a/d.txt', long]) {
+      // eslint-disable-next-line no-await-in-loop
+      await writer.add(name, name.endsWith('/') ? null : new TextReader('x'), { directory: name.endsWith('/') });
+    }
+    const bytes = await writer.close();
+    const { wrapper } = await mountViewer(ArchiveViewer, {
+      plugin: Zip, bytes, asset: { type: 'application/zip', 'file:size': bytes.length }, href: 'https://stac.example/data.zip'
+    });
+    await vi.waitFor(() => expect(names(wrapper)).toHaveLength(5));
+    expect(names(wrapper)[4]).toBe(long);
+
+    await checkbox(wrapper, 'a/b/').setValue(true);
+    expect(checkbox(wrapper, 'a/b/c.txt').element.checked).toBe(true);
+    expect(checkbox(wrapper, 'a/d.txt').element.checked).toBe(false);
+    await checkbox(wrapper, 'a/').setValue(true);
+    expect(checkbox(wrapper, 'a/d.txt').element.checked).toBe(true);
+    expect(checkbox(wrapper, 'a/b/').element.checked).toBe(true);
   });
 
   test('filters the entries by name and selects all listed files', async () => {

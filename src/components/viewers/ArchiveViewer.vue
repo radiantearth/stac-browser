@@ -27,7 +27,7 @@
         <template #cell="{ value, column, cells, text }">
           <span v-if="column.id === 'name'" class="entry">
             <b-icon-folder v-if="cells.entry.isDirectory" class="me-1 flex-shrink-0" />
-            <label :for="`archive-entry-${uid}-${cells.entry.index}`" dir="rtl"><bdi>{{ text }}</bdi></label>
+            <label :for="`archive-entry-${uid}-${cells.entry.index}`" dir="rtl"><bdi>{{ cells.entry.name }}</bdi></label>
             <b-badge v-if="cells.entry.encrypted" variant="secondary" class="ms-1">{{ $t('encrypted') }}</b-badge>
           </span>
           <span v-else-if="(column.id === 'size' || column.id === 'compressedSize') && value !== null" v-html="formatFileSize(value)" />
@@ -124,9 +124,21 @@ export default {
     },
     directoryFiles() {
       const map = new Map();
+      const byPath = new Map();
       for (const dir of this.entries || []) {
         if (dir.isDirectory) {
-          map.set(dir.index, this.files.filter(file => file.name.startsWith(dir.name) && this.reader.canDownload(file)));
+          const path = dir.name.endsWith('/') ? dir.name : `${dir.name}/`;
+          const files = byPath.get(path) ?? [];
+          byPath.set(path, files);
+          map.set(dir.index, files);
+        }
+      }
+      // A file belongs to the directories of all its parent paths
+      for (const file of this.files) {
+        if (this.reader.canDownload(file)) {
+          for (let i = file.name.indexOf('/'); i >= 0; i = file.name.indexOf('/', i + 1)) {
+            byPath.get(file.name.slice(0, i + 1))?.push(file);
+          }
         }
       }
       return map;

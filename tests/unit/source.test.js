@@ -5,9 +5,19 @@ vi.mock('../../src/store/utils.js', () => ({
   getErrorMessage: error => error.message
 }));
 
-const { FileSource, TextFileReader } = await import('../../src/io/source.js');
+const { FileSource, RangeNotSupportedError, TextFileReader } = await import('../../src/io/source.js');
 
 const encode = text => new TextEncoder().encode(text);
+
+test('cancels the whole file if the server ignores a range request', async () => {
+  let cancelled = false;
+  const store = {
+    dispatch: () => ({ status: 200, headers: new Map(), data: new ReadableStream({ cancel: () => { cancelled = true; } }) })
+  };
+  const source = new FileSource(store, { href: 'https://example.com/a.zip' });
+  await expect(source.streamRange(0, 10, null)).rejects.toBeInstanceOf(RangeNotSupportedError);
+  expect(cancelled).toBe(true);
+});
 
 async function gzip(text) {
   const stream = new Blob([encode(text)]).stream().pipeThrough(new CompressionStream('gzip'));

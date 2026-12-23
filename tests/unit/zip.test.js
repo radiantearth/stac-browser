@@ -98,6 +98,21 @@ test('requests the local header and the data of an entry once', async () => {
   expect(store.requests.length - before).toBe(2);
 });
 
+test('requests the entries with the signal of the download, not of the listing', async () => {
+  const { reader, entries, source } = await openZip(await largeArchive());
+  const streamRange = vi.spyOn(source, 'streamRange');
+  for (const download of [signal => reader.extract(entries[0], signal), signal => reader.bundle([entries[0]], signal)]) {
+    streamRange.mockClear();
+    const { signal } = new AbortController();
+    // eslint-disable-next-line no-await-in-loop
+    const { stream } = await download(signal);
+    // eslint-disable-next-line no-await-in-loop
+    await new Response(stream).arrayBuffer();
+    expect(streamRange.mock.calls.length).toBeGreaterThan(0);
+    expect(streamRange.mock.calls.every(call => call[2] === signal)).toBe(true);
+  }
+});
+
 test('lists and extracts the entries if the server doesn\'t provide the size', async () => {
   const bytes = await largeArchive();
   const { reader, entries, store } = await openZip(bytes, { asset: {}, exposeSize: false });
@@ -201,6 +216,13 @@ test('knows the size of a new archive in advance, also with entry comments', asy
   const { reader, entries } = await openZip(await createZip(files, { level: 6 }));
   const { stream, size } = await reader.bundle(entries, null);
   expect(size).toBe((await new Response(stream).arrayBuffer()).byteLength);
+});
+
+test('doesn\'t know the size of a new archive with files that need ZIP64', async () => {
+  const { reader, entries } = await openZip(fixture('basic.zip'));
+  const { stream, size } = await reader.bundle([{ ...entries[0], size: 0xffffffff }], null);
+  stream.cancel().catch(() => {});
+  expect(size).toBeNull();
 });
 
 // zip.js 2.27.0 only reads the ZIP64 end records if a value in the end of central directory record is at its maximum
