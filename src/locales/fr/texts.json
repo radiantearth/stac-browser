@@ -98,6 +98,10 @@
     "badRequest": "La requête n'est pas valide. Cela peut être dû à des paramètres de recherche invalides ou à un bogue au niveau de STAC Browser",
     "contactProvider": "Veuillez contacter l'exploitant du service afin de résoudre ce problème.",
     "default": "La page demandée n'a pas pu être chargée.",
+    "file": {
+      "invalid": "Le fichier est endommagé ou invalide.",
+      "tooLarge": "Le fichier est trop volumineux."
+    },
     "forbidden": "Les informations d'authentification spécifiées pour cette requête ne sont pas valides, par exemple un jeton d'API expiré ou est non valide. Veuillez fournir d'autres informations d'authentification et réessayer",
     "invalidJsonObject": "La réponse n'est pas un objet JSON valide.",
     "invalidStacCollections": "La réponse de l'API n'est pas une liste valide de collections STAC.",
@@ -152,6 +156,34 @@
     "noProperties": "Aucune propriété fournie.",
     "title": "Entité | Entités"
   },
+  "fileViewer": {
+    "empty": "Le fichier est vide.",
+    "error": "Le fichier ne peut pas être affiché : {message}",
+    "fallback": "Vous pouvez toujours ouvrir ou télécharger le fichier avec le bouton ci-dessous.",
+    "table": {
+      "filterLoaded": "Seules les lignes chargées jusqu'à présent sont filtrées.",
+      "emptySheet": "La feuille est vide.",
+      "header": "La première ligne contient des noms de colonnes",
+      "options": {
+        "delimiter": {
+          "comma": "Virgule",
+          "label": "Délimiteur",
+          "pipe": "Barre verticale",
+          "semicolon": "Point-virgule",
+          "tab": "Tabulation"
+        }
+      },
+      "sheet": "Feuille",
+      "truncatedColumns": "Seules les {count} premières colonnes sont affichées.",
+      "truncatedFields": "Les valeurs longues sont tronquées.",
+      "truncatedRows": "Au plus, {count} cellules (lignes x colonnes) sont affichées."
+    },
+    "truncated": "Seuls les premiers {size} du fichier sont affichés.",
+    "truncatedEnd": "(Texte tronqué en raison de sa longueur)",
+    "truncatedOf": "Seuls les premiers {size} de {total} sont affichés.",
+    "view": "Afficher le contenu"
+  },
+  "filter": "Filtrer",
   "fullscreen": {
     "exit": "Quitter le mode plein écran",
     "exitLabel": "✕",
@@ -482,8 +514,18 @@
   "switchToDarkMode": "Basculer en mode sombre",
   "switchToLightMode": "Basculer en mode clair",
   "table": {
+    "column": "Colonne {index}",
     "emptyFilteredText": "Il n'y a aucun enregistrement correspondant à votre requête",
     "emptyText": "Il n'y a aucun enregistrement à afficher",
+    "limitedRows": "Affichage de la ligne {count}. | Affichage des {count} premières lignes.",
+    "limitedRowsOf": "Affichage des {count} premières de {total} lignes.",
+    "limitedRowsOfEstimate": "Affichage des {count} premières sur environ {total} lignes.",
+    "loadedRows": "{count} ligne chargée | {count} lignes chargées",
+    "loadedRowsOf": "{count} sur {total} lignes chargées",
+    "loadedRowsOfEstimate": "{count} sur environ {total} lignes chargées",
+    "rowNumber": "Numéro de ligne",
+    "rows": "{count} ligne | {count} lignes",
+    "scrollToLoadMore": "Défiler vers le bas pour charger plus de lignes.",
     "sort": {
       "asc": "Cliquez pour trier par ordre croissant",
       "clear": "Cliquez pour effacer le tri",

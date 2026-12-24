@@ -96,6 +96,7 @@
     "badRequest": "Żądanie jest nieprawidłowe. Może to być spowodowane nieprawidłowymi parametrami, np. w zapytaniu wyszukiwania, lub błędem w STAC Browser.",
     "contactProvider": "Skontaktuj się z administratorem, aby rozwiązaźć ten problem.",
     "default": "Nie można załadować żądanej strony.",
+    "file": {},
     "forbidden": "Podane dane uwierzytelniające sa nieprawidłowe, np. wygasły lub błędny token API. Podaj poprawne dane i spróbuj ponownie.",
     "invalidJsonObject": "Odpowiedź nie jest prawidłowym obiektem JSON.",
     "invalidStacCollections": "Odpowiedź API nie jest prawdiłową listą kolekcji STAC.",
@@ -149,6 +150,13 @@
     "empty": "Brak dostępnych obiektów.",
     "noProperties": "Nie podano właściwości.",
     "title": "Obiekt | Obiekty"
+  },
+  "fileViewer": {
+    "table": {
+      "options": {
+        "delimiter": {}
+      }
+    }
   },
   "fullscreen": {
     "exit": "Wyjdź z trybu pełnoekranowego",

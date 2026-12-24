@@ -96,6 +96,7 @@
     "badRequest": "O pedido é inválido. Isto pode ser devido a parâmetros inválidos, por exemplo num pedido de pesquisa, ou pode ser um bug no STAC Browser.",
     "contactProvider": "Por favor contacte o operador do serviço para resolver o problema.",
     "default": "A página pedida não pôde ser carregada.",
+    "file": {},
     "forbidden": "As credenciais especificadas para este pedido são inválidas, por exemplo um token da API expirado ou inválido. Forneça outras credenciais e tente novamente.",
     "invalidJsonObject": "A resposta não é um objeto JSON válido.",
     "invalidStacCollections": "A resposta da API não é uma lista válida de coleções STAC.",
@@ -148,6 +149,13 @@
     "empty": "Nenhuma funcionalidade disponível.",
     "noProperties": "Nenhuma propriedade fornecida.",
     "title": "Funcionalidade | Funcionalidades"
+  },
+  "fileViewer": {
+    "table": {
+      "options": {
+        "delimiter": {}
+      }
+    }
   },
   "fullscreen": {
     "exit": "Sair do ecrã completo",

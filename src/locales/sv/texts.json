@@ -93,6 +93,7 @@
     "badRequest": "Begäran är ogiltig. Detta kan bero på ogiltiga parametrar, t.ex. i en sökfråga, eller ett fel i STAC Browser.",
     "contactProvider": "Kontakta tjänsteleverantören för att lösa problemet.",
     "default": "Den begärda sidan kunde inte laddas.",
+    "file": {},
     "forbidden": "De angivna inloggningsuppgifterna är ogiltiga, t.ex. en utgången eller felaktig API-nyckel. Ange andra uppgifter och försök igen.",
     "invalidJsonObject": "Svaret från tjänsteleverantören är inte ett giltigt JSON-objekt.",
     "invalidStacCollections": "Svaret från tjänsteleverantören är inte en giltig lista över kataloger.",
@@ -135,6 +136,13 @@
     "empty": "Inga funktioner tillgängliga.",
     "noProperties": "Inga egenskaper tillgängliga.",
     "title": "Funktion | Funktioner"
+  },
+  "fileViewer": {
+    "table": {
+      "options": {
+        "delimiter": {}
+      }
+    }
   },
   "fullscreen": {
     "exit": "Lämna helskärmsläge",
