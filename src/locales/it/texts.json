@@ -21,6 +21,7 @@
       "generic": "Download",
       "withSource": "Download di {source}"
     },
+    "hideFromMap": "",
     "inItems": "Risorsa negli Elementi | Risorse negli Elementi",
     "role": {
       "data": "Dati",
@@ -97,7 +98,10 @@
     "badRequest": "La richiesta non è valida. Questo potrebbe essere dovuto a parametri non validi, ad esempio in una richiesta di ricerca, oppure potrebbe essere un bug di STAC Browser.",
     "contactProvider": "Contatta il fornitore del servizio per risolvere il problema.",
     "default": "Non è stato possibile caricare la pagina richiesta.",
-    "file": {},
+    "file": {
+      "invalid": "",
+      "tooLarge": ""
+    },
     "forbidden": "Le credenziali specificate per questa richiesta non sono valide, ad esempio un token API scaduto o non valido. Fornisci altre credenziali e riprova.",
     "invalidJsonObject": "La risposta non è un oggetto JSON valido.",
     "invalidStacCollections": "La risposta dell'API non è un elenco valido di Collezioni STAC.",
@@ -153,12 +157,33 @@
     "title": "Feature | Features"
   },
   "fileViewer": {
+    "empty": "Il file è vuoto.",
+    "error": "Il file non può essere visualizzato: {message}",
+    "fallback": "È possibile aprire o scaricare il file con il pulsante qui sotto.",
     "table": {
+      "filterLoaded": "",
+      "emptySheet": "",
+      "header": "",
       "options": {
-        "delimiter": {}
-      }
-    }
+        "delimiter": {
+          "comma": "",
+          "label": "",
+          "pipe": "",
+          "semicolon": "",
+          "tab": ""
+        }
+      },
+      "sheet": "",
+      "truncatedColumns": "",
+      "truncatedFields": "",
+      "truncatedRows": ""
+    },
+    "truncated": "Vengono mostrati solo i primi {size} del file.",
+    "truncatedEnd": "(Testo troncato a causa della sua lunghezza)",
+    "truncatedOf": "",
+    "view": ""
   },
+  "filter": "",
   "fullscreen": {
     "exit": "Esci dalla modalità a schermo intero",
     "exitLabel": "✕",
@@ -250,12 +275,15 @@
     "layers": {
       "base": "Livelli di base",
       "footprint": "Impronta a terra",
+      "moveDown": "",
+      "moveUp": "",
       "title": "Livelli",
       "unnamed": "Senza Nome #{id}"
     },
     "location": {
       "description": "Vai alla tua posizione attuale"
     },
+    "maxLayers": "",
     "nobasemap": "Mappa base non disponibile.",
     "nodata": "Informazione spaziale mancante nei metadati.",
     "zoom": {
@@ -486,8 +514,18 @@
   "switchToDarkMode": "Passa alla modalità scura",
   "switchToLightMode": "Passa alla modalità chiara",
   "table": {
+    "column": "",
     "emptyFilteredText": "Non ci sono record corrispondenti alla tua richiesta",
     "emptyText": "Non ci sono record da mostrare",
+    "limitedRows": "",
+    "limitedRowsOf": "",
+    "limitedRowsOfEstimate": "",
+    "loadedRows": "",
+    "loadedRowsOf": "",
+    "loadedRowsOfEstimate": "",
+    "rowNumber": "",
+    "rows": "",
+    "scrollToLoadMore": "",
     "sort": {
       "asc": "Clicca per ordinare in ordine crescente",
       "clear": "Clicca per annullare l'ordinamento",
