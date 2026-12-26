@@ -11,6 +11,7 @@ Assets and links with a supported media type get a `Show content` button, which 
   - [Viewers](#viewers)
   - [Readers](#readers)
     - [Table readers](#table-readers)
+    - [Structured readers](#structured-readers)
     - [Text readers](#text-readers)
   - [The file source](#the-file-source)
   - [Limits](#limits)
@@ -33,6 +34,16 @@ There is one viewer for each type of data, and format plugins that read the file
   - `XLSX`: Excel spreadsheets (media type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), one sheet at a time.
     Formulas are not evaluated, the values stored in the file are shown. At most 500 columns per sheet are shown.
     The whole file needs to be loaded, so only files up to 2 MB with at most 20 MB of uncompressed content and 1 million cells are supported.
+- **Structured**: Shows structured data indented and highlighted, at most 2 MB, highlighted up to 512 kB.
+  Files that would get longer than 8 million characters when indented (e.g. deeply nested files) are shown as they are.
+  - `JSON`: JSON files (media type `application/json` and all media types that end with `+json`, e.g. `application/geo+json`).
+    Invalid files are shown as they are.
+  - `XML`: XML files (media types `application/xml`, `text/xml` and all media types that end with `+xml`).
+    The charset is taken from the response or the media type, otherwise from the XML declaration.
+    Known limitations of the indentation: Text is trimmed and text next to child elements gets its own line,
+    so whitespace isn't kept, also not with `xml:space="preserve"`.
+    A `]>` in a quoted value of an internal DTD subset ends the DOCTYPE early, so a line break is shown inside the value.
+    The download contains the original file.
 - **Text**: Shows text, at most 2 MB.
   - `Markdown`: Markdown files (media types `text/markdown`, `text/x-markdown`), rendered without HTML.
   - `Text`: Plain text files (media type `text/plain`).
@@ -46,10 +57,10 @@ Open the file and you'll see a number of imports and exports.
 
 To disable a format, remove its import and its name from the list of exports.
 
-To enable a format, import the file for the plugin, e.g. for Markdown:
+To enable a format, import the file for the plugin, e.g. for XML:
 
 ```js
-import Markdown from './src/viewers/Markdown.js';
+import XML from './src/viewers/XML.js';
 ```
 
 Lastly, add the import name to the list of exports, e.g.
@@ -57,7 +68,7 @@ Lastly, add the import name to the list of exports, e.g.
 ```js
 export default {
   OtherFormat,
-  Markdown
+  XML
 };
 ```
 
@@ -203,6 +214,23 @@ A provider can read the rows one after the other (e.g. CSV) or request them by i
 Providers that read columns separately (e.g. Parquet) set `columnar: true`, the table then requests only the visible columns.
 It can detect whether the first row contains the column names (`hasHeader` and `setHeader()`) and report truncated columns and values.
 The texts of the options are `fileViewer.table.options.<id>.label` and `fileViewer.table.options.<id>.<label>`.
+
+#### Structured readers
+
+```js
+{
+  language: () => import('@shikijs/langs/json'),  // loads the Shiki grammar for highlighting
+  async open({ signal }) {},  // returns the content
+  close() {}
+}
+```
+
+`open()` returns `{ text, bytes, truncated, invalid }`:
+the formatted text, the number of bytes read, whether the limit was reached and whether the content is invalid.
+Invalid content is returned as it is and shown without highlighting.
+The [`TextFileReader` class](../src/io/source.js) reads the text with a single request, see the [JSON reader](../src/viewers/readers/JSON.js) for an example.
+Readers can override its method `openStream(signal)`, which returns the stream and the charset, e.g. the [XML reader](../src/viewers/readers/XML.js) reads the charset from the XML declaration.
+Like in browsers, a byte order mark (UTF-8, UTF-16) at the start of the file overrides the charset.
 
 #### Text readers
 

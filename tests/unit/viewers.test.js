@@ -12,11 +12,15 @@ const pluginFor = (type, options = {}, href = 'https://example.com/file') => {
 test('chooses plugins by media type', () => {
   expect(pluginFor('text/csv; charset=utf-8')).toBe('CSV');
   expect(pluginFor('Text/CSV')).toBe('CSV');
+  expect(pluginFor('application/vnd.iso.19139+xml')).toBe('XML');
   expect(pluginFor('text/markdown')).toBe('Markdown');
   expect(pluginFor('text/plain; charset=utf-8')).toBe('Text');
   expect(pluginFor('Text/Plain')).toBe('Text');
   expect(pluginFor('Text/Plain; Charset="UTF-8"')).toBe('Text');
   expect(pluginFor('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')).toBe('XLSX');
+  expect(pluginFor('application/json')).toBe('JSON');
+  expect(pluginFor('application/geo+json')).toBe('JSON');
+  expect(pluginFor('application/schema+json')).toBe('JSON');
 });
 
 test('ignores invalid media types', () => {
@@ -74,18 +78,10 @@ test('requires an href', () => {
 });
 
 test('doesn\'t show links in a viewer that STAC Browser opens itself', () => {
-  plugins.Test = class extends ViewerPlugin {
-    static mediaTypes = [/^application\/([^/]+\+)?json$/];
-    static viewer = {};
-  };
-  try {
-    expect(pluginFor('application/json', { asset: false, data: { rel: 'child' } })).toBe(null);
-    expect(pluginFor('application/geo+json', { asset: false, data: { rel: 'item' } })).toBe(null);
-    expect(pluginFor('application/json', { asset: false, data: { rel: 'related' } })).toBe(null);
-    expect(pluginFor('application/json', { asset: false, data: { rel: 'describedby' } })).toBe('Test');
-    expect(pluginFor('application/schema+json', { asset: false, data: { rel: 'child' } })).toBe('Test');
-    expect(pluginFor('application/json', { data: { rel: 'child' } })).toBe('Test');
-  } finally {
-    delete plugins.Test;
-  }
+  expect(pluginFor('application/json', { asset: false, data: { rel: 'child' } })).toBe(null);
+  expect(pluginFor('application/geo+json', { asset: false, data: { rel: 'item' } })).toBe(null);
+  expect(pluginFor('application/json', { asset: false, data: { rel: 'related' } })).toBe(null);
+  expect(pluginFor('application/json', { asset: false, data: { rel: 'describedby' } })).toBe('JSON');
+  expect(pluginFor('application/schema+json', { asset: false, data: { rel: 'child' } })).toBe('JSON');
+  expect(pluginFor('application/json', { data: { rel: 'child' } })).toBe('JSON');
 });

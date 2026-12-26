@@ -146,7 +146,8 @@ export default defineConfig(async ({ mode }) => {
         "read-excel-file/universal-single-thread",
         "papaparse",
         "@zip.js/zip.js/lib/zip-core-custom.js",
-        "@tanstack/vue-virtual"
+        "@tanstack/vue-virtual",
+        "@shikijs/langs/json"
       ],
     },
     plugins: [

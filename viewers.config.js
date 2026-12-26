@@ -1,7 +1,9 @@
 import CSV from './src/viewers/CSV.js';
+import JSON from './src/viewers/JSON.js';
 import Markdown from './src/viewers/Markdown.js';
 import Text from './src/viewers/Text.js';
 import XLSX from './src/viewers/XLSX.js';
+import XML from './src/viewers/XML.js';
 
 /**
  * Format plugins for the file viewers, which show the content of assets and links, see docs/file-viewers.md.
@@ -9,7 +11,9 @@ import XLSX from './src/viewers/XLSX.js';
  */
 export default {
   CSV,
+  JSON,
   Markdown,
   Text,
-  XLSX
+  XLSX,
+  XML
 };

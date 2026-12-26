@@ -1,5 +1,5 @@
 import { getErrorMessage } from '../store/utils.js';
-import { gunzipIfCompressed, TextStreamReader } from './stream.js';
+import { getBomCharset, gunzipIfCompressed, peekStream, TextStreamReader } from './stream.js';
 import { parseMediaType } from '../mediatypes.js';
 
 export class RangeNotSupportedError extends Error {
@@ -241,15 +241,22 @@ export class TextFileReader {
   }
 
   async open({ signal }) {
-    this.reader = new TextStreamReader(await this.source.stream(signal), {
+    const opened = await this.openStream(signal);
+    const { head, stream } = await peekStream(opened.stream, 3);
+    this.reader = new TextStreamReader(stream, {
       maxBytes: this.maxBytes,
-      charset: this.source.getCharset(),
+      charset: getBomCharset(head) ?? opened.charset,
       getTotal: () => this.source.size
     });
     const text = await this.reader.read(this.maxBytes);
     const { bytes, truncated } = this.reader;
     this.reader.close();
     return this.transform({ text, bytes, truncated });
+  }
+
+  // Readers can override it, e.g. to read the charset from the file
+  async openStream(signal) {
+    return { stream: await this.source.stream(signal), charset: this.source.getCharset() };
   }
 
   transform(content) {

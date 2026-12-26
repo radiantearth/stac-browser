@@ -28,6 +28,20 @@ test('stops at the limit', async () => {
   expect(await reader.open({ signal: null })).toEqual({ text: 'x'.repeat(50), bytes: 50, truncated: true });
 });
 
+test('a byte order mark overrides the charset', async () => {
+  const units = Array.from('\uFEFFZürich', char => char.charCodeAt(0));
+  const files = [
+    [Uint8Array.from(units.flatMap(unit => [unit >> 8, unit & 0xFF])), 'text/plain; charset=utf-16'],
+    [Uint8Array.from(units.flatMap(unit => [unit & 0xFF, unit >> 8])), 'text/plain'],
+    [encode('\uFEFFZürich'), 'text/plain; charset=iso-8859-1']
+  ];
+  for (const [bytes, type] of files) {
+    const reader = new TextFileReader(new FileSource(fakeStore(bytes), { href: 'https://example.com/a.txt', type }), { maxBytes: 1000 });
+    // eslint-disable-next-line no-await-in-loop
+    expect((await reader.open({ signal: null })).text, type).toBe('Zürich');
+  }
+});
+
 // A gzip-compressed response of another origin: Content-Length is the compressed size, Content-Encoding is hidden
 function compressedStore(chunks, compressedSize) {
   return {
@@ -94,4 +108,17 @@ test('decompresses gzip-compressed files on request', async () => {
   const raw = await new FileSource(fakeStore(bytes), { href: 'https://example.com/a.csv.gz' }).streamInParts(1024, null);
   expect(raw.gzip).toBe(false);
   expect(new Uint8Array(await new Response(raw.stream).arrayBuffer())).toEqual(bytes);
+});
+
+test('peeks at the start of a stream and keeps all bytes', async () => {
+  const { peekStream } = await import('../../src/io/stream.js');
+  const chunks = ['ab', 'cd', 'efgh'].map(encode);
+  const stream = new ReadableStream({ start(controller) { chunks.forEach(chunk => controller.enqueue(chunk)); controller.close(); } });
+  const { head, stream: all } = await peekStream(stream, 3);
+  expect(new TextDecoder().decode(head)).toBe('abcd');
+  expect(await new Response(all).text()).toBe('abcdefgh');
+
+  const short = await peekStream(new Blob(['xy']).stream(), 10);
+  expect(new TextDecoder().decode(short.head)).toBe('xy');
+  expect(await new Response(short.stream).text()).toBe('xy');
 });
