@@ -212,6 +212,7 @@ Errors with the `code` `invalid` (damaged or invalid file) or `tooLarge` are sho
 The rows come from a table provider, see the [`TableProvider` class](../src/tables/TableProvider.js).
 A provider can read the rows one after the other (e.g. CSV) or request them by index (e.g. Parquet), the table requests them while scrolling.
 Providers that read columns separately (e.g. Parquet) set `columnar: true`, the table then requests only the visible columns.
+Providers return the values as they are and set a `format` function on the columns for values that depend on the language (e.g. dates), the table and the filter then use the new language without requesting the rows again.
 It can detect whether the first row contains the column names (`hasHeader` and `setHeader()`) and report truncated columns and values.
 The texts of the options are `fileViewer.table.options.<id>.label` and `fileViewer.table.options.<id>.<label>`.
 
@@ -251,7 +252,7 @@ The [`FileSource` class](../src/io/source.js) requests the file through STAC Bro
 
 - `url`: The URL of the file.
 - `data`: The asset or link.
-- `size`: The file size in bytes if known (from `file:size` or a previous request), otherwise `null`.
+- `size`: The file size in bytes if known (from `file:size` or a previous request), otherwise `null`. Files with a size of 0 bytes aren't requested, their streams are empty. A 416 response to the first range request also means that the file is empty.
 - `getSize(signal)`: Requests the size through a `HEAD` request, if not known yet.
 - `stream(signal)`: Returns a promise for a `ReadableStream` of the whole file.
 - `streamStart(length, signal, { gunzip })`: Returns a promise for `{ stream, partial, gzip }` with the first bytes of the file. If the server doesn't support range requests, `partial` is `false` and the stream contains the whole file, so stop reading once you have enough.

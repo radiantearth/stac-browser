@@ -135,7 +135,7 @@ export class SheetProvider extends TableProvider {
     const sheet = this.sheet;
     this.hasHeader = hasHeader;
     this.offset = hasHeader ? 1 : 0;
-    this.columns = Array.from({ length: sheet.columnCount }, (_, i) => ({ name: hasHeader ? formatCell(sheet.header[i]) || null : null }));
+    this.columns = Array.from({ length: sheet.columnCount }, (_, i) => ({ name: hasHeader ? formatCell(sheet.header[i]) || null : null, format: formatCell }));
     this.rowCount = Math.max(0, sheet.rowCount - this.offset);
     this.totalRows = this.rowCount;
     this.changed();
@@ -146,8 +146,7 @@ export class SheetProvider extends TableProvider {
     if (start >= end) {
       return Promise.resolve([]);
     }
-    return this.client.getRows(this.index, start + this.offset, end + this.offset, signal)
-      .then(rows => rows.map(row => row.map(formatCell)));
+    return this.client.getRows(this.index, start + this.offset, end + this.offset, signal);
   }
 
 }

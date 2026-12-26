@@ -153,6 +153,18 @@ test('the provider stops at the cell limit', async () => {
   expect(provider.complete).toBe(true);
 });
 
+test('the provider reports the row kept for the header as cut off if the header is off', async () => {
+  const provider = new DelimitedTextProvider({ openStream: () => streamOf(csvLines(100)), maxCells: 200 });
+  await provider.open();
+  await provider.getRows(0, 1000);
+  expect([provider.rowCount, provider.totalRows, provider.truncated]).toEqual([100, 100, false]);
+  provider.setHeader(false);
+  expect([provider.rowCount, provider.totalRows, provider.truncated]).toEqual([100, 101, true]);
+  expect(provider.totalRowsEstimated).toBe(false);
+  provider.setHeader(true);
+  expect(provider.truncated).toBe(false);
+});
+
 test('the provider stops at the byte limit, drops the incomplete row and cancels the stream', async () => {
   let cancelled = false;
   const source = streamOf(csvLines(500), 50).getReader();
