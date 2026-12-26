@@ -201,10 +201,11 @@
     "discardDraft": "復元した変更を破棄する",
     "draftRestored": "以前のセッションからの未保存の変更が復元されました。",
     "edit": "編集",
-    "leavePage": "ページを離れる",
+    "leave": "離れる",
     "save": "保存",
     "noUndo": "この操作は元に戻せません。",
-    "unsavedChangesLeave": "未保存の変更があります。本当にこのページを離れますか？",
+    "unsavedChanges": "未保存の変更があります。",
+    "confirmLeavePage": "本当にこのページを離れますか？",
     "unsavedChangesTitle": "未保存の変更",
     "validate": "検証"
   },

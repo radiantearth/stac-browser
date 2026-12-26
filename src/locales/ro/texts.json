@@ -200,7 +200,8 @@
     "edit": "Editare",
     "save": "Salvare",
     "noUndo": "Această acțiune nu poate fi anulată.",
-    "unsavedChangesLeave": "Aveți modificări nesalvate. Sunteți siguri că doriți să părăsiți această pagină?",
+    "unsavedChanges": "Aveți modificări nesalvate.",
+    "confirmLeavePage": "Sunteți siguri că doriți să părăsiți această pagină?",
     "unsavedChangesTitle": "Modificări nesalvate",
     "validate": "Validează"
   },

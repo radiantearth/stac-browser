@@ -203,10 +203,11 @@
     "discardDraft": "Rejeter les modifications restaurées",
     "draftRestored": "Les modifications non enregistrées d'une session précédente ont été restaurées.",
     "edit": "Modifier",
-    "leavePage": "Quitter la page",
+    "leave": "Quitter",
     "save": "Sauvegarder",
     "noUndo": "Cette action ne peut être annulée.",
-    "unsavedChangesLeave": "Vous avez des modifications non enregistrées. Voulez-vous vraiment quitter cette page ?",
+    "unsavedChanges": "Vous avez des modifications non enregistrées.",
+    "confirmLeavePage": "Voulez-vous vraiment quitter cette page ?",
     "unsavedChangesTitle": "Modifications non enregistrées",
     "validate": "Valider"
   },

@@ -21,7 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Links in descriptions open in a new tab, except links within the page
 - Notices and error messages appear right away instead of fading in
 - Plain text files get a "Show content" button instead of "Open", the dialog offers to open the whole file
-- The login form is a dialog like the other dialogs with a gray cancel button, it can also be closed with the X, Escape or a click outside of it, where Escape and the click ask before discarding entered values
+- The login form is a dialog like the other dialogs with a gray cancel button, which can also be closed with the X, Escape or a click outside of it
+- Leaving the editor with unsaved changes, or the login form with entered values through Escape or a click outside, asks to confirm with the buttons "Leave" and "Stay"
 
 ### Fixed
 

@@ -202,10 +202,11 @@
     "discardDraft": "Scarta le modifiche ripristinate",
     "draftRestored": "Sono state ripristinate modifiche non salvate da una sessione precedente.",
     "edit": "Modifica",
-    "leavePage": "Abbandona pagina",
+    "leave": "Abbandona",
     "save": "Salvare",
     "noUndo": "Questa azione non può essere annullata.",
-    "unsavedChangesLeave": "Ci sono modifiche non salvate. Vuoi davvero uscire da questa pagina?",
+    "unsavedChanges": "Ci sono modifiche non salvate.",
+    "confirmLeavePage": "Vuoi davvero uscire da questa pagina?",
     "unsavedChangesTitle": "Modifiche non salvate",
     "validate": "Convalida"
   },

@@ -203,10 +203,11 @@
     "discardDraft": "Descartar cambios restaurados",
     "draftRestored": "Los cambios no guardados de una sesión anterior fueron restaurados.",
     "edit": "Editar",
-    "leavePage": "Salir de la página",
+    "leave": "Salir",
     "save": "Guardar",
     "noUndo": "Esta acción no se puede deshacer.",
-    "unsavedChangesLeave": "Tiene cambios sin guardar. ¿Seguro que quiere salir de esta página?",
+    "unsavedChanges": "Tiene cambios sin guardar.",
+    "confirmLeavePage": "¿Seguro que quiere salir de esta página?",
     "unsavedChangesTitle": "Cambios sin guardar",
     "validate": "Validar"
   },

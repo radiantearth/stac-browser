@@ -200,7 +200,7 @@ test.describe('Global authConfig (legacy single scheme)', () => {
 
     await page.mouse.click(5, 400);
     await expect(confirm).toBeVisible();
-    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await confirm.getByRole('button', { name: 'Stay' }).click();
     await expect(confirm).not.toBeVisible();
     await expect(dialog).toBeVisible();
     await expect(field).toHaveValue('typed');
@@ -208,7 +208,7 @@ test.describe('Global authConfig (legacy single scheme)', () => {
     await field.focus();
     await page.keyboard.press('Escape');
     await expect(confirm).toBeVisible();
-    await confirm.getByRole('button', { name: 'Discard' }).click();
+    await confirm.getByRole('button', { name: 'Leave', exact: true }).click();
     await expectDismissed(page);
   });
 

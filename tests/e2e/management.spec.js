@@ -477,7 +477,7 @@ test.describe('Management - drafts and leave guards', () => {
     await page.goBack();
     let modal = page.getByRole('dialog');
     await expect(modal).toContainText(/unsaved changes/i);
-    await modal.getByRole('button', { name: 'Cancel' }).click();
+    await modal.getByRole('button', { name: 'Stay' }).click();
     await expect(modal).toBeHidden();
     await expect(page).toHaveURL(/\/management\/edit/);
     await expect(page.locator('.cm-content')).toContainText('draft-test');
@@ -485,7 +485,7 @@ test.describe('Management - drafts and leave guards', () => {
     // Accepting the confirmation leaves the page
     await page.goBack();
     modal = page.getByRole('dialog');
-    await modal.getByRole('button', { name: 'Leave page' }).click();
+    await modal.getByRole('button', { name: 'Leave', exact: true }).click();
     await expect(page).not.toHaveURL(/\/management\//);
   });
 });

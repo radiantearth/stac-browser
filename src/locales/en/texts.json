@@ -92,8 +92,6 @@
     "warning": "Please note that this {type} is deprecated with the potential to be removed anytime. It should be transitioned out of usage as soon as possible. Refrain from using it in new projects."
   },
   "description": "Description",
-  "discard": "Discard",
-  "discardChanges": "Do you want to discard your changes?",
   "errors": {
     "apiListRequested": "The request is invalid. Direct requests to /collections and .../items endpoints are currently not supported.",
     "authFailed": "The request errored, the provided authentication details may be incorrect.",
@@ -237,10 +235,13 @@
     "discardDraft": "Discard restored changes",
     "draftRestored": "Unsaved changes from a previous session were restored.",
     "edit": "Edit",
-    "leavePage": "Leave page",
+    "leave": "Leave",
+    "stay": "Stay",
     "save": "Save",
     "noUndo": "This action cannot be undone.",
-    "unsavedChangesLeave": "You have unsaved changes. Do you really want to leave this page?",
+    "unsavedChanges": "You have unsaved changes.",
+    "confirmLeavePage": "Do you really want to leave this page?",
+    "confirmLeaveDialog": "Do you really want to leave this dialog?",
     "unsavedChangesTitle": "Unsaved Changes",
     "validate": "Validate"
   },

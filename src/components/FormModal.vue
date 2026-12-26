@@ -8,10 +8,11 @@
     </template>
   </b-modal>
   <ConfirmModal
-    v-model="confirmDiscard" :title="$t('manage.unsavedChangesTitle')" :confirmLabel="$t('discard')"
-    teleport-to="#stac-browser" @confirm="discard"
+    v-model="confirmDiscard" :title="$t('manage.unsavedChangesTitle')" :confirmLabel="$t('manage.leave')"
+    :cancelLabel="$t('manage.stay')" teleport-to="#stac-browser" @confirm="discard"
   >
-    <p>{{ $t('discardChanges') }}</p>
+    <p>{{ $t('manage.unsavedChanges') }}</p>
+    <p>{{ $t('manage.confirmLeaveDialog') }}</p>
   </ConfirmModal>
 </template>
 
