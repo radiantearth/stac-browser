@@ -1,6 +1,6 @@
 <template>
   <div>
-    <b-button-group class="actions" :vertical="vertical" :size="size" v-if="href">
+    <b-button-group class="actions href-actions" :vertical="vertical" :size="size" v-if="href">
       <b-button variant="danger" v-if="requiresAuth" tag="a" tabindex="0" :id="`popover-href-${id}-btn`" @click="handleAuthButton">
         <b-icon-lock /> {{ $t('authentication.required') }}
       </b-button>
