@@ -5,6 +5,7 @@
 <script>
 import * as commonmark from 'commonmark';
 import { URI } from 'stac-js/src/utils.js';
+import { acquire, needsAuthenticatedFetch, release } from '../io/media.js';
 
 export default {
   name: 'Description',
@@ -28,12 +29,34 @@ export default {
     baseUrl: {
       type: String,
       default: null
+    },
+    // Loads images of the catalog with the configured credentials, like AuthImage
+    authImages: {
+      type: Boolean,
+      default: false
     }
+  },
+  data() {
+    return {
+      // The URLs currently held in the media cache
+      acquired: [],
+      run: 0
+    };
   },
   computed: {
     formatted: function() {
       return this.markup(this.description);
     }
+  },
+  mounted() {
+    if (this.authImages) {
+      // Re-resolve after login/logout
+      this.$watch(() => [this.formatted, this.$store.state.requestHeaders], this.loadImages, { deep: true, flush: 'post', immediate: true });
+    }
+  },
+  beforeUnmount() {
+    this.run++;
+    this.acquired.forEach(url => release(this.$store, url));
   },
   methods: {
     markup(text) {
@@ -52,13 +75,26 @@ export default {
         }
         return result;
       };
+      const authNodes = new Set();
+      if (this.authImages) {
+        // Without src the browser doesn't request the image before it is loaded with credentials
+        const image = writer.image;
+        writer.image = function(node, entering) {
+          if (entering && this.disableTags === 0 && authNodes.has(node)) {
+            this.lit('<img data-auth-src="' + this.esc(node.destination) + '" alt="');
+            this.disableTags += 1;
+            return;
+          }
+          image.call(this, node, entering);
+        };
+      }
       let parsed = reader.parse(text);
-      if (this.baseUrl) {
-        this.resolveUrls(parsed);
+      if (this.baseUrl || this.authImages) {
+        this.resolveUrls(parsed, authNodes);
       }
       return writer.render(parsed);
     },
-    resolveUrls(parsed) {
+    resolveUrls(parsed, authNodes) {
       const walker = parsed.walker();
       let event;
       while ((event = walker.next())) {
@@ -67,14 +103,48 @@ export default {
         if (event.entering && (node.type === 'link' || node.type === 'image') && node.destination) {
           try {
             const uri = URI(node.destination);
-            if (uri.is('relative')) {
+            if (this.baseUrl && uri.is('relative')) {
               node.destination = uri.absoluteTo(this.baseUrl).toString();
+            }
+            // Other protocols stay subject to the safe mode of commonmark
+            if (this.authImages && node.type === 'image' && /^https?:/i.test(node.destination)) {
+              if (needsAuthenticatedFetch(this.$store, node.destination)) {
+                authNodes.add(node);
+              }
+              else {
+                node.destination = this.$store.getters.getRequestUrl(node.destination);
+              }
             }
           } catch {
             // Keep invalid URLs as they are
           }
         }
       }
+    },
+    loadImages() {
+      const previous = this.acquired;
+      this.acquired = [];
+      const run = ++this.run;
+      for (const img of this.$el.querySelectorAll('img[data-auth-src]')) {
+        const url = img.dataset.authSrc;
+        acquire(this.$store, url)
+          .then(objectUrl => {
+            if (run !== this.run) {
+              release(this.$store, url);
+              return;
+            }
+            this.acquired.push(url);
+            img.src = objectUrl;
+          })
+          .catch(() => {
+            // Fall back to loading the image directly, like AuthImage
+            if (run === this.run) {
+              img.src = this.$store.getters.getRequestUrl(url);
+            }
+          });
+      }
+      // Released after acquiring so that unchanged images are served from the cache
+      previous.forEach(url => release(this.$store, url));
     }
   }
 };

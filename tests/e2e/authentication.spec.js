@@ -748,4 +748,24 @@ test.describe('STAC Authentication extension', () => {
     await authButton.click();
     await expect(page.getByText(/is not supported by STAC Browser/i)).toBeVisible();
   });
+
+  test('links with auth:refs to a scheme of their item require authentication', async ({ page, worker }) => {
+    const catalog = createStaticCatalog();
+    const item = catalog.addItem({ url: 'https://stac.example/item.json' });
+    item.setMetadata({
+      'auth:schemes': {
+        apikey: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+      },
+    });
+    item.data.links.push({ rel: 'describedby', href: 'https://stac.example/readme.md', type: 'text/markdown', title: 'Readme', 'auth:refs': ['apikey'] });
+    await catalog.createServer(worker);
+
+    await page.goto(item.getBrowserPath());
+    await waitForBrowserReady(page);
+
+    await page.getByRole('link', { name: 'Readme' }).hover();
+    const actions = page.locator('.link-actions');
+    await expect(actions.getByRole('button', { name: /authentication required/i })).toBeVisible();
+    await expect(actions.getByRole('button', { name: 'Show content' })).toHaveCount(0);
+  });
 });
