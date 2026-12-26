@@ -167,6 +167,30 @@ test.describe('Global authConfig (legacy single scheme)', () => {
     // The catalog was not loaded
     await expect(page.getByRole('heading', { name: /Example Catalog/ })).not.toBeVisible();
   });
+
+  test('the login is a dialog with the focus in the field, which a click outside does not close, but the X does', async ({ page, worker }) => {
+    await configureBrowser(page, {
+      authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+    });
+    const catalog = createStaticCatalog();
+    await catalog.createServer(worker);
+    await requireAuth(worker, ROOT_URL, hasHeader('x-api-key', 'secret'));
+
+    await page.goto(catalog.root.getBrowserPath());
+    await expectLoginModal(page);
+
+    const dialog = page.getByRole('dialog', { name: 'Authentication' });
+    const field = dialog.locator('input[type="password"]');
+    await expect(field).toBeFocused();
+    await field.fill('typed');
+    await page.mouse.click(5, 400);
+    await expect(dialog).toBeVisible();
+    await expect(field).toHaveValue('typed');
+
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(page.locator('#stac-browser-auth-modal')).not.toBeVisible();
+    await expect(page.getByRole('heading', { name: /Example Catalog/ })).not.toBeVisible();
+  });
 });
 
 test.describe('Authenticated media', () => {
