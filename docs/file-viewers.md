@@ -13,6 +13,7 @@ Assets and links with a supported media type get a `Show content` button, which 
     - [Table readers](#table-readers)
     - [Structured readers](#structured-readers)
     - [Text readers](#text-readers)
+    - [Archive readers](#archive-readers)
   - [The file source](#the-file-source)
   - [Limits](#limits)
 
@@ -47,6 +48,12 @@ There is one viewer for each type of data, and format plugins that read the file
 - **Text**: Shows text, at most 2 MB.
   - `Markdown`: Markdown files (media types `text/markdown`, `text/x-markdown`), rendered without HTML.
   - `Text`: Plain text files (media type `text/plain`).
+- **Archive**: Lists the files in an archive with a filter and allows to download some of them, either as individual file or as a new archive.
+  - `ZIP`: ZIP archives (media type `application/zip` and all `application/...+zip` media types such as `application/x.shapefile+zip`).
+    The list of files in the archive may be at most 2 MB.
+    Only the end of the archive and the selected files are requested, so the server needs to support HTTP range requests.
+    Known limitation: If neither the server nor `file:size` provides the size of the file,
+    archives larger than 64 kB with data in front of them (e.g. self-extracting archives) are shown as invalid.
 
 The format plugins are stored in the folder [`src/viewers`](../src/viewers) if you want to inspect them.
 
@@ -194,7 +201,7 @@ The reader factory is called as `createReader(source, { limits })` and returns a
 All readers have the method `open({ signal })` to start reading and `close()` to stop all requests and free resources.
 The `signal` is an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that is aborted when the dialog is closed.
 Readers load only what's needed for the first screen and more on request.
-Errors with the `code` `invalid` (damaged or invalid file) or `tooLarge` are shown with a general text.
+Errors with the `code` `invalid` (damaged or invalid file), `tooLarge` or `unsupported` are shown with a general text.
 
 #### Table readers
 
@@ -245,6 +252,23 @@ Like in browsers, a byte order mark (UTF-8, UTF-16) at the start of the file ove
 `open()` returns `{ text, bytes, truncated }`: the text, the number of bytes read and whether the limit was reached.
 The [`TextFileReader` class](../src/io/source.js) reads the text with a single request, see the [text reader](../src/viewers/readers/Text.js).
 
+#### Archive readers
+
+```js
+{
+  bundleMediaType: 'application/zip', // media type of bundle(), its format is shown via stac-fields
+  bundleExtension: 'zip',            // file extension of bundle()
+  async open({ signal }) {},         // returns { entries, comment }
+  canDownload(entry) {},             // whether the entry can be selected
+  canExtract(entry) {},              // whether the entry can be downloaded as individual file
+  async extract(entry, signal) {},   // returns { stream, size } of the contents of the entry
+  async bundle(entries, signal) {},  // returns { stream, size } of a new archive with the entries, size is null if unknown
+  close() {}
+}
+```
+
+The entries are objects with `name`, `size`, `compressedSize`, `modified` (`Date`), `isDirectory` and `encrypted`.
+
 ### The file source
 
 The [`FileSource` class](../src/io/source.js) requests the file through STAC Browser, so that authentication works. It provides:
@@ -256,6 +280,7 @@ The [`FileSource` class](../src/io/source.js) requests the file through STAC Bro
 - `stream(signal)`: Returns a promise for a `ReadableStream` of the whole file.
 - `streamStart(length, signal, { gunzip })`: Returns a promise for `{ stream, partial, gzip }` with the first bytes of the file. If the server doesn't support range requests, `partial` is `false` and the stream contains the whole file, so stop reading once you have enough.
 - `streamInParts(partSize, signal, { gunzip })`: Like `streamStart`, but the stream contains the whole file and the next part is only requested when it's read.
+- `streamRange(start, end, signal)`: Returns a promise for a `ReadableStream` of the bytes in the range [start, end).
 - `getCharset()`: The charset from the media type or the response, if any.
 
 With `gunzip: true`, gzip-compressed files are detected by their first bytes and decompressed, `gzip` is `true` then.

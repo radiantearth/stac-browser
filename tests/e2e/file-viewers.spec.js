@@ -1,5 +1,5 @@
 /**
-* Viewers for assets (CSV, Markdown, ...) that are shown in a modal.
+* Viewers for assets (ZIP, CSV, Markdown, ...) that are shown in a modal.
 */
 import { readFileSync } from 'node:fs';
 import { http, HttpResponse } from 'msw';
@@ -9,6 +9,7 @@ import StaticCatalog from '../fixtures/instances/static.js';
 
 const ROOT_URL = 'https://stac.example/catalog.json';
 const ITEM_URL = 'https://stac.example/item.json';
+const ZIP = new Uint8Array(readFileSync(new URL('../fixtures/files/basic.zip', import.meta.url)));
 const XLSX = new Uint8Array(readFileSync(new URL('../fixtures/files/basic.xlsx', import.meta.url)));
 
 async function openViewer(page, worker, asset, handler) {
@@ -50,6 +51,29 @@ function serveFile(url, bytes, { headers = {} } = {}) {
 }
 
 test.describe('File viewers', () => {
+  test('lists the entries of a ZIP archive with the downloads in the footer', async ({ page, worker }) => {
+    const href = 'https://stac.example/data.zip';
+    const file = serveFile(href, ZIP);
+    const modal = await openViewer(page, worker, { href, type: 'application/zip', 'file:size': ZIP.length }, file.handler);
+
+    await expect(modal.getByRole('grid')).toBeVisible({ timeout: 15000 });
+    await expect(modal.getByRole('checkbox', { name: 'readme.txt' })).toBeVisible();
+    await expect(modal.getByRole('checkbox', { name: 'data/über.csv' })).toBeVisible();
+    await expect(modal).toContainText('3 files');
+
+    // All downloads are in the footer: the selection and the whole archive
+    const footer = modal.locator('.modal-footer');
+    await expect(footer.getByRole('button', { name: 'Select files to download' })).toBeDisabled();
+    await expect(footer.getByText('Download whole file')).toBeVisible();
+    await expect(modal.locator('.modal-body').getByRole('button')).toHaveCount(0);
+
+    await modal.getByText('readme.txt', { exact: true }).click();
+    await expect(footer.getByRole('button', { name: 'Download selected file' })).toBeEnabled();
+
+    await modal.getByText('data/lorem.txt', { exact: true }).click();
+    await expect(footer.getByRole('button', { name: 'Download 2 selected files as ZIP' })).toBeEnabled();
+  });
+
   test('shows CSV files as table', async ({ page, worker }) => {
     const href = 'https://stac.example/data.csv';
     const csv = 'id;name\n1;"Doe; John"\n2;Jane\n';

@@ -73,6 +73,7 @@
     "true": "Ja"
   },
   "close": "Schließen",
+  "compressed": "Komprimiert",
   "copy": "Kopieren",
   "copyErrors": {
     "permission": "Kopieren nicht möglich. Bitte überprüfe die Berechtigungen des Browsers.",
@@ -92,6 +93,8 @@
     "warning": "Wir weisen darauf hin, dass dies abgekündigt wurde und potenziell jederzeit entfernt werden kann. Die Benutzung sollte so schnell wie möglich eingestellt werden. Die Verwendung in neuen Projekten sollte unterlassen werden."
   },
   "description": "Beschreibung",
+  "downloading": "Lade {file} herunter:",
+  "encrypted": "Verschlüsselt",
   "errors": {
     "apiListRequested": "Die Anfrage ist ungültig. Direkte Anfragen an die Endpunkte /collections und .../items werden derzeit nicht unterstützt.",
     "authFailed": "Die Anfrage ist fehlgeschlagen, die angegebenen Anmeldedaten sind möglicherweise fehlerhaft.",
@@ -100,7 +103,8 @@
     "default": "Die angeforderte Seite konnte nicht geladen werden.",
     "file": {
       "invalid": "Die Datei ist beschädigt oder ungültig.",
-      "tooLarge": "Die Datei ist zu groß."
+      "tooLarge": "Die Datei ist zu groß.",
+      "unsupported": "Die Datei wird nicht unterstützt."
     },
     "forbidden": "Die für diese Anfrage angegebenen Anmeldedaten sind ungültig, bspw. ein abgelaufener oder ungültiger API-Schlüssel. Bitte gib andere Anmeldedaten an und versuche es erneut.",
     "invalidJsonObject": "Die Antwort des Diensteanbieters ist kein gültiges JSON-Objekt.",
@@ -157,6 +161,14 @@
     "title": "Feature | Features"
   },
   "fileViewer": {
+    "archive": {
+      "downloadSelectedFile": "Ausgewählte Datei herunterladen",
+      "downloadSelectedBundle": "Ausgewählte Dateien als {format} herunterladen | {count} ausgewählte Datei als {format} herunterladen | {count} ausgewählte Dateien als {format} herunterladen",
+      "insecureContext": "Das Herunterladen von Dateien aus dem Archiv erfordert eine sichere Verbindung (HTTPS).",
+      "selectFiles": "Wähle Dateien zum Herunterladen aus",
+      "summary": "{count} Datei, {size} | {count} Dateien, {size}"
+    },
+    "downloadWhole": "Ganze Datei herunterladen",
     "empty": "Die Datei ist leer.",
     "error": "Die Datei kann nicht angezeigt werden: {message}",
     "fallback": "Du kannst die Datei trotzdem über den Button unten öffnen oder herunterladen.",
@@ -427,6 +439,7 @@
     "title": "Suche",
     "useInItemSearch": "Nutze Produkt in Datensatzsuche | Nutze {count} Produkte in Datensatzsuche"
   },
+  "selectAll": "Alle auswählen",
   "showMore": "Zeige mehr...",
   "sidebar": {
     "switchCatalog": "Wechsle den Katalog"

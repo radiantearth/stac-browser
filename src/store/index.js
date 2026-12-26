@@ -14,6 +14,7 @@ import auth from './auth.js';
 import favorites from './favorites.js';
 import manager from './manager.js';
 import { addQueryIfNotExists, getErrorMessage, hasAuthority, isAuthenticationError, Loading, stacRequest, stacRequestOptions } from './utils';
+import { loadStreamSaver } from '../io/download.js';
 import parseLocale, { getBest } from 'stac-js/src/locales';
 import { TYPES } from "../components/ApiCapabilitiesMixin";
 import BrowserStorage from "../browser-store.js";
@@ -1372,11 +1373,7 @@ function getStore(config, router) {
         try {
           // Enable the loading indicator
           cx.commit('startDownload', { href });
-          const StreamSaver = (await import('streamsaver-js')).default;
-
-          const uri = URI(window.origin.toString());
-          uri.path(`${Utils.removeTrailingSlash(cx.state.pathPrefix)}/mitm.html`);
-          StreamSaver.mitm = uri.toString();
+          const StreamSaver = await loadStreamSaver(cx.state.pathPrefix);
 
           // Only the fetch adapter of axios can stream the response
           const response = await cx.dispatch('request', { link, download: true, axiosOptions: { adapter: 'fetch', responseType: 'stream' } });

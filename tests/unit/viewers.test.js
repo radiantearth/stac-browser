@@ -10,6 +10,8 @@ const pluginFor = (type, options = {}, href = 'https://example.com/file') => {
 };
 
 test('chooses plugins by media type', () => {
+  expect(pluginFor('application/zip')).toBe('ZIP');
+  expect(pluginFor('application/x.shapefile+zip')).toBe('ZIP');
   expect(pluginFor('text/csv; charset=utf-8')).toBe('CSV');
   expect(pluginFor('Text/CSV')).toBe('CSV');
   expect(pluginFor('application/vnd.iso.19139+xml')).toBe('XML');
@@ -62,13 +64,15 @@ test('plugins can decide with other properties of the file', () => {
   }
 });
 
-test('ignores unregistered variants of CSV media types', () => {
+test('ignores unregistered variants of CSV and ZIP media types', () => {
   expect(pluginFor('application/csv')).toBe(null);
   expect(pluginFor('text/csv+gzip')).toBe(null);
+  expect(pluginFor('application/x-zip')).toBe(null);
+  expect(pluginFor('application/x-zip-compressed')).toBe(null);
 });
 
 test('ignores file extensions', () => {
-  expect(pluginFor(undefined, {}, 'https://example.com/file.md')).toBe(null);
+  expect(pluginFor(undefined, {}, 'https://example.com/file.zip')).toBe(null);
   expect(pluginFor('application/octet-stream', {}, 'https://example.com/file.csv')).toBe(null);
   expect(pluginFor('application/octet-stream', {}, 'https://example.com/file.xlsx')).toBe(null);
 });
