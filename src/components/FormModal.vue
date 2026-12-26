@@ -1,6 +1,6 @@
 <template>
-  <b-modal v-bind="$attrs" :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" @show="changed = false" @hide="onHide">
-    <div @input="changed = true" @change="changed = true">
+  <b-modal v-bind="$attrs" :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" @shown="initialValues = fieldValues()" @hide="onHide">
+    <div ref="fields">
       <slot />
     </div>
     <template v-for="name in slotNames" #[name]="slotProps" :key="name">
@@ -38,7 +38,7 @@ export default {
   emits: ['update:modelValue'],
   data() {
     return {
-      changed: false,
+      initialValues: null,
       confirmDiscard: false
     };
   },
@@ -48,14 +48,17 @@ export default {
     }
   },
   methods: {
+    fieldValues() {
+      const fields = this.$refs.fields?.querySelectorAll('input, select, textarea') ?? [];
+      return JSON.stringify([...fields].map(field => (field.type === 'checkbox' || field.type === 'radio' ? field.checked : field.value)));
+    },
     onHide(event) {
-      if (this.changed && ACCIDENTAL_TRIGGERS.includes(event.trigger)) {
+      if (ACCIDENTAL_TRIGGERS.includes(event.trigger) && this.initialValues !== null && this.fieldValues() !== this.initialValues) {
         event.preventDefault();
         this.confirmDiscard = true;
       }
     },
     discard() {
-      this.changed = false;
       this.confirmDiscard = false;
       this.$emit('update:modelValue', false);
     }

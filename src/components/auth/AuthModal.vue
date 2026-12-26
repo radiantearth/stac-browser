@@ -5,7 +5,7 @@
   >
     <b-form :id="formId" @submit.stop.prevent="$emit('submit')" @reset.prevent="$emit('reset')">
       <p>{{ $t('authentication.description') }}</p>
-      <Description :description="description || $t('authConfig.description')" />
+      <Description v-if="promptText" :description="promptText" />
       <slot />
     </b-form>
     <template #footer>
@@ -37,6 +37,11 @@ export default {
       formId: 'stac-browser-auth-form',
       shown: true
     };
+  },
+  computed: {
+    promptText() {
+      return this.description || this.$t('authConfig.description');
+    }
   }
 };
 </script>

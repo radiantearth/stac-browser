@@ -170,7 +170,7 @@ test.describe('Global authConfig (legacy single scheme)', () => {
 
   async function openLoginDialog(page, worker) {
     await configureBrowser(page, {
-      authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+      authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key', description: 'Get a key from **the portal**.' },
     });
     const catalog = createStaticCatalog();
     await catalog.createServer(worker);
@@ -186,8 +186,9 @@ test.describe('Global authConfig (legacy single scheme)', () => {
     await expect(page.getByRole('heading', { name: /Example Catalog/ })).not.toBeVisible();
   }
 
-  test('the login dialog has the focus in the field and closes on a click outside if nothing was entered', async ({ page, worker }) => {
-    const { field } = await openLoginDialog(page, worker);
+  test('the login dialog shows the description of the method, has the focus in the field and closes on a click outside if nothing was entered', async ({ page, worker }) => {
+    const { dialog, field } = await openLoginDialog(page, worker);
+    await expect(dialog.locator('strong', { hasText: 'the portal' })).toBeVisible();
     await expect(field).toBeFocused();
     await page.mouse.click(5, 400);
     await expectDismissed(page);
@@ -209,6 +210,15 @@ test.describe('Global authConfig (legacy single scheme)', () => {
     await page.keyboard.press('Escape');
     await expect(confirm).toBeVisible();
     await confirm.getByRole('button', { name: 'Leave', exact: true }).click();
+    await expectDismissed(page);
+  });
+
+  test('the login dialog closes without asking if the entered values were removed again', async ({ page, worker }) => {
+    const { field } = await openLoginDialog(page, worker);
+    await field.fill('typed');
+    await field.fill('');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Unsaved Changes' })).not.toBeVisible();
     await expectDismissed(page);
   });
 

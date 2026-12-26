@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Menu entries of the language chooser and the favorites export don't show the tooltip of their button anymore
 - A stored language that is only available for the data is restored when STAC Browser is opened again
 - Scrolling to the map or to lists keeps them clear of the shadow of the header and scrolls to the top of the page instead of a few pixels below it
+- The login form shows the `description` of the `authConfig` option again
 
 ## [5.2.2] - 2026-12-15
 
