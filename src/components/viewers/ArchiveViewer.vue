@@ -43,7 +43,7 @@
           <template v-if="download.total"> / <span v-html="formattedDownloadTotal" /></template>
         </p>
         <b-progress
-          :value="download.total ? download.loaded : 1" :max="download.total || 1" :striped="!download.total" :animated="!download.total"
+          :value="progressValue" :max="progressMax" :striped="!download.total" :animated="!download.total"
           :aria-label="$t('downloading', { file: download.filename })"
         />
         <b-button variant="secondary" size="sm" class="mt-2" @click="download.controller.abort()">{{ $t('cancel') }}</b-button>
@@ -110,6 +110,13 @@ export default {
     ...mapState(['uiLanguage']),
     formattedLoaded() {
       return this.formatFileSize(this.download.loaded);
+    },
+    // Without a total, the bar is full and animated
+    progressValue() {
+      return this.download.total ? this.download.loaded : 1;
+    },
+    progressMax() {
+      return this.download.total || 1;
     },
     formattedDownloadTotal() {
       return this.formatFileSize(this.download.total);
