@@ -434,11 +434,12 @@ svg {
 
   }
 
+  $btn-group-border-color: color-mix(in srgb, var(--bs-primary) 85%, black);
   .btn-group,
   .btn-group-vertical {
     .btn-primary,
     .btn-secondary {
-      border-color: color-mix(in srgb, var(--bs-primary) 85%, black);
+      border-color: $btn-group-border-color;
       &:hover {
         border-color: color-mix(in srgb, var(--bs-primary) 70%, black);
       }
@@ -453,6 +454,19 @@ svg {
   .btn-group-vertical.actions {
     .btn {
       text-align: left;
+    }
+  }
+  // Wraps into rows, the gaps show the background as borders between the buttons
+  .btn-group.href-actions {
+    flex-wrap: wrap;
+    gap: var(--bs-border-width);
+    background-color: $btn-group-border-color;
+    border: var(--bs-border-width) solid $btn-group-border-color;
+
+    > .btn {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
     }
   }
 
@@ -489,6 +503,8 @@ svg {
     padding: 0.5rem;
     background-color: rgba($body-color, 0.03);
     overflow: hidden;
+    // The header is a heading, its tighter line-height clips descenders of the ellipsized title
+    line-height: var(--bs-body-line-height);
 
     &::after {
       display: none;
