@@ -89,6 +89,7 @@
 
 <script>
 import { computed, markRaw, ref, toRaw } from 'vue';
+import { mapState } from 'vuex';
 import { observeElementRect, useVirtualizer } from '@tanstack/vue-virtual';
 import { cellToText } from '../tables/TableProvider.js';
 
@@ -199,6 +200,7 @@ export default {
     };
   },
   computed: {
+    ...mapState(['uiLanguage']),
     hasPrefix() {
       return Boolean(this.$slots.prefix);
     },
@@ -344,6 +346,17 @@ export default {
     },
     hasPrefix() {
       this.$nextTick(() => this.measureOffset());
+    },
+    // Values are formatted when they're shown, e.g. dates in the language of the interface
+    uiLanguage() {
+      this.columnChars = this.columns.map((column, c) => this.columnName(column, c).length);
+      for (const entry of this.pages.values()) {
+        if (entry.rows) {
+          this.fitColumns(entry.rows, 0, this.columns.length);
+        }
+      }
+      this.updateColumnSizes();
+      this.version++;
     }
   },
   mounted() {

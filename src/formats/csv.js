@@ -145,6 +145,7 @@ export class DelimitedTextProvider extends TableProvider {
     this.decoder = null;
     this.pending = null;
     this.finished = false;
+    this.stopped = false;
     this.eager = false;
     this.abortController = new AbortController();
   }
@@ -166,7 +167,7 @@ export class DelimitedTextProvider extends TableProvider {
   }
 
   get truncatedBytes() {
-    return Boolean(this.truncated) && this.bytesRead >= this.maxBytes;
+    return this.stopped && this.bytesRead >= this.maxBytes;
   }
 
   async open() {
@@ -214,15 +215,15 @@ export class DelimitedTextProvider extends TableProvider {
       this.stop();
     }
     this.bytesRead += chunk.length;
-    let text = this.decoder.decode(chunk, { stream: !this.truncated });
-    if (this.truncated) {
+    let text = this.decoder.decode(chunk, { stream: !this.stopped });
+    if (this.stopped) {
       text = text.replace(/\uFFFD$/, '');
     }
     return text;
   }
 
   stop() {
-    this.truncated = true;
+    this.stopped = true;
     this.complete = true;
     this.reader.cancel().catch(() => {});
   }
@@ -235,7 +236,7 @@ export class DelimitedTextProvider extends TableProvider {
           this.stop();
         }
         else {
-          this.truncated = true;
+          this.stopped = true;
         }
         break;
       }
@@ -260,9 +261,12 @@ export class DelimitedTextProvider extends TableProvider {
       this.columnsKey = columnsKey;
       this.columns = Array.from({ length: this.columnCount }, (_, i) => ({ name: header[i] || null }));
     }
-    this.rowCount = Math.min(this.maxRows, Math.max(0, this.rows.length - offset));
-    if (this.complete && !this.truncated) {
-      this.totalRows = this.rowCount;
+    const rows = Math.max(0, this.rows.length - offset);
+    this.rowCount = Math.min(this.maxRows, rows);
+    // Without header, the row kept for the header can exceed the limit
+    this.truncated = this.stopped || rows > this.rowCount;
+    if (this.complete && !this.stopped) {
+      this.totalRows = rows;
       this.totalRowsEstimated = false;
     }
     else if (this.size && !this.gzip && this.bytesRead > 0) {
@@ -300,7 +304,7 @@ export class DelimitedTextProvider extends TableProvider {
 
   finish() {
     // The last row of a truncated file is incomplete
-    if (this.complete && !this.truncated && !this.finished) {
+    if (this.complete && !this.stopped && !this.finished) {
       this.finished = true;
       this.addRows(this.parser.finish());
     }

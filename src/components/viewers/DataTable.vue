@@ -12,6 +12,7 @@
 
 <script>
 import { markRaw } from 'vue';
+import { mapState } from 'vuex';
 import VirtualTable from '../VirtualTable.vue';
 import { FilteredTableProvider } from '../../tables/TableProvider.js';
 
@@ -56,7 +57,8 @@ export default {
     },
     slotNames() {
       return Object.keys(this.$slots);
-    }
+    },
+    ...mapState(['uiLanguage'])
   },
   watch: {
     provider: {
@@ -73,6 +75,12 @@ export default {
     },
     query() {
       this.filter();
+    },
+    // The filter matches the formatted values
+    uiLanguage() {
+      if (this.filtered) {
+        this.filter();
+      }
     }
   },
   beforeUnmount() {

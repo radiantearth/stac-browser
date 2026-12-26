@@ -1,13 +1,16 @@
 // @vitest-environment happy-dom
 import { expect, test } from 'vitest';
+import { reactive } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import VirtualTable from '../../src/components/VirtualTable.vue';
+import DataTable from '../../src/components/viewers/DataTable.vue';
 import { DelimitedTextProvider } from '../../src/formats/csv.js';
 import { ArrayTableProvider, FilteredTableProvider } from '../../src/tables/TableProvider.js';
 
 const mocks = {
   $t: (key, params) => `${key}${params ? JSON.stringify(params) : ''}`,
-  $n: n => String(n)
+  $n: n => String(n),
+  $store: { state: {} }
 };
 
 async function csvProvider(text) {
@@ -172,4 +175,36 @@ test('the filtered provider searches the loaded rows of the searchable columns',
   expect(filtered.rowCount).toBe(2);
   expect(filtered.complete).toBe(true);
   expect(filtered.loading).toBe(false);
+});
+
+test('formats the values again and filters them again if the language changes, without requesting the rows again', async () => {
+  const words = { en: ['yes', 'no'], de: ['ja', 'nein'] };
+  const state = reactive({ uiLanguage: 'en' });
+  const setLocale = locale => {
+    state.uiLanguage = locale;
+  };
+  const provider = new ArrayTableProvider([{ name: 'flag', format: value => words[state.uiLanguage][value ? 0 : 1] }], [[true], [false]]);
+  let requests = 0;
+  const getRows = provider.getRows.bind(provider);
+  provider.getRows = (...args) => {
+    requests++;
+    return getRows(...args);
+  };
+  const wrapper = mount(DataTable, { props: { provider, filterLabel: 'filter' }, global: { mocks: { ...mocks, $store: { state } } } });
+  await flushPromises();
+  expect(cells(wrapper)).toEqual([['yes'], ['no']]);
+  const loaded = requests;
+
+  setLocale('de');
+  await flushPromises();
+  expect(cells(wrapper)).toEqual([['ja'], ['nein']]);
+  expect(requests).toBe(loaded);
+
+  await wrapper.get('input[type="search"]').setValue('nein');
+  await flushPromises();
+  expect(cells(wrapper)).toEqual([['nein']]);
+  setLocale('en');
+  await flushPromises();
+  // The filter matches the shown text, which is now 'no'
+  expect(cells(wrapper)).toEqual([]);
 });

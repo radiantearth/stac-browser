@@ -55,13 +55,11 @@ export async function toUserError(error) {
   const response = error?.response;
   if (response?.data instanceof ReadableStream) {
     const text = await new Response(response.data).text().catch(() => '');
-    let data = text.length > 500 ? '' : text;
     try {
-      data = JSON.parse(text);
+      response.data = JSON.parse(text);
     } catch {
-      // Not JSON, use the text
+      response.data = text;
     }
-    response.data = data;
   }
   return error?.isAxiosError ? new Error(getErrorMessage(error)) : error;
 }
@@ -76,7 +74,7 @@ export class FileSource {
     this.data = data;
     this.url = data.getAbsoluteUrl ? data.getAbsoluteUrl() : data.href;
     const size = data['file:size'];
-    this.size = Number.isSafeInteger(size) && size > 0 ? size : null;
+    this.size = Number.isSafeInteger(size) && size >= 0 ? size : null;
     this.contentType = null;
   }
 
@@ -140,6 +138,9 @@ export class FileSource {
    * Returns the stream of the whole file.
    */
   async stream(signal) {
+    if (this.size === 0) {
+      return new Blob([]).stream();
+    }
     const response = await this.request({ signal });
     return response.data;
   }
@@ -157,7 +158,28 @@ export class FileSource {
    * With `gunzip`, gzip-compressed files are decompressed and `gzip` is `true`.
    */
   async streamStart(length, signal, { gunzip = false } = {}) {
-    const response = await this.request({ range: `0-${length - 1}`, signal });
+    const empty = { stream: new Blob([]).stream(), partial: true, gzip: false };
+    if (this.size === 0) {
+      return empty;
+    }
+    let response;
+    try {
+      response = await this.request({ range: `0-${length - 1}`, signal });
+    } catch (error) {
+      if (error?.response?.status !== 416) {
+        throw error;
+      }
+      // Only empty files can't satisfy a range from byte 0, other origins may hide Content-Range
+      this.updateSizeFromRange(error.response);
+      if (this.size) {
+        throw error;
+      }
+      this.size = 0;
+      if (error.response.data instanceof ReadableStream) {
+        error.response.data.cancel().catch(() => {});
+      }
+      return empty;
+    }
     const partial = response.status === 206;
     if (partial) {
       this.updateSizeFromRange(response);

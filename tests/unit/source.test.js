@@ -28,6 +28,30 @@ test('stops at the limit', async () => {
   expect(await reader.open({ signal: null })).toEqual({ text: 'x'.repeat(50), bytes: 50, truncated: true });
 });
 
+test('doesn\'t request files with a size of 0 bytes', async () => {
+  const store = fakeStore(encode('not requested'));
+  const data = { href: 'https://example.com/a.csv', 'file:size': 0 };
+  expect(await new TextFileReader(new FileSource(store, data), { maxBytes: 1000 }).open({ signal: null })).toEqual({ text: '', bytes: 0, truncated: false });
+  const source = new FileSource(store, data);
+  expect(await source.getSize(null)).toBe(0);
+  const parts = await source.streamInParts(1024, null, { gunzip: true });
+  expect(await new Response(parts.stream).text()).toBe('');
+  expect(store.requests).toEqual([]);
+});
+
+test('reads files as empty if a range from byte 0 can\'t be satisfied', async () => {
+  for (const exposeSize of [true, false]) {
+    const source = new FileSource(fakeStore(new Uint8Array(0), { exposeSize }), { href: 'https://example.com/a.csv' });
+    // eslint-disable-next-line no-await-in-loop
+    const parts = await source.streamInParts(1024, null, { gunzip: true });
+    // eslint-disable-next-line no-await-in-loop
+    expect(await new Response(parts.stream).text(), `exposeSize ${exposeSize}`).toBe('');
+    expect(source.size).toBe(0);
+  }
+  const wrongSize = new FileSource(fakeStore(new Uint8Array(0), { exposeSize: false }), { href: 'https://example.com/a.csv', 'file:size': 100 });
+  await expect(wrongSize.streamStart(1024, null)).rejects.toMatchObject({ response: { status: 416 } });
+});
+
 test('a byte order mark overrides the charset', async () => {
   const units = Array.from('\uFEFFZürich', char => char.charCodeAt(0));
   const files = [

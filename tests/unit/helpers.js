@@ -21,6 +21,11 @@ export function fakeStore(bytes, { ranges = true, failRanges = false, exposeSize
       if (match) {
         const start = match[1] === '' ? Math.max(0, bytes.length - Number(match[2])) : Number(match[1]);
         const end = match[1] !== '' && match[2] !== '' ? Math.min(Number(match[2]) + 1, bytes.length) : bytes.length;
+        if (match[1] !== '' && start >= bytes.length) {
+          // Unsatisfiable range, e.g. any range from byte 0 of an empty file
+          const response = { status: 416, headers: new Map(exposeSize ? [['content-range', `bytes */${bytes.length}`]] : []), data: new Blob([]).stream() };
+          throw Object.assign(new Error('Range Not Satisfiable'), { isAxiosError: true, response });
+        }
         status = 206;
         body = bytes.slice(start, end);
         if (exposeSize) {
