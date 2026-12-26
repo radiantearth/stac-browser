@@ -27,8 +27,9 @@
         <template #cell="{ value, column, cells, text }">
           <span v-if="column.id === 'name'" class="entry">
             <b-icon-folder v-if="cells.entry.isDirectory" class="me-1 flex-shrink-0" />
+            <b-icon-file-earmark-lock v-else-if="cells.entry.encrypted" class="me-1 flex-shrink-0" role="img" :aria-label="$t('encrypted')" :title="$t('encrypted')" />
+            <b-icon-file-earmark v-else class="me-1 flex-shrink-0" />
             <label :for="`archive-entry-${uid}-${cells.entry.index}`" dir="rtl"><bdi>{{ cells.entry.name }}</bdi></label>
-            <b-badge v-if="cells.entry.encrypted" variant="secondary" class="ms-1">{{ $t('encrypted') }}</b-badge>
           </span>
           <span v-else-if="(column.id === 'size' || column.id === 'compressedSize') && value !== null" v-html="formatFileSize(value)" />
           <template v-else>{{ text }}</template>
@@ -50,10 +51,13 @@
       <b-alert v-if="downloadError" variant="danger" class="mt-2" visible>{{ downloadError }}</b-alert>
     </template>
     <template #actions>
-      <b-button v-if="entries" variant="primary" :disabled="selectedFiles.length === 0 || Boolean(download) || !canSave" @click="downloadSelected">
-        <b-icon-download class="me-1" />
-        {{ downloadSelectedText }}
-      </b-button>
+      <template v-if="entries && canSave && !download">
+        <b-button v-if="selectedFiles.length > 0" variant="primary" @click="downloadSelected">
+          <b-icon-download class="me-1" />
+          {{ downloadSelectedText }}
+        </b-button>
+        <span v-else class="small text-body-secondary">{{ $t('fileViewer.archive.selectFiles') }}</span>
+      </template>
     </template>
   </FileViewerModal>
 </template>
@@ -179,9 +183,6 @@ export default {
     },
     downloadSelectedText() {
       const count = this.selectedFiles.length;
-      if (count === 0) {
-        return this.$t('fileViewer.archive.selectFiles');
-      }
       if (count === 1 && this.reader.canExtract(this.selectedFiles[0])) {
         return this.$t('fileViewer.archive.downloadSelectedFile');
       }

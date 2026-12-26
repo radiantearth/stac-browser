@@ -131,16 +131,18 @@ describe('ArchiveViewer', () => {
 
   test('selecting a folder selects the files in it', async () => {
     const { wrapper } = await mountArchive({ 'file:size': ZIP.length });
-    expect(downloadButton(wrapper).text()).toBe('fileViewer.archive.selectFiles');
-    expect(downloadButton(wrapper).attributes('disabled')).toBeDefined();
+    expect(downloadButton(wrapper)).toBeUndefined();
+    expect(wrapper.text()).toContain('fileViewer.archive.selectFiles');
 
     await checkbox(wrapper, 'data/').setValue(true);
     expect(checkbox(wrapper, 'data/lorem.txt').element.checked).toBe(true);
     expect(checkbox(wrapper, 'data/über.csv').element.checked).toBe(true);
     expect(checkbox(wrapper, 'readme.txt').element.checked).toBe(false);
     expect(downloadButton(wrapper).text()).toBe('fileViewer.archive.downloadSelectedBundle');
+    expect(wrapper.text()).not.toContain('fileViewer.archive.selectFiles');
 
     await checkbox(wrapper, 'data/').setValue(false);
+    expect(downloadButton(wrapper)).toBeUndefined();
     expect(checkbox(wrapper, 'data/lorem.txt').element.checked).toBe(false);
     await checkbox(wrapper, 'readme.txt').setValue(true);
     expect(downloadButton(wrapper).text()).toBe('fileViewer.archive.downloadSelectedFile');

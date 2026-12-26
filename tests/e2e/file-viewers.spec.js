@@ -63,9 +63,10 @@ test.describe('File viewers', () => {
     await expect(modal.getByRole('checkbox', { name: 'data/über.csv' })).toBeVisible();
     await expect(modal).toContainText('3 files');
 
-    // All downloads are in the footer: the selection and the whole archive
+    // All downloads are in the footer: the selection and the whole archive, without a disabled button for the selection
     const footer = modal.locator('.modal-footer');
-    await expect(footer.getByRole('button', { name: 'Select files to download' })).toBeDisabled();
+    await expect(footer.getByText('Select files to download')).toBeVisible();
+    await expect(footer.getByRole('button', { name: 'Select files to download' })).toHaveCount(0);
     await expect(footer.getByText('Download whole file')).toBeVisible();
     await expect(modal.locator('.modal-body').getByRole('button')).toHaveCount(0);
 
