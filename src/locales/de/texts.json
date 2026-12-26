@@ -92,6 +92,8 @@
     "warning": "Wir weisen darauf hin, dass dies abgekündigt wurde und potenziell jederzeit entfernt werden kann. Die Benutzung sollte so schnell wie möglich eingestellt werden. Die Verwendung in neuen Projekten sollte unterlassen werden."
   },
   "description": "Beschreibung",
+  "discard": "Verwerfen",
+  "discardChanges": "Möchtest du deine Änderungen verwerfen?",
   "errors": {
     "apiListRequested": "Die Anfrage ist ungültig. Direkte Anfragen an die Endpunkte /collections und .../items werden derzeit nicht unterstützt.",
     "authFailed": "Die Anfrage ist fehlgeschlagen, die angegebenen Anmeldedaten sind möglicherweise fehlerhaft.",

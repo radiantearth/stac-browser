@@ -1,8 +1,7 @@
 <template>
-  <b-modal
-    id="stac-browser-auth-modal" :model-value="true" :title="$t('authentication.title')"
-    :focus="`#${formId} input`" teleport-to="#stac-browser" no-close-on-backdrop
-    @close="$emit('reset')" @esc="$emit('reset')"
+  <FormModal
+    id="stac-browser-auth-modal" v-model="shown" :title="$t('authentication.title')"
+    :focus="`#${formId} input`" teleport-to="#stac-browser" @hidden="$emit('reset')"
   >
     <b-form :id="formId" @submit.stop.prevent="$emit('submit')" @reset.prevent="$emit('reset')">
       <p>{{ $t('authentication.description') }}</p>
@@ -13,18 +12,18 @@
       <b-button type="submit" variant="primary" :form="formId">{{ $t('submit') }}</b-button>
       <b-button type="reset" variant="secondary" :form="formId">{{ $t('cancel') }}</b-button>
     </template>
-  </b-modal>
+  </FormModal>
 </template>
 
 <script>
-import { defineAsyncComponent } from 'vue';
 import Description from '../Description.vue';
+import FormModal from '../FormModal.vue';
 
 export default {
   name: 'AuthModal',
   components: {
-    BModal: defineAsyncComponent(() => import('bootstrap-vue-next').then(m => m.BModal)),
-    Description
+    Description,
+    FormModal
   },
   props: {
     description: {
@@ -35,7 +34,8 @@ export default {
   emits: ['submit', 'reset'],
   data() {
     return {
-      formId: 'stac-browser-auth-form'
+      formId: 'stac-browser-auth-form',
+      shown: true
     };
   }
 };

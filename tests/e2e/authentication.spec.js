@@ -168,28 +168,56 @@ test.describe('Global authConfig (legacy single scheme)', () => {
     await expect(page.getByRole('heading', { name: /Example Catalog/ })).not.toBeVisible();
   });
 
-  test('the login is a dialog with the focus in the field, which a click outside does not close, but the X does', async ({ page, worker }) => {
+  async function openLoginDialog(page, worker) {
     await configureBrowser(page, {
       authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
     });
     const catalog = createStaticCatalog();
     await catalog.createServer(worker);
     await requireAuth(worker, ROOT_URL, hasHeader('x-api-key', 'secret'));
-
     await page.goto(catalog.root.getBrowserPath());
     await expectLoginModal(page);
-
     const dialog = page.getByRole('dialog', { name: 'Authentication' });
-    const field = dialog.locator('input[type="password"]');
+    return { dialog, field: dialog.locator('input[type="password"]') };
+  }
+
+  async function expectDismissed(page) {
+    await expect(page.locator('#stac-browser-auth-modal')).not.toBeVisible();
+    await expect(page.getByRole('heading', { name: /Example Catalog/ })).not.toBeVisible();
+  }
+
+  test('the login dialog has the focus in the field and closes on a click outside if nothing was entered', async ({ page, worker }) => {
+    const { field } = await openLoginDialog(page, worker);
     await expect(field).toBeFocused();
-    await field.fill('typed');
     await page.mouse.click(5, 400);
+    await expectDismissed(page);
+  });
+
+  test('the login dialog asks before discarding entered values on Escape or a click outside', async ({ page, worker }) => {
+    const { dialog, field } = await openLoginDialog(page, worker);
+    const confirm = page.getByRole('dialog', { name: 'Unsaved Changes' });
+    await field.fill('typed');
+
+    await page.mouse.click(5, 400);
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirm).not.toBeVisible();
     await expect(dialog).toBeVisible();
     await expect(field).toHaveValue('typed');
 
+    await field.focus();
+    await page.keyboard.press('Escape');
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Discard' }).click();
+    await expectDismissed(page);
+  });
+
+  test('the X closes the login dialog without asking, also with entered values', async ({ page, worker }) => {
+    const { dialog, field } = await openLoginDialog(page, worker);
+    await field.fill('typed');
     await dialog.getByRole('button', { name: 'Close' }).click();
-    await expect(page.locator('#stac-browser-auth-modal')).not.toBeVisible();
-    await expect(page.getByRole('heading', { name: /Example Catalog/ })).not.toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Unsaved Changes' })).not.toBeVisible();
+    await expectDismissed(page);
   });
 });
 
