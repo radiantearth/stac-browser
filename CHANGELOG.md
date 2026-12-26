@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The management action "Add Item" is also shown if a collection is opened directly and `transactionsRequirePreflight` is enabled
 - Links to sortables are not listed as additional resources anymore
 - Downloads with a request body (e.g. `POST`) send the body as JSON instead of `[object Object]`
 - Failed downloads show the error message of the server instead of a network error
