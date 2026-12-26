@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { TextReader, Uint8ArrayWriter, ZipWriter } from '@zip.js/zip.js/lib/zip-core-custom.js';
+import { configure, TextReader, Uint8ArrayWriter, ZipWriter } from '@zip.js/zip.js/lib/zip-core-custom.js';
 import { fakeStore } from './helpers.js';
 
 vi.mock('../../src/store/utils.js', () => ({
@@ -242,6 +242,36 @@ test('doesn\'t know the size of a new archive with files that need ZIP64', async
   const { stream, size } = await reader.bundle([{ ...entries[0], size: 0xffffffff }], null);
   stream.cancel().catch(() => {});
   expect(size).toBeNull();
+});
+
+// zip.js has as many codec slots as CPU cores, entries must not need two of them at once or keep them after a download
+test('extracts and bundles entries repeatedly with one codec slot, also after a cancelled download', async () => {
+  configure({ maxWorkers: 1 });
+  try {
+    const { reader, entries } = await openZip(fixture('basic.zip'));
+    const cancelled = await reader.bundle([entries[2]], null);
+    await cancelled.stream.cancel();
+    for (let i = 0; i < 3; i++) {
+      // eslint-disable-next-line no-await-in-loop
+      const { stream } = await reader.bundle([entries[0], entries[2]], null);
+      // eslint-disable-next-line no-await-in-loop
+      const copy = await openZip(new Uint8Array(await new Response(stream).arrayBuffer()));
+      expect(copy.entries.map(e => e.name)).toEqual(['readme.txt', 'data/lorem.txt']);
+      // eslint-disable-next-line no-await-in-loop
+      expect(await extract(copy.reader, copy.entries[1])).toBe(LOREM);
+    }
+  } finally {
+    configure({ maxWorkers: navigator.hardwareConcurrency || 2 });
+  }
+});
+
+test('reads the data of bundled entries behind the local header', async () => {
+  const bytes = await createZip([['a.txt', 'Hello', { extraField: new Map([[0xcafe, new Uint8Array(100)]]) }]]);
+  expect(new DataView(bytes.buffer, bytes.byteOffset).getUint16(28, true)).toBeGreaterThanOrEqual(104);
+  const { reader, entries } = await openZip(bytes);
+  const { stream } = await reader.bundle(entries, null);
+  const copy = await openZip(new Uint8Array(await new Response(stream).arrayBuffer()));
+  expect(await extract(copy.reader, copy.entries[0])).toBe('Hello');
 });
 
 // zip.js 2.27.0 only reads the ZIP64 end records if a value in the end of central directory record is at its maximum

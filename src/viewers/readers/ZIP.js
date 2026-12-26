@@ -63,18 +63,34 @@ function readEntry(entry, options) {
 
 const U32_MAX = 0xffffffff;
 
-// The raw data of an entry with its size, without the size zip.js keeps the whole entry in memory
+// The raw data of an entry with its size, without the size zip.js keeps the whole entry in memory.
+// It's read directly, as reading it through zip.js would need a second of its limited codec slots while the entry is written.
 class EntryDataReader extends Reader {
 
-  constructor(zipEntry, signal) {
+  constructor(zipEntry, source) {
     super();
     this.zipEntry = zipEntry;
-    this.signal = signal;
+    this.source = source;
     this.size = zipEntry.compressedSize;
+    this.dataOffset = null;
+  }
+
+  async init() {
+    super.init();
+    const offset = this.zipEntry.offset;
+    const header = await this.source.readUint8Array(offset, 30);
+    const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+    if (header.length < 30 || view.getUint32(0, true) !== 0x04034b50) {
+      throw withCode(new Error(ERR_LOCAL_FILE_HEADER_NOT_FOUND));
+    }
+    this.dataOffset = offset + 30 + view.getUint16(26, true) + view.getUint16(28, true);
+    if (this.dataOffset + this.size > this.source.size) {
+      throw withCode(new Error(ERR_ENTRY_DATA_OUT_OF_BOUNDS));
+    }
   }
 
   createReadable() {
-    return readEntry(this.zipEntry, { passThrough: true, signal: this.signal });
+    return this.source.createReadable({ offset: this.dataOffset, size: this.size });
   }
 
 }
@@ -239,6 +255,7 @@ class ZipReader {
       throw Object.assign(new Error('The end of central directory record was not found'), { code: 'invalid' });
     }
     const reader = new SourceReader(access, tail, size, this.limits.maxWholeFileBytes);
+    this.sourceReader = reader;
     const archive = new ZipArchiveReader(reader, { ...OPTIONS, signal });
     reader.listing = true;
     try {
@@ -289,7 +306,7 @@ class ZipReader {
       const writer = new ZipWriter(writable, { ...OPTIONS, ...options, signal });
       for (const file of files) {
         // eslint-disable-next-line no-await-in-loop
-        await writer.add(file.name, new EntryDataReader(file.zipEntry, signal), { ...options, passThrough: true, entry: file.zipEntry });
+        await writer.add(file.name, new EntryDataReader(file.zipEntry, this.sourceReader), { ...options, passThrough: true, entry: file.zipEntry });
       }
       await writer.close();
     };
