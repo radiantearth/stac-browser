@@ -1,6 +1,7 @@
 <template>
   <FileViewerModal
-    :title="title" :loading="loading && !content" :error="error" :empty="content?.text === ''"
+    :data="data" :title="title" :loading="loading && !content" :error="error"
+    :empty="content?.text === ''"
     :truncated="truncated" :size="bytes" :total="source.size"
   >
     <template v-if="content?.text">

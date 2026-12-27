@@ -129,9 +129,10 @@ export default class Ods extends ViewerPlugin {
 A viewer is a Vue component that shows the file in a dialog.
 It uses [`FileViewerModal`](../src/components/viewers/FileViewerModal.vue) as root element and the [`ViewerMixin`](../src/components/viewers/ViewerMixin.js) for loading the file.
 
-`FileViewerModal` shows the dialog with the status above the content and the buttons to download or open the file and to close the dialog in the footer.
-STAC Browser passes `v-model` and the prop `download` to the viewer, which passes them on to its root element automatically. The viewer sets:
+`FileViewerModal` shows the dialog with the status above the content and the buttons to open or download the whole file and to copy its URL in the footer.
+STAC Browser passes `v-model` to the viewer, which passes it on to its root element automatically. The viewer sets:
 
+- `data` (object): The asset or link, usually `data` from the `ViewerMixin`.
 - `title` (string): The title of the dialog.
 - `loading` (boolean): Shows a loading indicator.
 - `error` (string): Shows an error message.
@@ -159,7 +160,7 @@ It reads the file when the viewer is created and provides `content`, `truncated`
 
 ```vue
 <template>
-  <FileViewerModal :title="title" :loading="loading" :error="error">
+  <FileViewerModal :data="data" :title="title" :loading="loading" :error="error">
     <div v-if="text">{{ text }}</div>
   </FileViewerModal>
 </template>

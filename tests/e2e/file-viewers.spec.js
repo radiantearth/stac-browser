@@ -154,7 +154,16 @@ test.describe('File viewers', () => {
     const modal = await openViewer(page, worker, { href, type: 'text/plain' }, serveFile(href, new TextEncoder().encode('Hello')).handler);
 
     await expect(modal.getByText('Hello')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator(`.actions a[href="${href}"]`)).toHaveCount(0);
+    await expect(page.locator(`.asset .actions a[href="${href}"]`)).toHaveCount(0);
+  });
+
+  test('offers to copy the URL in the dialog', async ({ page, worker }) => {
+    const href = 'https://stac.example/notes.txt';
+    const modal = await openViewer(page, worker, { href, type: 'text/plain' }, serveFile(href, new TextEncoder().encode('Hello')).handler);
+
+    const copy = modal.locator('.modal-footer').getByRole('button', { name: /copy/i });
+    await expect(copy).toBeVisible();
+    await expect(copy).toHaveText('Copy URL');
   });
 
   test('links that need headers are downloaded with the headers from the dialog', async ({ page, worker }) => {
@@ -198,6 +207,6 @@ test.describe('File viewers', () => {
 
     await expect(modal.getByText('Hello')).toBeVisible({ timeout: 15000 });
     await modal.getByRole('button', { name: 'Close' }).last().click();
-    await expect(page.locator('.actions').getByRole('button', { name: 'Download' })).toBeVisible();
+    await expect(page.locator('.asset .actions').getByRole('button', { name: 'Download' })).toBeVisible();
   });
 });
