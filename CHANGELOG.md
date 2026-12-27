@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Support for an additional language: Dutch
 - File viewers for assets and links: ZIP archives (list and download contained files), CSV/TSV and Excel (XLSX) as table, JSON, XML, Markdown, plain text and images, configurable in `viewers.config.js`
+- Map styles: Mapbox/MapLibre GL style assets (`application/vnd.mapbox.style+json`) are applied to the PMTiles and TileJSON links and GeoJSON assets on the map that they reference
 
 ### Changed
 
