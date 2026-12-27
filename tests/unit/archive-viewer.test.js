@@ -99,11 +99,17 @@ describe('ArchiveViewer downloads', () => {
 
   test('stops the download on cancel without an error', async () => {
     const { wrapper, downloads } = await mountForDownload();
-    streamSaver.write = () => new Promise(() => {});
+    // The write is still running when the download is cancelled, the download ends once it settles
+    let finishWrite = null;
+    streamSaver.write = () => new Promise(resolve => {
+      finishWrite = resolve;
+    });
     await checkbox(wrapper, 'readme.txt').setValue(true);
     await downloadButton(wrapper).trigger('click');
-    await vi.waitFor(() => expect(wrapper.find('.progress').exists()).toBe(true));
+    await vi.waitFor(() => expect(finishWrite).not.toBeNull());
+    expect(wrapper.find('.progress').exists()).toBe(true);
     await wrapper.findAll('button').find(b => b.text() === 'cancel').trigger('click');
+    finishWrite();
     await expectFinished(wrapper, downloads);
     expect(wrapper.find('.alert-danger').exists()).toBe(false);
   });
@@ -215,12 +221,12 @@ describe('ArchiveViewer with readers of other formats', () => {
   const ENTRIES = [entry('dir/', 0), entry('dir/a.txt', 1), entry('dir/b.txt', 2)];
 
   // A format without compressed sizes, the reader implements only the given methods
-  function mountReader(methods, listing = {}) {
+  function mountReader(methods, listing = {}, entries = ENTRIES) {
     class Archive extends ViewerPlugin {
       static mediaTypes = ['application/x-tar'];
       static viewer = null;
       reader() {
-        return () => ({ open: () => Promise.resolve({ entries: ENTRIES.map(e => ({ ...e })), ...listing }), close() {}, ...methods });
+        return () => ({ open: () => Promise.resolve({ entries: entries.map(e => ({ ...e })), ...listing }), close() {}, ...methods });
       }
     }
     return mountViewer(ArchiveViewer, { plugin: Archive, bytes: new Uint8Array(4), asset: { type: 'application/x-tar' }, href: 'https://stac.example/data.tar' });
@@ -244,6 +250,18 @@ describe('ArchiveViewer with readers of other formats', () => {
     expect(wrapper.find('tbody input[type="checkbox"]').exists()).toBe(false);
     expect(wrapper.text()).not.toContain('fileViewer.archive.selectFiles');
     expect(wrapper.find('.alert-info').exists()).toBe(true);
+  });
+
+  test('selects the files of folders also for very deeply nested names', async () => {
+    const deep = `d/${'x/'.repeat(30000)}f.txt`;
+    const entries = [{ ...entry('d', 0), isDirectory: true }, entry('d/x/', 0), entry(deep, 1), entry('e/g.txt', 1)];
+    const bundle = () => Promise.resolve({ stream: new Blob(['x']).stream(), size: 1 });
+    const { wrapper } = await mountReader({ bundleMediaType: 'application/zip', bundleExtension: 'zip', bundle }, {}, entries);
+    await vi.waitFor(() => expect(names(wrapper)).toHaveLength(4));
+    await checkbox(wrapper, 'd').setValue(true);
+    expect(checkbox(wrapper, deep).element.checked).toBe(true);
+    expect(checkbox(wrapper, 'd/x/').element.checked).toBe(true);
+    expect(checkbox(wrapper, 'e/g.txt').element.checked).toBe(false);
   });
 
   test('without extract(), single files are downloaded as new archive', async () => {

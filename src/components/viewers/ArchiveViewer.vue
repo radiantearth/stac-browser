@@ -145,20 +145,29 @@ export default {
     },
     directoryFiles() {
       const map = new Map();
-      const byPath = new Map();
+      // The directory paths as tree of their parts, so that the work for a file grows only with the length of its name
+      const root = { children: new Map(), files: null };
       for (const dir of this.entries || []) {
         if (dir.isDirectory) {
-          const path = dir.name.endsWith('/') ? dir.name : `${dir.name}/`;
-          const files = byPath.get(path) ?? [];
-          byPath.set(path, files);
-          map.set(dir.index, files);
+          let node = root;
+          for (const part of dir.name.replace(/\/$/, '').split('/')) {
+            if (!node.children.has(part)) {
+              node.children.set(part, { children: new Map(), files: null });
+            }
+            node = node.children.get(part);
+          }
+          node.files = node.files ?? [];
+          map.set(dir.index, node.files);
         }
       }
       // A file belongs to the directories of all its parent paths
       for (const file of this.files) {
         if (this.canDownloadEntry(file)) {
-          for (let i = file.name.indexOf('/'); i >= 0; i = file.name.indexOf('/', i + 1)) {
-            byPath.get(file.name.slice(0, i + 1))?.push(file);
+          const parts = file.name.split('/');
+          let node = root;
+          for (let i = 0; node && i < parts.length - 1; i++) {
+            node = node.children.get(parts[i]);
+            node?.files?.push(file);
           }
         }
       }
