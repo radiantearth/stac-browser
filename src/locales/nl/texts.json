@@ -98,6 +98,7 @@
     "badRequest": "Het verzoek is ongeldig. Dit kan komen door ongeldige parameters, bijvoorbeeld in een zoekopdracht, of door een fout in STAC Browser.",
     "contactProvider": "Neem contact op met de beheerder van de dienst om dit probleem op te lossen.",
     "default": "De opgevraagde pagina kon niet worden geladen.",
+    "file": {},
     "forbidden": "De inloggegevens voor dit verzoek zijn ongeldig, bijvoorbeeld door een verlopen of ongeldig API-token. Geef andere inloggegevens op en probeer het opnieuw.",
     "invalidJsonObject": "Het antwoord is geen geldig JSON-object.",
     "invalidStacCollections": "Het antwoord van de API is geen geldige lijst met STAC-collecties.",
@@ -151,6 +152,13 @@
     "empty": "Geen features beschikbaar.",
     "noProperties": "Geen eigenschappen opgegeven.",
     "title": "Feature | Features"
+  },
+  "fileViewer": {
+    "table": {
+      "options": {
+        "delimiter": {}
+      }
+    }
   },
   "fullscreen": {
     "exit": "Volledig scherm sluiten",

@@ -96,6 +96,7 @@
     "badRequest": "Solicitarea nu este validă. Acest lucru se poate datora unor parametri de căutare invalizi sau a unei erori în browserul STAC",
     "contactProvider": "Vă rugăm să contactați operatorul serviciului pentru a rezolva această problemă.",
     "default": "Pagina solicitată nu a putut fi încărcată.",
+    "file": {},
     "forbidden": "Informațiile de autentificare specificate pentru această solicitare sunt invalide, de exemplu un token API a expirat sau este invalid. Vă rugăm să furnizați acreditări alternative și să încercați din nou",
     "invalidJsonObject": "Răspunsul nu este un obiect JSON valid.",
     "invalidStacCollections": "Răspunsul API nu este o listă validă de colecții STAC.",
@@ -147,6 +148,13 @@
   "featureExperimental": "Această funcție este încă experimentală și poate da rezultate neașteptate!",
   "features": {
     "noProperties": "Nu au fost furnizate proprietăți."
+  },
+  "fileViewer": {
+    "table": {
+      "options": {
+        "delimiter": {}
+      }
+    }
   },
   "fullscreen": {
     "exit": "Ieși din modul ecran complet",

@@ -25,6 +25,7 @@
   "copyErrors": {},
   "deprecation": {},
   "errors": {
+    "file": {},
     "labels": {},
     "networkError": "This issue may occur when servers don't allow external access via web browsers (e.g. when CORS headers are not present). @:errors.contactProvider",
     "noExternalAccess": "Accessing external catalogues is not allowed!"
@@ -46,6 +47,13 @@
     "title": "Favourites"
   },
   "features": {},
+  "fileViewer": {
+    "table": {
+      "options": {
+        "delimiter": {}
+      }
+    }
+  },
   "fullscreen": {},
   "goBack": {
     "refererDescription": "Go back to the last visited page in the catalogue"
