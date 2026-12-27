@@ -17,7 +17,8 @@
     },
     "currentlyShown": "これは現在表示されているアセットです。",
     "download": {
-      "generic": "ダウンロード"
+      "generic": "ダウンロード",
+      "withSource": "{source} からダウンロード"
     },
     "inItems": "アイテム内のアセット",
     "role": {

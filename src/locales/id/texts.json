@@ -17,7 +17,8 @@
     },
     "currentlyShown": "Ini adalah aset yang saat ini ditampilkan.",
     "download": {
-      "generic": "Unduh"
+      "generic": "Unduh",
+      "withSource": "Unduh dari {source}"
     },
     "inItems": "Aset dalam Item | Aset dalam Item",
     "role": {

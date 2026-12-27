@@ -18,7 +18,8 @@
     "currentlyShown": "Este es el recurso que actualmente se muestra.",
     "definition": "Los artículos proporcionan este recurso con la clave {key}. No todos los elementos pueden incluir este activo.",
     "download": {
-      "generic": "Descargar"
+      "generic": "Descargar",
+      "withSource": "Descargar desde {source}"
     },
     "hideFromMap": "Ocultar en el mapa",
     "inItems": "Recurso en elementos | Recursos en elementos",

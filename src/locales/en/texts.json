@@ -18,7 +18,8 @@
     "currentlyShown": "This is the asset that is currently shown.",
     "definition": "Items provide this asset with the key {key}. Not all items may include this asset.",
     "download": {
-      "generic": "Download"
+      "generic": "Download",
+      "withSource": "Download from {source}"
     },
     "hideFromMap": "Hide from map",
     "inItems": "Asset in Items | Assets in Items",

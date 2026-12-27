@@ -17,7 +17,8 @@
     },
     "currentlyShown": "هذا هو الأصل الذي يظهر حاليًا.",
     "download": {
-      "generic": "تحميل"
+      "generic": "تحميل",
+      "withSource": " تحميل من {source}"
     },
     "inItems": "الأصول في العناصر | الأصول في العناصر",
     "role": {

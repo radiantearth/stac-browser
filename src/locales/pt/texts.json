@@ -17,7 +17,8 @@
     },
     "currentlyShown": "Este é o recurso que está a ser mostrado.",
     "download": {
-      "generic": "Download"
+      "generic": "Download",
+      "withSource": "Download de {source}"
     },
     "inItems": "Recurso em Itens | Recursos em Itens",
     "role": {

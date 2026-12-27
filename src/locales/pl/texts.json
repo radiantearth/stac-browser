@@ -17,7 +17,8 @@
     },
     "currentlyShown": "To jest aktualnie wyświetlany zasób",
     "download": {
-      "generic": "Pobierz"
+      "generic": "Pobierz",
+      "withSource": "Pobierz z {source}"
     },
     "inItems": "Zasób w elementach | Zasoby w elementach",
     "role": {
