@@ -23,8 +23,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Assets only get a "Download" button if the file is actually downloaded: if it's on the same server as STAC Browser, if browsers can't show it or if it needs headers; other files get an "Open in new tab" button instead of "Open"
 - Files that can be shown in a viewer get its button instead of "Open in new tab", the dialog offers to download the file or to open it in a new tab
 - SVG files from other servers are opened in a new tab, SVG files from the same server as STAC Browser are still downloaded
+- A click on a thumbnail in the thumbnails tab shows it in a dialog instead of opening or downloading it
+- The "Shown" badge of assets only refers to the map, not to the thumbnails
+- Graphics (role `graphic`) can't be shown on the map
 - The login form is a dialog like the other dialogs with a gray cancel button, which can also be closed with the X, Escape or a click outside of it
 - Leaving the editor with unsaved changes, or the login form with entered values through Escape or a click outside, asks to confirm with the buttons "Leave" and "Stay"
+
+### Removed
+
+- Removed `showThumbnailsAsAssets` config option, thumbnails are always shown in the list of assets and get a "Show on map" button instead of "Show thumbnail"
+- Removed the fullscreen mode of the thumbnails tab, the image viewer offers it for each image instead
 
 ### Fixed
 

@@ -22,8 +22,7 @@
       </CopyButton>
       <b-button v-if="hasShowButton && !requiresAuth" @click="show" variant="primary">
         <b-icon-eye class="me-1" />
-        <template v-if="isThumbnail">{{ $t('assets.showThumbnail') }}</template>
-        <template v-else>{{ $t('assets.showOnMap') }}</template>
+        {{ $t('assets.showOnMap') }}
       </b-button>
       <b-button v-if="hasHideButton" @click="hide" variant="primary">
         <b-icon-eye-slash class="me-1" />
@@ -190,6 +189,10 @@ export default {
       if (typeof this.data?.type !== 'string') {
         return false;
       }
+      // Plots, illustrations and graphs aren't georeferenced
+      else if (this.isAsset && this.data.hasRole('graphic')) {
+        return false;
+      }
       // If the tile renderer is a tile server, the buildTileUrlTemplate function decides which assets it supports
       else if (this.tileRendererType === 'server') {
         return true;
@@ -321,14 +324,6 @@ export default {
     },
     isBrowserProtocol() {
       return !this.protocol || browserProtocols.includes(this.protocol);
-    },
-    isThumbnail() {
-      if (this.isAsset) {
-        return this.data.isPreview && this.data.canBrowserDisplayImage();
-      }
-      else {
-        return this.data.rel === 'preview' && this.data.canBrowserDisplayImage();
-      }
     },
     href() {
       if (typeof this.data.href !== 'string') {

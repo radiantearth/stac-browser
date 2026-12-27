@@ -40,6 +40,7 @@ There is one viewer for each type of data, and format plugins that read the file
     The image is loaded like a thumbnail, so it also works if the server doesn't support CORS.
     Scripts in SVG images don't run. Images that need the headers of the asset or link (`headers`) are not supported.
     The image can be shown in fullscreen mode.
+    Thumbnails in the thumbnails tab always open in the image viewer, also if the `Image` plugin is disabled.
 - **Structured**: Shows structured data indented and highlighted, at most 2 MB, highlighted up to 512 kB.
   Files that would get longer than 8 million characters when indented (e.g. deeply nested files) are shown as they are.
   - `JSON`: JSON files (media type `application/json` and all media types that end with `+json`, e.g. `application/geo+json`).

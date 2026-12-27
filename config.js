@@ -54,7 +54,6 @@ export default {
   showKeywordsInItemCards: false,
   showKeywordsInCatalogCards: false,
   preferredAssets: true,
-  showThumbnailsAsAssets: false,
   searchResultsPerPage: null,
   itemsPerPage: null,
   collectionsPerPage: null,

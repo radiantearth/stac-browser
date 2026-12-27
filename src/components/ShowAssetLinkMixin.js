@@ -1,6 +1,6 @@
 import { toRaw } from 'vue';
 import Utils from '../utils';
-import { mapGetters, mapState } from 'vuex';
+import { mapGetters } from 'vuex';
 import { stacBrowserSpecialHandling } from "../rels";
 
 // Each layer needs a WebGL context, of which browsers only allow a few
@@ -16,6 +16,7 @@ export default {
         isShown: ref => this.isShown(ref),
         isOnMap: ref => this.isOnMap(ref),
         isSelected: ref => this.isSelected(ref),
+        isThumbnail: ref => this.isThumbnail(ref),
         canManage: ref => this.canManage(ref),
         getRevealed: () => this.revealedDataSource
       }
@@ -34,7 +35,6 @@ export default {
     };
   },
   computed: {
-    ...mapState(['showThumbnailsAsAssets']),
     ...mapGetters(['data']),
     hasAssets() {
       return this.assets.length > 0;
@@ -43,11 +43,7 @@ export default {
       if (!this.data) {
         return [];
       }
-      let assets = this.data.getAssets();
-      if (!this.showThumbnailsAsAssets) {
-        assets = assets.filter(asset => !this.isThumbnail(asset));
-      }
-      return assets;
+      return this.data.getAssets();
     },
     hasThumbnails() {
       return this.thumbnails.length > 0;
@@ -64,14 +60,6 @@ export default {
       }
       return this.data.getLinksWithOtherRels(stacBrowserSpecialHandling)
         .filter(link => link.rel !== 'preview' || !link.canBrowserDisplayImage());
-    },
-    selectedReferences() {
-      if (this.tab === this.tabIds.map) {
-        return this.shownOnMap;
-      }
-      else {
-        return this.thumbnails;
-      }
     }
   },
   methods: {
@@ -98,8 +86,9 @@ export default {
       }
       return false;
     },
+    // Shown on the map while the map is visible
     isShown(ref) {
-      return this.selectedReferences.some(shown => this.isReferenceEqual(shown, ref));
+      return this.tab === this.tabIds.map && this.isOnMap(ref);
     },
     isOnMap(ref) {
       return this.shownOnMap.some(shown => this.isReferenceEqual(shown, ref));
@@ -122,24 +111,19 @@ export default {
       return this.thumbnails.some(t => this.isReferenceEqual(t, asset));
     },
     showAsset(asset) {
-      if (this.isThumbnail(asset)) {
-        this.tab = this.tabIds.thumbnails;
+      this.tab = this.tabIds.map;
+      const selection = this.getSelection().filter(ref => !this.isReferenceEqual(ref, asset));
+      if (selection.length >= MAX_SHOWN_ON_MAP) {
+        this.$store.commit('showGlobalError', {
+          message: this.$t('mapping.maxLayers', {max: MAX_SHOWN_ON_MAP})
+        });
+        return;
       }
-      else {
-        this.tab = this.tabIds.map;
-        const selection = this.getSelection().filter(ref => !this.isReferenceEqual(ref, asset));
-        if (selection.length >= MAX_SHOWN_ON_MAP) {
-          this.$store.commit('showGlobalError', {
-            message: this.$t('mapping.maxLayers', {max: MAX_SHOWN_ON_MAP})
-          });
-          return;
-        }
-        // The last data source is rendered on top, ol-stac identifies them by the (raw) objects
-        selection.push(toRaw(asset));
-        this.selectedDataSources = selection;
-        // Also shows the layer if it was hidden through the layer switcher
-        this.revealedDataSource = { ref: asset };
-      }
+      // The last data source is rendered on top, ol-stac identifies them by the (raw) objects
+      selection.push(toRaw(asset));
+      this.selectedDataSources = selection;
+      // Also shows the layer if it was hidden through the layer switcher
+      this.revealedDataSource = { ref: asset };
       Utils.scrollTo(this.$el.querySelector('.maps-preview'));
     },
     hideAsset(asset) {

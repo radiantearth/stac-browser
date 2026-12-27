@@ -3,7 +3,7 @@
     <h2 v-if="displayTitle">{{ displayTitle }}</h2>
     <b-accordion>
       <Asset
-        v-for="asset in assets" :asset="asset" :expand="expand"
+        v-for="asset in assets" :asset="asset" :expand="expand(asset)"
         :definition="definition" :key="asset.getKey()"
       />
     </b-accordion>
@@ -19,6 +19,9 @@ export default {
   components: {
     Asset: defineAsyncComponent(() => import('./Asset.vue')),
     BAccordion
+  },
+  inject: {
+    mapSelection: { default: null }
   },
   props: {
     assets: {
@@ -48,12 +51,25 @@ export default {
         return this.title;
       }
     },
-    expand() {
+    // The only asset of an Item apart from its thumbnails
+    onlyAsset() {
+      if (!this.autoExpand) {
+        return null;
+      }
+      let assets = this.assets.filter(asset => !this.mapSelection?.isThumbnail(asset));
+      if (assets.length === 0) {
+        assets = this.assets;
+      }
+      return assets.length === 1 ? assets[0] : null;
+    }
+  },
+  methods: {
+    expand(asset) {
       if (this.definition) {
         return false; // Don't expand assets for Item Asset Definitions
       }
-      else if (this.assets.length === 1 && this.autoExpand) {
-        return true; // Expand asset if it's the only asset available and it is in an Item
+      else if (asset === this.onlyAsset) {
+        return true;
       }
       return null; // Let asset decide (e.g. depending on roles)
     }

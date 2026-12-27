@@ -369,8 +369,7 @@ export default defineComponent({
         'displayGeoTiffByDefault',
         'maxDisplayPixels',
         'omitTimeForMidnight',
-        'preferredAssets',
-        'showThumbnailsAsAssets'
+        'preferredAssets'
       ];
 
       let doReset = !root || (oldRoot && isObject(oldRoot.stac_browser));
