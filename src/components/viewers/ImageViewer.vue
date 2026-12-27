@@ -4,7 +4,7 @@
       <FullscreenButton v-if="loaded" class="position-absolute" :element="() => $refs.image" />
       <AuthImage
         class="img-fluid d-block m-auto" :src="data.getAbsoluteUrl()" :alt="title" :crossorigin="crossOriginMedia"
-        @load="loaded = true" @error="error = $t('fileViewer.imageError')"
+        @load="loaded = true; error = null" @error="loaded = false; error = $t('fileViewer.imageError')"
       />
     </div>
   </FileViewerModal>
