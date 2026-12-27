@@ -236,7 +236,7 @@ export default {
       this.stacLayer.on('sourceready', this.fit);
       this.stacLayer.on('layersready', () => {
         this.empty = this.stacLayer.isEmpty();
-        this.$emit('changed', this.getShownData(), this.getStyledData());
+        this.$emit('changed', this.getShownData(), this.getStyledData(), true);
       });
       this.map.addLayer(this.stacLayer);
 
@@ -334,8 +334,9 @@ export default {
       if (!ref || !this.stacLayer) {
         return;
       }
+      // Styles are revealed through the layers that they are applied to
       this.stacLayer.getLayersArray()
-        .filter(layer => toRaw(layer.get('stac')) === toRaw(ref))
+        .filter(layer => [layer.get('stac'), layer.get('stacStyle')].some(stac => stac && toRaw(stac) === toRaw(ref)))
         .forEach(layer => layer.setVisible(true));
     },
     showAnyway() {

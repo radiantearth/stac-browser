@@ -7,6 +7,8 @@ import { mapboxStyleMediaType } from 'ol-stac/mapboxStyle.js';
 // Each layer needs a WebGL context, of which browsers only allow a few
 export const MAX_SHOWN_ON_MAP = 8;
 
+const isStyle = ref => ref?.type === mapboxStyleMediaType;
+
 export default {
   provide() {
     return {
@@ -33,6 +35,8 @@ export default {
       tab: null,
       shownOnMap: [],
       styledOnMap: [],
+      // Selected styles that the map hasn't processed yet
+      pendingStyles: [],
       selectedDataSources: null,
       revealedDataSource: null
     };
@@ -123,7 +127,9 @@ export default {
       this.tab = this.tabIds.map;
       const selection = this.getSelection()
         .filter(ref => !this.isReferenceEqual(ref, asset) && !this.isReplacedStyle(ref));
-      if (selection.length >= MAX_SHOWN_ON_MAP) {
+      // Styles don't count as layers, also if they show data that isn't selected
+      const layers = selection.filter(ref => !isStyle(ref));
+      if (!isStyle(asset) && layers.length >= MAX_SHOWN_ON_MAP) {
         this.$store.commit('showGlobalError', {
           message: this.$t('mapping.maxLayers', {max: MAX_SHOWN_ON_MAP})
         });
@@ -132,43 +138,59 @@ export default {
       // The last data source is rendered on top, ol-stac identifies them by the (raw) objects
       selection.push(toRaw(asset));
       this.selectedDataSources = selection;
+      if (isStyle(asset)) {
+        this.pendingStyles = this.pendingStyles.concat([toRaw(asset)]);
+      }
       // Also shows the layer if it was hidden through the layer switcher
       this.revealedDataSource = { ref: asset };
       Utils.scrollTo(this.$el.querySelector('.maps-preview'));
     },
     hideAsset(asset) {
-      const isStyle = asset?.type === mapboxStyleMediaType;
-      const styled = this.styledOnMap.filter(({data, style}) => this.isReferenceEqual(isStyle ? style : data, asset));
       const selection = this.getSelection();
       const position = selection.findIndex(ref => this.isReferenceEqual(ref, asset));
       let hidden = [asset];
-      let added = [];
-      if (isStyle) {
-        // The data stays on the map with its default style
-        added = styled.map(({data}) => data).filter(data => !selection.some(ref => this.isReferenceEqual(ref, data)));
+      if (!isStyle(asset)) {
+        // The style that is applied to the data would show the data again.
+        // Selected styles that are replaced on the data aren't known and can still show it (known limitation).
+        hidden = hidden.concat(this.styledOnMap
+          .filter(({data, style}) => style && this.isReferenceEqual(data, asset))
+          .map(({style}) => style));
       }
-      else {
-        // The style that is applied to the data would show the data again
-        hidden = hidden.concat(styled.map(({style}) => style).filter(Boolean));
+      const isHidden = ref => hidden.some(h => this.isReferenceEqual(ref, h));
+      // The other data of hidden styles stays on the map with its default style
+      const added = [];
+      for (const {data, style} of this.styledOnMap) {
+        const keep = isHidden(style) && !isHidden(data)
+          && !selection.some(ref => this.isReferenceEqual(ref, data))
+          && !added.some(ref => this.isReferenceEqual(ref, data));
+        if (keep) {
+          added.push(toRaw(data));
+        }
       }
-      const result = selection.filter(ref => !hidden.some(h => this.isReferenceEqual(ref, h)) && !this.isReplacedStyle(ref));
+      const result = selection.filter(ref => !isHidden(ref) && !this.isReplacedStyle(ref));
       const at = position >= 0 ? Math.min(position, result.length) : result.length;
-      result.splice(at, 0, ...added.map(data => toRaw(data)));
+      result.splice(at, 0, ...added);
       this.selectedDataSources = result;
     },
     isReplacedStyle(ref) {
-      // A selected style that isn't applied, e.g. because another selected style replaces it
-      return ref?.type === mapboxStyleMediaType
+      // A selected style that the map processed, but didn't apply, e.g. because another selected style replaces it
+      return isStyle(ref)
+        && !this.pendingStyles.some(pending => this.isReferenceEqual(pending, ref))
         && !this.styledOnMap.some(({style}) => this.isReferenceEqual(style, ref));
     },
     isDefaultStyle(ref) {
-      // The style that is applied to its data anyway, hiding it would apply it again
-      return this.styledOnMap.some(({style, defaultStyle}) =>
-        this.isReferenceEqual(style, ref) && this.isReferenceEqual(defaultStyle, ref));
+      // The style that is applied to all of its data anyway, hiding it would apply it again
+      const applied = this.styledOnMap.filter(({style}) => this.isReferenceEqual(style, ref));
+      return applied.length > 0 && applied.every(({defaultStyle}) => this.isReferenceEqual(defaultStyle, ref));
     },
     moveAsset(asset, offset) {
       const selection = this.getSelection();
-      const from = selection.findIndex(ref => this.isReferenceEqual(ref, asset));
+      let from = selection.findIndex(ref => this.isReferenceEqual(ref, asset));
+      if (from < 0) {
+        // Data that is only shown for a selected style is ordered by the style
+        const style = this.styledOnMap.find(({data}) => this.isReferenceEqual(data, asset))?.style;
+        from = style ? selection.findIndex(ref => this.isReferenceEqual(ref, style)) : -1;
+      }
       const to = from + offset;
       if (from < 0 || to < 0 || to >= selection.length) {
         return;
@@ -176,7 +198,7 @@ export default {
       selection.splice(to, 0, selection.splice(from, 1)[0]);
       this.selectedDataSources = selection;
     },
-    dataChanged(data, styled) {
+    dataChanged(data, styled, loaded = false) {
       if (Array.isArray(data)) {
         this.shownOnMap = data;
       }
@@ -184,6 +206,9 @@ export default {
         this.shownOnMap = [];
       }
       this.styledOnMap = Array.isArray(styled) ? styled : [];
+      if (loaded) {
+        this.pendingStyles = [];
+      }
     },
     handleEmptyMap() {
       if (this.hasThumbnails) {
