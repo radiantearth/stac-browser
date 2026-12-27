@@ -1,5 +1,9 @@
 <template>
-  <FileViewerModal :data="data" :title="title" :loading="loading" :error="error" :downloadLabel="$t('fileViewer.downloadWhole')">
+  <FileViewerModal
+    :data="data" :title="title" :loading="loading" :error="error"
+    :downloadLabel="$t('fileViewer.downloadWhole')"
+    :truncated="truncated" :size="bytes" :total="source.size"
+  >
     <template v-if="entries">
       <p class="small text-body-secondary">
         <i18n-t keypath="fileViewer.archive.summary" scope="global" :plural="fileCount">
@@ -9,16 +13,17 @@
         <template v-if="comment"> &middot; {{ comment }}</template>
       </p>
 
-      <p v-if="!canSave" class="small text-body-secondary">{{ $t('fileViewer.archive.insecureContext') }}</p>
+      <p v-if="canSelect && !canSave" class="small text-body-secondary">{{ $t('fileViewer.archive.insecureContext') }}</p>
 
       <DataTable :provider="provider" :label="filename" :filterLabel="$t('filter')" @filtered="setFiltered">
-        <template #prefixHeader>
+        <template v-if="canSelect" #prefixHeader>
           <input
-            type="checkbox" class="form-check-input" :checked="allSelected" :indeterminate.prop="someSelected"
+            v-if="canBundle" type="checkbox" class="form-check-input" :checked="allSelected"
+            :indeterminate.prop="someSelected"
             :disabled="selectableListed.length === 0" :aria-label="$t('selectAll')" @change="toggleAll"
           >
         </template>
-        <template #prefix="{ cells }">
+        <template v-if="canSelect" #prefix="{ cells }">
           <input
             :id="`archive-entry-${uid}-${cells.entry.index}`" type="checkbox" class="form-check-input" :aria-label="cells.entry.name"
             :checked="isSelected(cells.entry)" :disabled="!isSelectable(cells.entry)" @change="toggle(cells.entry)"
@@ -51,7 +56,7 @@
       <b-alert v-if="downloadError" variant="danger" class="mt-2" visible>{{ downloadError }}</b-alert>
     </template>
     <template #actions>
-      <template v-if="entries && canSave && !download">
+      <template v-if="entries && canSelect && canSave && !download">
         <b-button v-if="selectedFiles.length > 0" variant="primary" @click="downloadSelected">
           <b-icon-download class="me-1" />
           {{ downloadSelectedText }}
@@ -99,6 +104,11 @@ export default {
       uid: uid++,
       entries: null,
       comment: '',
+      truncated: false,
+      bytes: null,
+      // Readers may leave out extract() or bundle() if their format doesn't support it
+      canBundle: false,
+      canSelect: false,
       filteredRows: null,
       selected: new Set(),
       download: null,
@@ -146,7 +156,7 @@ export default {
       }
       // A file belongs to the directories of all its parent paths
       for (const file of this.files) {
-        if (this.reader.canDownload(file)) {
+        if (this.canDownloadEntry(file)) {
           for (let i = file.name.indexOf('/'); i >= 0; i = file.name.indexOf('/', i + 1)) {
             byPath.get(file.name.slice(0, i + 1))?.push(file);
           }
@@ -168,16 +178,22 @@ export default {
         { id: 'compressedSize', name: this.$t('compressed'), ...size },
         { id: 'modified', name: this.$t('fields.Updated'), searchable: false, format: date => this.formatDate(date) }
       ];
+      // Formats without compression (e.g. tar) have no compressed size
+      const compressed = this.entries.some(entry => typeof entry.compressedSize === 'number');
       const rows = this.entries.map(entry => Object.assign([
         entry.name,
         entry.isDirectory ? null : entry.size,
-        entry.isDirectory ? null : entry.compressedSize,
+        entry.isDirectory ? null : entry.compressedSize ?? null,
         entry.modified
       ], { entry }));
+      if (!compressed) {
+        columns.splice(2, 1);
+        rows.forEach(row => row.splice(2, 1));
+      }
       return markRaw(new ArrayTableProvider(columns, rows));
     },
     selectableListed() {
-      return this.filteredEntries.filter(entry => !entry.isDirectory && this.reader.canDownload(entry));
+      return this.filteredEntries.filter(entry => !entry.isDirectory && this.canDownloadEntry(entry));
     },
     allSelected() {
       return this.selectableListed.length > 0 && this.selectableListed.every(entry => this.selected.has(entry.index));
@@ -190,7 +206,7 @@ export default {
     },
     downloadSelectedText() {
       const count = this.selectedFiles.length;
-      if (count === 1 && this.reader.canExtract(this.selectedFiles[0])) {
+      if (count === 1 && this.canExtractEntry(this.selectedFiles[0])) {
         return this.$t('fileViewer.archive.downloadSelectedFile');
       }
       const format = htmlToText(this.formatMediaType(this.reader.bundleMediaType, null, { shorten: true }));
@@ -206,18 +222,33 @@ export default {
   methods: {
     async load(signal) {
       const reader = await this.createReader();
-      this.setListing(await reader.open({ signal }));
+      this.setListing(reader, await reader.open({ signal }));
     },
     setFiltered(rows) {
       this.filteredRows = rows ? markRaw([...rows]) : null;
     },
-    setListing({ entries, comment }) {
+    setListing(reader, { entries, comment = '', truncated = false, bytes = null }) {
+      this.canBundle = typeof reader.bundle === 'function';
+      this.canSelect = this.canBundle || typeof reader.extract === 'function';
       entries.forEach((entry, index) => entry.index = index);
       this.comment = comment;
+      this.truncated = truncated;
+      this.bytes = bytes;
       this.entries = markRaw(entries);
     },
+    // Without bundle(), only one file can be selected, which needs extract()
+    canDownloadEntry(entry) {
+      const downloadable = this.reader.canDownload ? this.reader.canDownload(entry) : !entry.isDirectory && !entry.encrypted;
+      return downloadable && (this.canBundle || this.canExtractEntry(entry));
+    },
+    canExtractEntry(entry) {
+      return typeof this.reader.extract === 'function' && (!this.reader.canExtract || this.reader.canExtract(entry));
+    },
     isSelectable(entry) {
-      return entry.isDirectory ? this.directoryFiles.get(entry.index).length > 0 : this.reader.canDownload(entry);
+      if (entry.isDirectory) {
+        return this.canBundle && this.directoryFiles.get(entry.index).length > 0;
+      }
+      return this.canDownloadEntry(entry);
     },
     isSelected(entry) {
       if (entry.isDirectory) {
@@ -227,6 +258,9 @@ export default {
       return this.selected.has(entry.index);
     },
     setSelected(files, select) {
+      if (select && !this.canBundle) {
+        this.selected.clear();
+      }
       for (const file of files) {
         if (select) {
           this.selected.add(file.index);
@@ -251,7 +285,7 @@ export default {
     },
     downloadSelected() {
       const files = this.selectedFiles;
-      if (files.length === 1 && this.reader.canExtract(files[0])) {
+      if (files.length === 1 && this.canExtractEntry(files[0])) {
         const entry = files[0];
         this.save(entry.name.split('/').pop(), entry.size, signal => this.reader.extract(entry, signal));
         return;

@@ -266,7 +266,7 @@ The [`TextFileReader` class](../src/io/source.js) reads the text with a single r
 {
   bundleMediaType: 'application/zip', // media type of bundle(), its format is shown via stac-fields
   bundleExtension: 'zip',            // file extension of bundle()
-  async open({ signal }) {},         // returns { entries, comment }
+  async open({ signal }) {},         // returns { entries, comment, truncated, bytes }
   canDownload(entry) {},             // whether the entry can be selected
   canExtract(entry) {},              // whether the entry can be downloaded as individual file
   async extract(entry, signal) {},   // returns { stream, size } of the contents of the entry
@@ -276,6 +276,15 @@ The [`TextFileReader` class](../src/io/source.js) reads the text with a single r
 ```
 
 The entries are objects with `name`, `size`, `compressedSize`, `modified` (`Date`), `isDirectory` and `encrypted`.
+`compressedSize` is `null` for formats without compression, the column is hidden if no entry has it.
+`open()` returns `truncated: true` and the number of bytes read in `bytes` if the list of entries is incomplete, e.g. for formats that are read from the start up to the limit.
+
+Only `open()` and `close()` are required:
+
+- Without `canDownload()`, all files that are not encrypted can be selected.
+- Without `extract()` or if `canExtract()` returns `false`, entries are only downloaded through `bundle()`.
+- Without `bundle()` (and `bundleMediaType` and `bundleExtension`), only one file can be selected at a time and is downloaded through `extract()`.
+- Without both, the entries are only listed.
 
 ### The file source
 

@@ -26,6 +26,7 @@ vi.mock('../../src/io/download.js', async importOriginal => ({ ...(await importO
 
 const { default: ArchiveViewer } = await import('../../src/components/viewers/ArchiveViewer.vue');
 const { default: Zip } = await import('../../src/viewers/ZIP.js');
+const { default: ViewerPlugin } = await import('../../src/viewers/ViewerPlugin.js');
 
 // happy-dom replaces URL, so the path is relative to the project folder
 const ZIP = new Uint8Array(readFileSync('tests/fixtures/files/basic.zip'));
@@ -206,5 +207,49 @@ describe('ZIP reader', () => {
     const listing = await createReader(new FileSource(fakeStore(copy), { href: 'https://stac.example/copy.zip' }), { limits }).open({ signal: null });
     expect(listing.entries.map(entry => entry.name)).toEqual(['readme.txt', 'data/über.csv']);
     expect(reader.bundleExtension).toBe('zip');
+  });
+});
+
+describe('ArchiveViewer with readers of other formats', () => {
+  const entry = (name, size) => ({ name, size, modified: new Date(0), isDirectory: name.endsWith('/'), encrypted: false });
+  const ENTRIES = [entry('dir/', 0), entry('dir/a.txt', 1), entry('dir/b.txt', 2)];
+
+  // A format without compressed sizes, the reader implements only the given methods
+  function mountReader(methods, listing = {}) {
+    class Archive extends ViewerPlugin {
+      static mediaTypes = ['application/x-tar'];
+      static viewer = null;
+      reader() {
+        return () => ({ open: () => Promise.resolve({ entries: ENTRIES.map(e => ({ ...e })), ...listing }), close() {}, ...methods });
+      }
+    }
+    return mountViewer(ArchiveViewer, { plugin: Archive, bytes: new Uint8Array(4), asset: { type: 'application/x-tar' }, href: 'https://stac.example/data.tar' });
+  }
+
+  test('without bundle(), only one file can be selected and the folder can\'t be selected', async () => {
+    const { wrapper } = await mountReader({ extract: () => Promise.resolve({ stream: new Blob(['a']).stream(), size: 1 }) });
+    await vi.waitFor(() => expect(names(wrapper)).toHaveLength(3));
+    expect(wrapper.find('thead input[type="checkbox"]').exists()).toBe(false);
+    expect(wrapper.findAll('thead th').map(th => th.text())).not.toContain('compressed');
+    expect(checkbox(wrapper, 'dir/').attributes('disabled')).toBeDefined();
+    await checkbox(wrapper, 'dir/a.txt').setValue(true);
+    await checkbox(wrapper, 'dir/b.txt').setValue(true);
+    expect(checkbox(wrapper, 'dir/a.txt').element.checked).toBe(false);
+    expect(downloadButton(wrapper).text()).toBe('fileViewer.archive.downloadSelectedFile');
+  });
+
+  test('without extract() and bundle(), the files can\'t be selected, and an incomplete list is noted', async () => {
+    const { wrapper } = await mountReader({}, { truncated: true, bytes: 4 });
+    await vi.waitFor(() => expect(names(wrapper)).toHaveLength(3));
+    expect(wrapper.find('tbody input[type="checkbox"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('fileViewer.archive.selectFiles');
+    expect(wrapper.find('.alert-info').exists()).toBe(true);
+  });
+
+  test('without extract(), single files are downloaded as new archive', async () => {
+    const { wrapper } = await mountReader({ bundleMediaType: 'application/x-tar', bundleExtension: 'tar', bundle: () => Promise.resolve({ stream: new Blob(['x']).stream(), size: 1 }) });
+    await vi.waitFor(() => expect(names(wrapper)).toHaveLength(3));
+    await checkbox(wrapper, 'dir/a.txt').setValue(true);
+    expect(downloadButton(wrapper).text()).toBe('fileViewer.archive.downloadSelectedBundle');
   });
 });
