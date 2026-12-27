@@ -308,7 +308,6 @@ export default {
       try {
         await saveStream(this.$store, {
           filename,
-          size: size ?? null,
           open: () => open(controller.signal),
           signal: controller.signal,
           onProgress: loaded => {

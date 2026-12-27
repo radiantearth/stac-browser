@@ -17,29 +17,25 @@ export function canSaveStreams() {
 
 /**
  * Saves a stream as file through StreamSaver, without keeping the file in memory.
- * `open()` returns the stream or `{ stream, size }`.
+ * `open()` returns `{ stream, size }`, the size is `null` if unknown.
  * The download is tracked in the store, so that leaving the page asks for confirmation.
  */
-export async function saveStream(store, { filename, size = null, open, signal = null, onProgress = null }) {
+export async function saveStream(store, { filename, open, signal, onProgress }) {
   const StreamSaver = await loadStreamSaver(store.state.pathPrefix);
-  const opened = await open();
-  let stream = opened instanceof ReadableStream ? opened : opened.stream;
-  size = opened.size ?? size;
-  if (onProgress) {
-    let bytes = 0;
-    stream = stream.pipeThrough(new TransformStream({
-      transform(chunk, controller) {
-        bytes += chunk.length;
-        onProgress(bytes);
-        controller.enqueue(chunk);
-      }
-    }));
-  }
+  const { stream, size } = await open();
+  let bytes = 0;
+  const counted = stream.pipeThrough(new TransformStream({
+    transform(chunk, controller) {
+      bytes += chunk.length;
+      onProgress(bytes);
+      controller.enqueue(chunk);
+    }
+  }));
   const fileStream = StreamSaver.createWriteStream(filename, size ? { size } : {});
   const href = `file-viewer-download-${id++}`;
   store.commit('startDownload', { href, fileStream });
   try {
-    await stream.pipeTo(fileStream, signal ? { signal } : {});
+    await counted.pipeTo(fileStream, { signal });
   } finally {
     store.commit('finishDownload', href);
   }

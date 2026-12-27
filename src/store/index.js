@@ -15,6 +15,7 @@ import favorites from './favorites.js';
 import manager from './manager.js';
 import { addQueryIfNotExists, getErrorMessage, hasAuthority, isAuthenticationError, Loading, stacRequest, stacRequestOptions } from './utils';
 import { loadStreamSaver } from '../io/download.js';
+import { toUserError } from '../io/source.js';
 import parseLocale, { getBest } from 'stac-js/src/locales';
 import { TYPES } from "../components/ApiCapabilitiesMixin";
 import BrowserStorage from "../browser-store.js";
@@ -1393,15 +1394,7 @@ function getStore(config, router) {
             return;
           }
           // Error responses are streamed too, read them for the error message
-          const data = error?.response?.data;
-          if (data instanceof ReadableStream) {
-            const text = await new Response(data).text().catch(() => '');
-            try {
-              error.response.data = JSON.parse(text);
-            } catch {
-              error.response.data = text;
-            }
-          }
+          await toUserError(error);
           cx.commit('showGlobalError', error?.isAxiosError ? { message: getErrorMessage(error), error } : { error });
         } finally {
           cx.commit('finishDownload', href);

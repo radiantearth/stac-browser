@@ -110,7 +110,7 @@ function bundleSize(files) {
  * The end of central directory record (or its ZIP64 version) follows the central directory directly.
  * Returns `null` if the records are not found.
  */
-export function sizeFromTail(bytes) {
+function sizeFromTail(bytes) {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   for (let i = bytes.length - 22; i >= 0; i--) {
     // The comment length must match, as the comment may contain the signature
