@@ -26,6 +26,7 @@ import { defineComponent } from 'vue';
 import { createHighlighterCore } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import CopyButton from './CopyButton.vue';
+import { saveBlob } from '../io/download.js';
 import { mapState } from 'vuex';
 
 let highlighter = null;
@@ -107,15 +108,7 @@ export default defineComponent({
       }
     },
     download() {
-      const blob = new Blob([this.code], { type: 'text/plain' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = this.file || 'code.txt';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      saveBlob(this.code, this.file || 'code.txt', 'text/plain');
     }
   }
 });

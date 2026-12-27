@@ -53,6 +53,7 @@ import { mapGetters, mapState } from 'vuex';
 import { BDropdown, BDropdownItem } from 'bootstrap-vue-next';
 import Utils from '../utils';
 import { parseImport, toCsv, toStacCatalog } from '../store/favorites';
+import { saveBlob } from '../io/download.js';
 
 export default defineComponent({
   name: "Favorites",
@@ -140,15 +141,7 @@ export default defineComponent({
         filename = 'stac-browser-favorites.json';
         mimeType = 'application/json';
       }
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      saveBlob(content, filename, mimeType);
     },
     openImportDialog() {
       this.$refs.importFile.click();

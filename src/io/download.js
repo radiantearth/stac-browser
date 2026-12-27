@@ -11,6 +11,17 @@ export async function loadStreamSaver(pathPrefix) {
   return StreamSaver;
 }
 
+export function saveBlob(content, filename, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export function canSaveStreams() {
   return typeof window !== 'undefined' && window.isSecureContext;
 }
