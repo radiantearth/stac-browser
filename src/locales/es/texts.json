@@ -73,6 +73,7 @@
     "true": "si"
   },
   "close": "Cerrar",
+  "compressed": "",
   "copy": "Copia",
   "copyErrors": {
     "permission": "No se puede copiar. Por favor, comprueba los permisos del navegador.",
@@ -92,13 +93,20 @@
     "warning": "Por favor ten en cuenta que este {type} está obsoleto por lo que puede ser eliminado en cualquier momento. Debería dejar de usarse lo antes posible. Abstenerse de usarlo en nuevos proyectos."
   },
   "description": "Descripción",
+  "downloading": "",
+  "encrypted": "",
   "errors": {
     "apiListRequested": "La petición es inválida. Actualmente no se soportan las peticiones directas a /collections o .../items.",
     "authFailed": "La petición falló, puede que los datos de autenticación sean incorrectos.",
     "badRequest": "La petición es inválida. Esto puede deberse a parámetros incorrectos, por ejemplo, en la búsqueda, o puede ser un bug en STAC Browser.",
     "contactProvider": "Por favor contacte al proveedor de servicio para resolver este problema.",
     "default": "La página solicitada no se pudo cargar.",
-    "file": {},
+    "file": {
+      "invalid": "",
+      "rangesUnsupported": "",
+      "tooLarge": "",
+      "unsupported": ""
+    },
     "forbidden": "Las credenciales especificadas en esta solicitud son inválidas, por ejemplo, un token de la API caducado o inválido. Por favor proporcione otras credenciales y pruebe de nuevo.",
     "invalidJsonObject": "La respuesta no es un objeto JSON válido.",
     "invalidStacCollections": "La respuesta de la API no es una lista válida de Colecciones STAC.",
@@ -154,19 +162,43 @@
     "title": "Elemento | Elementos"
   },
   "fileViewer": {
+    "archive": {
+      "downloadSelectedFile": "",
+      "downloadSelectedBundle": "",
+      "insecureContext": "",
+      "selectFiles": "",
+      "summary": ""
+    },
+    "downloadWhole": "",
     "empty": "El archivo está vacío.",
     "error": "No se puede mostrar el archivo: {message}",
     "fallback": "Todavía puedes abrir o descargar el archivo con el botón de abajo.",
+    "imageError": "",
     "table": {
+      "filterLoaded": "",
+      "emptySheet": "",
+      "header": "",
       "options": {
-        "delimiter": {}
-      }
+        "delimiter": {
+          "comma": "",
+          "label": "",
+          "pipe": "",
+          "semicolon": "",
+          "tab": ""
+        }
+      },
+      "sheet": "",
+      "truncatedColumns": "",
+      "truncatedFields": "",
+      "truncatedRows": ""
     },
     "truncated": "Solo se muestran los primeros {size} del archivo.",
     "truncatedEnd": "(Texto recortado por su longitud)",
     "truncatedOf": "Solo se muestran los primeros {size} de {total}.",
-    "view": "Mostrar contenido"
+    "view": "Mostrar contenido",
+    "viewImage": ""
   },
+  "filter": "",
   "fullscreen": {
     "exit": "Salir de pantalla completa",
     "exitLabel": "✕",
@@ -219,10 +251,12 @@
     "draftRestored": "Los cambios no guardados de una sesión anterior fueron restaurados.",
     "edit": "Editar",
     "leave": "Salir",
+    "stay": "",
     "save": "Guardar",
     "noUndo": "Esta acción no se puede deshacer.",
     "unsavedChanges": "Tiene cambios sin guardar.",
     "confirmLeavePage": "¿Seguro que quiere salir de esta página?",
+    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "Cambios sin guardar",
     "validate": "Validar"
   },
@@ -295,6 +329,7 @@
     "selectedLabel": "Seleccionado"
   },
   "open": "Abrir",
+  "openInNewTab": "",
   "pagination": {
     "first": "« Primero",
     "last": "Último »",
@@ -411,6 +446,7 @@
     "title": "Buscar",
     "useInItemSearch": "Abrir colección en Búsqueda de Elementos | Abrir {count} Colecciones en Búsqueda de Elementos"
   },
+  "selectAll": "",
   "showMore": "Mostrar más...",
   "sidebar": {
     "switchCatalog": "Cambiar catálogo"
@@ -498,8 +534,18 @@
   "switchToDarkMode": "Cambiar a modo oscuro",
   "switchToLightMode": "Cambiar a modo claro",
   "table": {
+    "column": "",
     "emptyFilteredText": "No hay ningún registro que concuerde con su búsqueda",
     "emptyText": "No hay registros para mostrar",
+    "limitedRows": "",
+    "limitedRowsOf": "",
+    "limitedRowsOfEstimate": "",
+    "loadedRows": "",
+    "loadedRowsOf": "",
+    "loadedRowsOfEstimate": "",
+    "rowNumber": "",
+    "rows": "",
+    "scrollToLoadMore": "",
     "sort": {
       "asc": "Click para ordenar en orden ascendente",
       "clear": "Click para restablecer el orden",
