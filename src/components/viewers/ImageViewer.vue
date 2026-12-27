@@ -1,12 +1,13 @@
 <template>
   <FileViewerModal :data="data" :title="title" :loading="!loaded && !error" :error="error">
     <div ref="zoom" class="file-viewer-zoom overflow-auto">
-      <AuthImage
-        class="file-viewer-image img-fluid d-block m-auto" :class="{ zoomed }" tabindex="0"
-        :src="data.getAbsoluteUrl()" :alt="title" :crossorigin="crossOriginMedia"
-        @click="toggleZoom" @keydown.enter="toggleZoom"
-        @load="loaded = true; error = null" @error="loaded = false; error = $t('fileViewer.imageError')"
-      />
+      <button type="button" class="file-viewer-zoom-button" :class="{ zoomed }" @click="toggleZoom">
+        <span class="visually-hidden">{{ zoomLabel }}</span>
+        <AuthImage
+          class="file-viewer-image img-fluid d-block" :src="data.getAbsoluteUrl()" :alt="title" :crossorigin="crossOriginMedia"
+          @load="loaded = true; error = null" @error="loaded = false; error = $t('fileViewer.imageError')"
+        />
+      </button>
     </div>
   </FileViewerModal>
 </template>
@@ -34,7 +35,10 @@ export default {
     };
   },
   computed: {
-    ...mapState(['crossOriginMedia'])
+    ...mapState(['crossOriginMedia']),
+    zoomLabel() {
+      return this.zoomed ? this.$t('mapping.zoom.out.description') : this.$t('mapping.zoom.in.description');
+    }
   },
   methods: {
     async toggleZoom(event) {
@@ -43,8 +47,8 @@ export default {
         return;
       }
       // Position of the click in the fitted image (0 to 1), the center for the keyboard
-      const img = event.target;
-      const click = event.type === 'click';
+      const img = this.$refs.zoom.querySelector('img');
+      const click = event.detail > 0 && event.target === img;
       const x = click ? event.offsetX / img.clientWidth : 0.5;
       const y = click ? event.offsetY / img.clientHeight : 0.5;
       this.zoomed = true;
@@ -60,22 +64,30 @@ export default {
 <style lang="scss" scoped>
 // Keeps both scrollbars visible when the image is shown in its natural size
 .file-viewer-zoom {
-  --file-viewer-image-height: 60vh;
-  max-height: var(--file-viewer-image-height);
+  max-height: var(--file-viewer-height, 60vh);
 }
 
-.modal-fullscreen .file-viewer-zoom {
-  --file-viewer-image-height: calc(100vh - 11rem);
-}
-
-.file-viewer-image {
-  max-height: var(--file-viewer-image-height);
+.file-viewer-zoom-button {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: zoom-in;
 
   &.zoomed {
     max-width: none;
-    max-height: none;
     cursor: zoom-out;
+  }
+}
+
+.file-viewer-image {
+  max-height: var(--file-viewer-height, 60vh);
+
+  .zoomed > & {
+    max-width: none;
+    max-height: none;
   }
 }
 </style>

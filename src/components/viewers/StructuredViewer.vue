@@ -35,12 +35,7 @@ export default {
 <style lang="scss" scoped>
 // Both scrollbars stay visible in the modal, long lines are not wrapped like in other code boxes
 .structured-code :deep(.code-scroll) {
-  max-height: 60vh;
-}
-
-// Uses the height of the maximized dialog
-.modal-fullscreen .structured-code :deep(.code-scroll) {
-  max-height: calc(100vh - 11rem);
+  max-height: var(--file-viewer-height, 60vh);
 }
 
 // The note for truncated files after the last text

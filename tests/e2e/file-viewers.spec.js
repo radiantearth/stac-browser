@@ -177,7 +177,10 @@ test.describe('File viewers', () => {
     await expect(image).toBeVisible({ timeout: 15000 });
     const width = () => image.evaluate(img => img.getBoundingClientRect().width);
     // The point of the image in the center of the visible area, from 0 to 1
-    const center = () => image.evaluate(img => (img.parentElement.scrollLeft + img.parentElement.clientWidth / 2) / img.clientWidth);
+    const center = () => image.evaluate(img => {
+      const box = img.closest('.file-viewer-zoom');
+      return (box.scrollLeft + box.clientWidth / 2) / img.clientWidth;
+    });
     await expect.poll(width).toBeLessThan(4000);
 
     const box = await image.boundingBox();
@@ -185,10 +188,11 @@ test.describe('File viewers', () => {
     await expect.poll(width).toBe(4000);
     await expect.poll(center).toBeCloseTo(0.9, 1);
 
-    await image.click();
+    // A button that keeps the alternative text of the image, the keyboard zooms into the center
+    const zoomOut = modal.getByRole('button', { name: 'Zoom out Data file' });
+    await zoomOut.press('Space');
     await expect.poll(width).toBeLessThan(4000);
-    // The keyboard zooms into the center
-    await image.press('Enter');
+    await modal.getByRole('button', { name: 'Zoom in Data file' }).press('Enter');
     await expect.poll(width).toBe(4000);
     await expect.poll(center).toBeCloseTo(0.5, 1);
   });

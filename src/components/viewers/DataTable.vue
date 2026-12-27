@@ -2,7 +2,7 @@
   <div class="data-table">
     <b-form-input v-model="query" type="search" size="sm" class="mb-2" :placeholder="filterLabel" :aria-label="filterLabel" />
     <p v-if="filtered && !complete" class="small text-body-secondary">{{ $t('fileViewer.table.filterLoaded') }}</p>
-    <VirtualTable :provider="shown" :label="label" :emptyText="shownEmptyText" height="var(--data-table-height, 60vh)">
+    <VirtualTable :provider="shown" :label="label" :emptyText="shownEmptyText" height="calc(var(--file-viewer-height, 60vh) - 6rem)">
       <template v-for="name in slotNames" #[name]="slotProps" :key="name">
         <slot :name="name" v-bind="slotProps || {}" />
       </template>
@@ -122,10 +122,3 @@ export default {
   }
 };
 </script>
-
-<style lang="scss" scoped>
-// Uses the height of the maximized dialog
-.modal-fullscreen .data-table {
-  --data-table-height: calc(100vh - 17rem);
-}
-</style>

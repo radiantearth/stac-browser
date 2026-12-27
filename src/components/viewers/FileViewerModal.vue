@@ -147,3 +147,14 @@ export default {
   }
 };
 </script>
+
+<style lang="scss" scoped>
+// The height for the content of the viewers, at least as high in the maximized dialog
+.file-viewer-content {
+  --file-viewer-height: 60vh;
+}
+
+.modal-fullscreen .file-viewer-content {
+  --file-viewer-height: max(60vh, calc(100vh - 11rem));
+}
+</style>
