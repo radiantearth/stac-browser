@@ -1,7 +1,7 @@
 /**
  * Showing multiple assets on the map at once.
  */
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse, delay } from 'msw';
 import { test, expect } from './fixtures.js';
 import { waitForBrowserReady, waitForMapReady } from './helpers.js';
 import StaticCatalog from '../fixtures/instances/static.js';
@@ -9,7 +9,7 @@ import StaticCatalog from '../fixtures/instances/static.js';
 const ROOT_URL = 'https://stac.example/catalog.json';
 const ITEM_URL = 'https://stac.example/item.json';
 
-async function setup(page, worker, count, otherAssets = {}) {
+async function setup(page, worker, count, otherAssets = {}, responseDelay = 0) {
   const catalog = new StaticCatalog({ url: ROOT_URL });
   const item = catalog.addItem({ url: ITEM_URL });
   item.data.assets = {};
@@ -24,7 +24,10 @@ async function setup(page, worker, count, otherAssets = {}) {
   Object.assign(item.data.assets, otherAssets);
   await catalog.createServer(worker);
   await worker.use(
-    http.get(/vector-\d+\.geojson$/, () => HttpResponse.json(item.data.geometry))
+    http.get(/vector-\d+\.geojson$/, async () => {
+      await delay(responseDelay);
+      return HttpResponse.json(item.data.geometry);
+    })
   );
   await page.goto(item.getBrowserPath());
   await waitForBrowserReady(page);
@@ -117,6 +120,17 @@ test.describe('Multiple assets', () => {
     await entry('Vector 1').getByRole('button', { name: 'Hide from map' }).click();
     await expect(titles).toHaveText(['Vector 2']);
     await expect(asset(page, 'Vector 1').locator('.badge.shown')).toBeHidden();
+  });
+
+  test('the open layer switcher lists layers that are added', async ({ page, worker }) => {
+    await setup(page, worker, 1, {}, 1000);
+    await clickAssetButton(page, 'Vector 1', 'Show on map');
+
+    // Open the layer switcher before the layer is added
+    await page.locator('.ol-layercontrol button').click();
+    const titles = page.locator('.layercontrol .title').filter({ hasText: /^Vector/ });
+    await expect(titles).toHaveText([]);
+    await expect(titles).toHaveText(['Vector 1']);
   });
 
   test('showing an asset again makes its hidden layer visible', async ({ page, worker }) => {

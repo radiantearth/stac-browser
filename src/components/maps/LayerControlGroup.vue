@@ -117,7 +117,8 @@ export default {
     }
   },
   created() {
-    this.listenerKeys = this.group.getLayers().on(['add', 'remove'], () => this.revision++);
+    // Also fires if layers are added to or removed from nested groups or change their properties (e.g. visibility)
+    this.listenerKeys = this.group.on('change', () => this.revision++);
   },
   beforeUnmount() {
     unByKey(this.listenerKeys);
