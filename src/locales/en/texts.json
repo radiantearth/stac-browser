@@ -103,6 +103,7 @@
     "default": "The requested page could not be loaded.",
     "file": {
       "invalid": "The file is damaged or invalid.",
+      "rangesUnsupported": "The server doesn't allow loading parts of the file, which is needed to show it.",
       "tooLarge": "The file is too large.",
       "unsupported": "The file is not supported."
     },

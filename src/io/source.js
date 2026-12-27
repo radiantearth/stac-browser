@@ -271,26 +271,36 @@ export class FileSource {
     return { stream, partial: true };
   }
 
+  // Some servers answer 416 for files they can't serve in parts, e.g. archives that are created on the fly
+  async rangeRequest(range, signal) {
+    let response;
+    try {
+      response = await this.request({ range, signal });
+    } catch (error) {
+      if (error?.response?.status === 416) {
+        throw new RangeNotSupportedError(error.response);
+      }
+      throw error;
+    }
+    if (response.status !== 206) {
+      throw new RangeNotSupportedError(response);
+    }
+    return response;
+  }
+
   /**
    * Returns the stream of the bytes in [start, end).
    * Throws a RangeNotSupportedError if the server sends the whole file instead.
    */
   async streamRange(start, end, signal) {
-    const response = await this.request({ range: `${start}-${end - 1}`, signal });
-    if (response.status !== 206) {
-      throw new RangeNotSupportedError(response);
-    }
-    return response.data;
+    return (await this.rangeRequest(`${start}-${end - 1}`, signal)).data;
   }
 
   /**
    * Returns the last bytes of the file and their position, which is `null` if the server doesn't expose it.
    */
   async readSuffix(length, signal) {
-    const response = await this.request({ range: `-${length}`, signal });
-    if (response.status !== 206) {
-      throw new RangeNotSupportedError(response);
-    }
+    const response = await this.rangeRequest(`-${length}`, signal);
     const match = String(getHeader(response, 'content-range') || '').match(/^bytes\s+(\d+)-(\d+)\/(\d+)$/i);
     if (match) {
       this.size = toNumber(match[3]);

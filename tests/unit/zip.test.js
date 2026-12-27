@@ -144,7 +144,23 @@ test('lists ZIP64 archives that only need ZIP64 for the number of entries if the
 });
 
 test('rejects archives if the server doesn\'t support range requests', async () => {
-  await expect(openZip(fixture('basic.zip'), { asset: {}, ranges: false })).rejects.toMatchObject({ code: 'unsupported' });
+  await expect(openZip(fixture('basic.zip'), { asset: {}, ranges: false })).rejects.toMatchObject({ code: 'rangesUnsupported' });
+});
+
+// Like archives created on the fly, e.g. by the Zipper service of the Copernicus Data Space Ecosystem
+test('rejects archives if the server answers range requests with 416', async () => {
+  const bytes = fixture('basic.zip');
+  const store = {
+    dispatch: (action, { link }) => {
+      if (link.headers?.Range) {
+        const data = new Blob([JSON.stringify({ message: 'Range requests are not supported for multi-object downloads' })]).stream();
+        throw Object.assign(new Error('Request failed with status code 416'), { isAxiosError: true, response: { status: 416, headers: new Map(), data } });
+      }
+      return { status: 200, headers: new Map(), data: new Blob([bytes]).stream() };
+    }
+  };
+  const reader = createReader(new FileSource(store, { href: 'https://stac.example/data.zip', 'file:size': bytes.length }), { limits: { maxWholeFileBytes: MB } });
+  await expect(reader.open({ signal: null })).rejects.toMatchObject({ code: 'rangesUnsupported' });
 });
 
 test('handles data prepended to the archive', async () => {

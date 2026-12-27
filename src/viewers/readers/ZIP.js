@@ -241,7 +241,7 @@ class ZipReader {
       return await this.list(this.access, signal);
     } catch (error) {
       if (error instanceof RangeNotSupportedError) {
-        throw Object.assign(new Error('The server does not support range requests'), { code: 'unsupported' });
+        throw Object.assign(new Error('The server does not support range requests'), { code: 'rangesUnsupported' });
       }
       throw error;
     }

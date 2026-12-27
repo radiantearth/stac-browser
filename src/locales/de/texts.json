@@ -103,6 +103,7 @@
     "default": "Die angeforderte Seite konnte nicht geladen werden.",
     "file": {
       "invalid": "Die Datei ist beschädigt oder ungültig.",
+      "rangesUnsupported": "Der Server erlaubt nicht, Teile der Datei zu laden, was für die Anzeige nötig ist.",
       "tooLarge": "Die Datei ist zu groß.",
       "unsupported": "Die Datei wird nicht unterstützt."
     },

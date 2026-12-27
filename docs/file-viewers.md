@@ -57,6 +57,7 @@ There is one viewer for each type of data, and format plugins that read the file
   - `ZIP`: ZIP archives (media type `application/zip` and all `application/...+zip` media types such as `application/x.shapefile+zip`).
     The list of files in the archive may be at most 2 MB.
     Only the end of the archive and the selected files are requested, so the server needs to support HTTP range requests.
+    Archives that servers create on the fly often can't be requested in parts, the viewer then says that the server doesn't support it, and the archive can still be downloaded as a whole.
     Known limitation: If neither the server nor `file:size` provides the size of the file,
     archives larger than 64 kB with data in front of them (e.g. self-extracting archives) are shown as invalid.
 
@@ -208,7 +209,7 @@ The reader factory is called as `createReader(source, { limits })` and returns a
 All readers have the method `open({ signal })` to start reading and `close()` to stop all requests and free resources.
 The `signal` is an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that is aborted when the dialog is closed.
 Readers load only what's needed for the first screen and more on request.
-Errors with the `code` `invalid` (damaged or invalid file), `tooLarge` or `unsupported` are shown with a general text.
+Errors with the `code` `invalid` (damaged or invalid file), `tooLarge`, `unsupported` or `rangesUnsupported` (the server doesn't support range requests) are shown with a general text.
 
 #### Table readers
 
@@ -297,7 +298,7 @@ The [`FileSource` class](../src/io/source.js) requests the file through STAC Bro
 - `stream(signal)`: Returns a promise for a `ReadableStream` of the whole file.
 - `streamStart(length, signal, { gunzip })`: Returns a promise for `{ stream, partial, gzip }` with the first bytes of the file. If the server doesn't support range requests, `partial` is `false` and the stream contains the whole file, so stop reading once you have enough.
 - `streamInParts(partSize, signal, { gunzip })`: Like `streamStart`, but the stream contains the whole file and the next part is only requested when it's read.
-- `streamRange(start, end, signal)`: Returns a promise for a `ReadableStream` of the bytes in the range [start, end).
+- `streamRange(start, end, signal)`: Returns a promise for a `ReadableStream` of the bytes in the range [start, end). Throws a `RangeNotSupportedError` if the server sends the whole file or answers with 416.
 - `getCharset()`: The charset from the media type or the response, if any.
 
 With `gunzip: true`, gzip-compressed files are detected by their first bytes and decompressed, `gzip` is `true` then.
