@@ -10,7 +10,8 @@ export class Loading {
 
 }
 
-export function stacRequestOptions(cx, link, download = false) {
+// ref: The asset or link that the credentials are checked for (auth:refs)
+export function stacRequestOptions(cx, link, download = false, ref = null) {
   // Convert a URL string to a Link Object
   if (typeof link === 'string') {
     link = {
@@ -23,7 +24,7 @@ export function stacRequestOptions(cx, link, download = false) {
   }
 
   // Generate URL including query strings
-  const url = cx.getters.getRequestUrl(link.href);
+  const url = cx.getters.getRequestUrl(link.href, null, false, ref);
 
   // Combine headers, downloads only add the credentials and the headers of the link to what fetch sends by default
   let headers = {};
@@ -36,9 +37,7 @@ export function stacRequestOptions(cx, link, download = false) {
       headers.Accept = link.type;
     }
   }
-  if (!cx.getters.isExternalUrl(url)) {
-    Object.assign(headers, cx.state.requestHeaders);
-  }
+  Object.assign(headers, cx.getters.getRequestHeaders(url, ref));
   if (isObject(link.headers)) {
     Object.assign(headers, link.headers);
   }
@@ -53,9 +52,9 @@ export function stacRequestOptions(cx, link, download = false) {
   };
 }
 
-export async function stacRequest(cx, link, checkPermissions = false, axiosOptions = {}, download = false) {
+export async function stacRequest(cx, link, checkPermissions = false, axiosOptions = {}, download = false, ref = null) {
   // Get options
-  const options = stacRequestOptions(cx, link, download);
+  const options = stacRequestOptions(cx, link, download, ref);
   if (axiosOptions?.adapter === 'fetch' && options.headers) {
     // The fetch adapter of axios sets a User-Agent header, which Firefox sends and which requires a CORS preflight
     options.headers['User-Agent'] = false;

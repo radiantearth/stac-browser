@@ -116,7 +116,7 @@ export class FileSource {
     let response;
     try {
       // The size is optional, so failing HEAD requests don't ask the user to log in
-      response = await this.store.dispatch('request', { link, download: true, axiosOptions, noRetry: method === 'HEAD' });
+      response = await this.store.dispatch('request', { link, ref: this.data, download: true, axiosOptions, noRetry: method === 'HEAD' });
     } catch (error) {
       if (!range || error?.response || isAbortError(error) || signal?.aborted) {
         throw error;
@@ -125,7 +125,7 @@ export class FileSource {
       // which callers handle like servers without support for ranges
       const headers = Object.assign({}, link.headers);
       delete headers.Range;
-      response = await this.store.dispatch('request', { link: Object.assign({}, link, { headers }), download: true, axiosOptions });
+      response = await this.store.dispatch('request', { link: Object.assign({}, link, { headers }), ref: this.data, download: true, axiosOptions });
     }
     const contentType = getHeader(response, 'content-type');
     if (contentType) {

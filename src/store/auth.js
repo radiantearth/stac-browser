@@ -21,6 +21,8 @@ export default function getStore(router) {
       method: () => new Auth(router),
       actions: [],
       credentials: null,
+      // Where the credentials are sent: { in: 'header' | 'query', key }
+      credentialsTarget: null,
       inProgress: false
     },
     getters: {
@@ -35,11 +37,21 @@ export default function getStore(router) {
       },
       showLogin(state, getters) {
         return !getters.isLoggedIn && state.inProgress;
+      },
+      // Assets and links with auth:refs only get the credentials if one of the referenced schemes is the one logged in with
+      canSendCredentials: (state, getters) => (ref = null) => {
+        if (AuthUtils.getRefs(ref).length === 0) {
+          return true;
+        }
+        return getters.isLoggedIn && AuthUtils.resolveAuth(ref).some(scheme => AuthUtils.matches(scheme, getters.method));
       }
     },
     mutations: {
       setCredentials(state, credentials) {
         state.credentials = credentials; // e.g. Username + Password or a Bearer Token
+      },
+      setCredentialsTarget(state, target) {
+        state.credentialsTarget = target;
       },
       setMethod(state, method) {
         state.method = () => method;
@@ -134,9 +146,11 @@ export default function getStore(router) {
         cx.commit('setCredentials', value);
         const intent = cx.getters.method.updateStore(value);
         if (intent.query) {
+          cx.commit('setCredentialsTarget', { in: 'query', key: intent.query.key });
           cx.commit('setQueryParameter', intent.query, { root: true });
         }
         else if (intent.header) {
+          cx.commit('setCredentialsTarget', { in: 'header', key: intent.header.key });
           cx.commit('setRequestHeader', intent.header, { root: true });
         }
         else if (intent.cookie) {

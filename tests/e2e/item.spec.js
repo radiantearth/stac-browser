@@ -250,6 +250,54 @@ test.describe('Item view - Assets', () => {
   });
 });
 
+test.describe('Item view - Authentication and storage schemes', () => {
+  test('assets list their schemes with the details in popovers', async ({ page, worker }) => {
+    const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
+    const item = catalog.addItem({ url: 'https://stac.example/item.json' });
+    item.setMetadata({
+      'auth:schemes': {
+        partner: { type: 'apiKey', in: 'header', name: 'X-API-Key', description: 'Ask the provider for a key.' },
+        sso: { type: 'openIdConnect', openIdConnectUrl: 'https://auth.example/.well-known/openid-configuration', title: 'Example SSO' },
+      },
+      'storage:schemes': { store: { type: 'custom-s3', title: 'Example Storage', platform: 'https://storage.example', region: 'eu-1' } },
+    });
+    item.data.assets.data['auth:refs'] = ['partner', 'sso'];
+    item.data.assets.data['storage:refs'] = ['store'];
+    await catalog.createServer(worker);
+
+    await page.goto(item.getBrowserPath());
+    await waitForBrowserReady(page);
+    // The schemes are not shown in the metadata of the item
+    await expect(page.locator('.metadata-card.ext-auth, .metadata-card.ext-storage')).toHaveCount(0);
+    await page.getByRole('button', { name: /measurements/i }).click();
+
+    const list = page.locator('.asset-schemes').filter({ visible: true });
+    // Schemes without a title are named by type and key
+    await expect(list.getByRole('button')).toHaveText(['API key - partner', 'Example SSO', 'Example Storage']);
+    // The schemes are not shown in the metadata of the asset either
+    await expect(page.locator('.asset-alternative .metadata-card.ext-storage')).toHaveCount(0);
+
+    await list.getByRole('button', { name: 'API key - partner' }).click();
+    const authPopover = page.locator('.popover').filter({ hasText: 'Ask the provider for a key.' });
+    await expect(authPopover).toBeVisible();
+    await expect(authPopover).toContainText('HTTP header');
+    await expect(authPopover).toContainText('X-API-Key');
+    await page.keyboard.press('Escape');
+    await expect(authPopover).toBeHidden();
+
+    // Schemes with a title show their type in the popover
+    await list.getByRole('button', { name: 'Example SSO' }).click();
+    const ssoPopover = page.locator('.popover').filter({ hasText: 'auth.example' });
+    await expect(ssoPopover).toBeVisible();
+    await expect(ssoPopover).toContainText('OpenID Connect');
+
+    await list.getByRole('button', { name: 'Example Storage' }).click();
+    const storagePopover = page.locator('.popover').filter({ hasText: 'eu-1' });
+    await expect(storagePopover).toBeVisible();
+    await expect(storagePopover).toContainText('storage.example');
+  });
+});
+
 test.describe('Item view - Alternate thumbnails', () => {
   // A minimal 1x1 PNG, served for the HTTPS alternate of an S3-only thumbnail.
   const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';

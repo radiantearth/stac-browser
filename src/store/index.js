@@ -569,12 +569,19 @@ function getStore(config, router) {
         let relativeStr = relative.toString();
         return relativeStr.startsWith('//') || relativeStr.startsWith('../');
       },
-      getRequestUrl: (state, getters) => (url, baseUrl = null, addLocalQueryParams = false) => {
+      // ref: The asset or link the URL belongs to, if any
+      getRequestUrl: (state, getters) => (url, baseUrl = null, addLocalQueryParams = false, ref = null) => {
         try {
           let absoluteUrl = toAbsolute(url, baseUrl ? baseUrl : state.url, false);
           if (!getters.isExternalUrl(absoluteUrl)) {
+            let privateQueryParameters = state.privateQueryParameters;
+            const target = state.auth.credentialsTarget;
+            if (target?.in === 'query' && !getters['auth/canSendCredentials'](ref)) {
+              privateQueryParameters = Object.assign({}, privateQueryParameters);
+              delete privateQueryParameters[target.key];
+            }
             // Check whether private params are present and add them if the URL is part of the catalog
-            addQueryIfNotExists(absoluteUrl, state.privateQueryParameters);
+            addQueryIfNotExists(absoluteUrl, privateQueryParameters);
             // Check if we need to add global request params
             addQueryIfNotExists(absoluteUrl, state.globalRequestQueryParameters);
             if (addLocalQueryParams) {
@@ -587,6 +594,18 @@ function getStore(config, router) {
           console.warn(e);
           return url;
         }
+      },
+      // ref: The asset or link the URL belongs to, if any
+      getRequestHeaders: (state, getters) => (url, ref = null) => {
+        if (getters.isExternalUrl(url)) {
+          return {};
+        }
+        const headers = Object.assign({}, state.requestHeaders);
+        const target = state.auth.credentialsTarget;
+        if (target?.in === 'header' && !getters['auth/canSendCredentials'](ref)) {
+          delete headers[target.key];
+        }
+        return headers;
       },
       // Languages for the data, most preferred first:
       // the chosen language, the languages of the browser, the UI locale, the fallback locale
@@ -994,16 +1013,16 @@ function getStore(config, router) {
       // and settles with the result of the retried request after the login.
       // If the user aborts the login or logs out, fails with the original error.
       async request(cx, args) {
-        const { link, axiosOptions, checkPermissions = false, download = false, noRetry } = (isObject(args) && args.link) ? args : { link: args };
+        const { link, axiosOptions, checkPermissions = false, download = false, noRetry, ref } = (isObject(args) && args.link) ? args : { link: args };
         try {
-          return await stacRequest(cx, link, checkPermissions, axiosOptions, download);
+          return await stacRequest(cx, link, checkPermissions, axiosOptions, download, ref);
         } catch (error) {
           if (noRetry || !cx.state.authConfig || cx.getters['auth/isLoggedIn'] || !isAuthenticationError(error)) {
             throw error;
           }
           return await new Promise((resolve, reject) => {
             cx.commit('auth/addAction', {
-              run: () => cx.dispatch('request', { link, axiosOptions, checkPermissions, download, noRetry: true }).then(resolve, reject),
+              run: () => cx.dispatch('request', { link, axiosOptions, checkPermissions, download, noRetry: true, ref }).then(resolve, reject),
               cancel: () => reject(error)
             });
             cx.dispatch('auth/requestLogin').catch(reject);
@@ -1370,14 +1389,14 @@ function getStore(config, router) {
         }
       },
       async altDownload(cx, link) {
-        let href = stacRequestOptions(cx, link).url;
+        let href = stacRequestOptions(cx, link, true, link).url;
         try {
           // Enable the loading indicator
           cx.commit('startDownload', { href });
           const StreamSaver = await loadStreamSaver(cx.state.pathPrefix);
 
           // Only the fetch adapter of axios can stream the response
-          const response = await cx.dispatch('request', { link, download: true, axiosOptions: { adapter: 'fetch', responseType: 'stream' } });
+          const response = await cx.dispatch('request', { link, ref: link, download: true, axiosOptions: { adapter: 'fetch', responseType: 'stream' } });
           // A login during the request may have added credentials to the URL, the download button looks the download up by it
           if (response.config.url !== href) {
             cx.commit('finishDownload', href);
