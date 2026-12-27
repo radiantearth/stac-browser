@@ -160,6 +160,7 @@
     "empty": "The file is empty.",
     "error": "The file can't be shown: {message}",
     "fallback": "You can still open or download the file with the button below.",
+    "imageError": "The image can't be shown.",
     "table": {
       "filterLoaded": "Only the rows loaded so far are filtered.",
       "emptySheet": "The sheet is empty.",
@@ -181,7 +182,8 @@
     "truncated": "Only the first {size} of the file are shown.",
     "truncatedEnd": "(Text truncated due to its length)",
     "truncatedOf": "Only the first {size} of {total} are shown.",
-    "view": "Show content"
+    "view": "Show content",
+    "viewImage": "Show image"
   },
   "filter": "Filter",
   "fullscreen": {

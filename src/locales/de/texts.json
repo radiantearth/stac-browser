@@ -160,6 +160,7 @@
     "empty": "Die Datei ist leer.",
     "error": "Die Datei kann nicht angezeigt werden: {message}",
     "fallback": "Du kannst die Datei trotzdem über den Button unten öffnen oder herunterladen.",
+    "imageError": "Das Bild kann nicht angezeigt werden.",
     "table": {
       "filterLoaded": "Nur die bisher geladenen Zeilen werden gefiltert.",
       "emptySheet": "Das Tabellenblatt ist leer.",
@@ -181,7 +182,8 @@
     "truncated": "Nur die ersten {size} der Datei werden angezeigt.",
     "truncatedEnd": "(Text aufgrund der Länge gekürzt)",
     "truncatedOf": "Nur die ersten {size} von {total} werden angezeigt.",
-    "view": "Inhalt anzeigen"
+    "view": "Inhalt anzeigen",
+    "viewImage": "Bild anzeigen"
   },
   "filter": "Filtern",
   "fullscreen": {
