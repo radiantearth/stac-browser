@@ -3,7 +3,8 @@
     <div ref="image" class="file-viewer-image position-relative">
       <FullscreenButton v-if="loaded" class="position-absolute" :element="() => $refs.image" />
       <AuthImage
-        class="img-fluid d-block m-auto" :src="data.getAbsoluteUrl()" :reference="data" :alt="title" :crossorigin="crossOriginMedia"
+        class="img-fluid d-block m-auto" :src="data.getAbsoluteUrl()" :alt="title" :crossorigin="crossOriginMedia"
+        :reference="data"
         @load="loaded = true; error = null" @error="loaded = false; error = $t('fileViewer.imageError')"
       />
     </div>
