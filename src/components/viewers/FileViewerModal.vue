@@ -34,11 +34,7 @@
       <div class="file-viewer-actions me-auto">
         <slot name="actions" />
       </div>
-      <b-button v-if="download" variant="primary" v-bind="download.attrs" v-on="download.on">
-        <b-icon-box-arrow-up-right v-if="download.opens" />
-        <b-icon-download v-else />
-        {{ downloadText }}
-      </b-button>
+      <HrefActions :data="data" :isAsset="Boolean(data.isAsset)" :downloadLabel="downloadLabel" inViewer />
       <b-button variant="secondary" @click="close()">{{ $t('close') }}</b-button>
     </template>
   </b-modal>
@@ -53,7 +49,8 @@ import StacFieldsMixin from '../StacFieldsMixin';
 export default {
   name: 'FileViewerModal',
   components: {
-    BModal: defineAsyncComponent(() => import('bootstrap-vue-next').then(m => m.BModal))
+    BModal: defineAsyncComponent(() => import('bootstrap-vue-next').then(m => m.BModal)),
+    HrefActions: defineAsyncComponent(() => import('../HrefActions.vue'))
   },
   mixins: [
     StacFieldsMixin({ formatFileSize })
@@ -62,6 +59,11 @@ export default {
     modelValue: {
       type: Boolean,
       default: false
+    },
+    // The asset or link, its actions are shown in the footer
+    data: {
+      type: Object,
+      required: true
     },
     title: {
       type: String,
@@ -97,11 +99,6 @@ export default {
       type: Boolean,
       default: false
     },
-    // The button to download or open the whole file: `{ text, opens, attrs, on }`, passed through by the viewer
-    download: {
-      type: Object,
-      default: null
-    },
     // Label of the download button set by the viewer, e.g. if the viewer also downloads parts of the file
     downloadLabel: {
       type: String,
@@ -115,9 +112,6 @@ export default {
     },
     formattedTotal() {
       return this.formatFileSize(this.total);
-    },
-    downloadText() {
-      return !this.download.opens && this.downloadLabel ? this.downloadLabel : this.download.text;
     },
     // The note for the end of truncated content, viewers show it with `content: var(--file-viewer-truncated)`
     contentStyle() {

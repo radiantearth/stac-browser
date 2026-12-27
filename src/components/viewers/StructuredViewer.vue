@@ -1,6 +1,7 @@
 <template>
   <FileViewerModal
-    :title="title" :loading="loading && !content" :error="error" :empty="content?.text === ''"
+    :data="data" :title="title" :loading="loading && !content" :error="error"
+    :empty="content?.text === ''"
     :truncated="truncated" :size="bytes" :total="source.size"
   >
     <CodeHighlighted v-if="content?.text" class="structured-code" :code="content.text" :languageLoader="highlight ? content.language : null" :downloadable="false" />

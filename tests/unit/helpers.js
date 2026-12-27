@@ -68,7 +68,7 @@ export async function mountViewer(component, { plugin, bytes, asset = {}, storeO
     props: { data, plugin: new plugin(data, null, plugin.name), modelValue: true },
     global: {
       mocks: { ...viewerMocks, $store: store },
-      stubs: { 'i18n-t': true, BModal: ModalStub }
+      stubs: { 'i18n-t': true, BModal: ModalStub, HrefActions: true }
     }
   });
   return { wrapper, store, source: wrapper.vm.source };

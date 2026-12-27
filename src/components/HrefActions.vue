@@ -4,13 +4,13 @@
       <b-button variant="danger" v-if="requiresAuth" tag="a" tabindex="0" :id="`popover-href-${id}-btn`" @click="handleAuthButton">
         <b-icon-lock /> {{ $t('authentication.required') }}
       </b-button>
-      <b-button v-if="canDownload && !requiresAuth && !openInViewer" variant="primary" v-bind="downloadProps" v-on="downloadEvents">
+      <b-button v-if="hasFileButton" variant="primary" v-bind="fileButton.attrs" v-on="fileButton.on">
         <b-spinner v-if="loading" small />
-        <b-icon-box-arrow-up-right v-else-if="browserCanOpenFile" />
+        <b-icon-box-arrow-up-right v-else-if="fileButton.opens" />
         <b-icon-download v-else />
-        {{ buttonText }}
+        {{ fileButtonText }}
       </b-button>
-      <b-button v-if="viewerPlugin && !requiresAuth" variant="primary" @click="openViewer">
+      <b-button v-if="viewerPlugin && !requiresAuth && !inViewer" variant="primary" @click="openViewer">
         <component :is="viewerPlugin.icon" class="me-1" />
         {{ viewerPlugin.text }}
       </b-button>
@@ -34,7 +34,7 @@
 
     <component
       :is="viewerPlugin.viewer" v-if="viewerOpened && viewerPlugin" v-model="viewerShown"
-      :data="data" :plugin="viewerPlugin" :download="viewerDownload" @hidden="viewerOpened = false"
+      :data="data" :plugin="viewerPlugin" @hidden="viewerOpened = false"
     />
 
     <b-popover
@@ -103,6 +103,16 @@ export default {
     auth: {
       type: Array,
       default: () => ([])
+    },
+    // The buttons in the dialog of a file viewer: only to open, download and copy the file, also for links
+    inViewer: {
+      type: Boolean,
+      default: false
+    },
+    // Replaces the label of the download button in the dialog of a file viewer, see docs/file-viewers.md
+    downloadLabel: {
+      type: String,
+      default: null
     }
   },
   data() {
@@ -140,7 +150,7 @@ export default {
       return size(this.requestHeaders) > 0 && !this.isExternalUrl(this.data.getAbsoluteUrl());
     },
     actions() {
-      if (this.requiresAuth || this.requiresHeaderCredentials) {
+      if (this.inViewer || this.requiresAuth || this.requiresHeaderCredentials) {
         return [];
       }
       return Object.entries(this.isAsset ? AssetActions : LinkActions)
@@ -190,11 +200,11 @@ export default {
       return this.isAsset ? this.canShow : this.isWebMapLink;
     },
     hasShowButton() {
-      return this.mapSelection && this.canShowOnMap && !this.shown;
+      return this.mapSelection && !this.inViewer && this.canShowOnMap && !this.shown;
     },
     hasHideButton() {
       // Also for selected data sources that failed to load and have no layer
-      return (this.isAsset || this.isWebMapLink)
+      return !this.inViewer && (this.isAsset || this.isWebMapLink)
         && Boolean(this.mapSelection?.isOnMap(this.data) || this.mapSelection?.isSelected(this.data));
     },
     viewerPlugin() {
@@ -210,7 +220,17 @@ export default {
     mediaType() {
       return getMediaType(this.data.type);
     },
-    viewerDownload() {
+    // In the dialog of a file viewer, the file can always be opened or downloaded
+    hasFileButton() {
+      if (this.requiresAuth) {
+        return false;
+      }
+      return this.inViewer || (this.canDownload && !this.openInViewer);
+    },
+    fileButtonText() {
+      return this.inViewer && !this.fileButton.opens && this.downloadLabel ? this.downloadLabel : this.fileButton.text;
+    },
+    fileButton() {
       if (this.canDownload) {
         return { text: this.buttonText, opens: this.browserCanOpenFile, attrs: this.downloadProps, on: this.downloadEvents };
       }
