@@ -34,7 +34,10 @@
       <div class="file-viewer-actions me-auto">
         <slot name="actions" />
       </div>
-      <HrefActions :data="data" :isAsset="Boolean(data.isAsset)" :downloadLabel="downloadLabel" inViewer />
+      <HrefActions
+        :data="data" :isAsset="Boolean(data.isAsset)" :downloadLabel="downloadLabel"
+        hideViewer hideMapButtons hideActions fileButtonsForLinks
+      />
       <b-button variant="secondary" @click="close()">{{ $t('close') }}</b-button>
     </template>
   </b-modal>

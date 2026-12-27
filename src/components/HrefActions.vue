@@ -10,7 +10,7 @@
         <b-icon-download v-else />
         {{ fileButtonText }}
       </b-button>
-      <b-button v-if="viewerPlugin && !requiresAuth && !inViewer" variant="primary" @click="openViewer">
+      <b-button v-if="hasViewerButton" variant="primary" @click="openViewer">
         <component :is="viewerPlugin.icon" class="me-1" />
         {{ viewerPlugin.text }}
       </b-button>
@@ -104,12 +104,24 @@ export default {
       type: Array,
       default: () => ([])
     },
-    // The buttons in the dialog of a file viewer: only to open, download and copy the file, also for links
-    inViewer: {
+    hideViewer: {
       type: Boolean,
       default: false
     },
-    // Replaces the label of the download button in the dialog of a file viewer, see docs/file-viewers.md
+    hideMapButtons: {
+      type: Boolean,
+      default: false
+    },
+    hideActions: {
+      type: Boolean,
+      default: false
+    },
+    // Links also get the button to open or download the file, usually their title opens them
+    fileButtonsForLinks: {
+      type: Boolean,
+      default: false
+    },
+    // Replaces the label of the button that downloads the file, e.g. in the dialog of a file viewer
     downloadLabel: {
       type: String,
       default: null
@@ -150,7 +162,7 @@ export default {
       return size(this.requestHeaders) > 0 && !this.isExternalUrl(this.data.getAbsoluteUrl());
     },
     actions() {
-      if (this.inViewer || this.requiresAuth || this.requiresHeaderCredentials) {
+      if (this.hideActions || this.requiresAuth || this.requiresHeaderCredentials) {
         return [];
       }
       return Object.entries(this.isAsset ? AssetActions : LinkActions)
@@ -200,11 +212,11 @@ export default {
       return this.isAsset ? this.canShow : this.isWebMapLink;
     },
     hasShowButton() {
-      return this.mapSelection && !this.inViewer && this.canShowOnMap && !this.shown;
+      return this.mapSelection && !this.hideMapButtons && this.canShowOnMap && !this.shown;
     },
     hasHideButton() {
       // Also for selected data sources that failed to load and have no layer
-      return !this.inViewer && (this.isAsset || this.isWebMapLink)
+      return !this.hideMapButtons && (this.isAsset || this.isWebMapLink)
         && Boolean(this.mapSelection?.isOnMap(this.data) || this.mapSelection?.isSelected(this.data));
     },
     viewerPlugin() {
@@ -220,15 +232,17 @@ export default {
     mediaType() {
       return getMediaType(this.data.type);
     },
-    // In the dialog of a file viewer, the file can always be opened or downloaded
     hasFileButton() {
-      if (this.requiresAuth) {
+      if (this.requiresAuth || this.openInViewer) {
         return false;
       }
-      return this.inViewer || (this.canDownload && !this.openInViewer);
+      return this.canDownload || (this.fileButtonsForLinks && !this.isAsset && this.isBrowserProtocol);
     },
     fileButtonText() {
-      return this.inViewer && !this.fileButton.opens && this.downloadLabel ? this.downloadLabel : this.fileButton.text;
+      return !this.fileButton.opens && this.downloadLabel ? this.downloadLabel : this.fileButton.text;
+    },
+    hasViewerButton() {
+      return Boolean(this.viewerPlugin) && !this.requiresAuth && !this.hideViewer;
     },
     fileButton() {
       if (this.canDownload) {
@@ -246,7 +260,7 @@ export default {
     },
     openInViewer() {
       // Plain text is opened through the viewer, its dialog offers to open the whole file
-      return Boolean(this.viewerPlugin) && this.browserCanOpenFile && this.mediaType === 'text/plain';
+      return this.hasViewerButton && this.browserCanOpenFile && this.mediaType === 'text/plain';
     },
     canDownload() {
       return this.isAsset && this.isBrowserProtocol && !disableDownloadTypes.includes(this.data?.type);
