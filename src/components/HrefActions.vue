@@ -4,11 +4,14 @@
       <b-button variant="danger" v-if="requiresAuth" tag="a" tabindex="0" :id="`popover-href-${id}-btn`" @click="handleAuthButton">
         <b-icon-lock /> {{ $t('authentication.required') }}
       </b-button>
-      <b-button v-if="hasFileButton" variant="primary" v-bind="fileButton.attrs" v-on="fileButton.on">
+      <b-button v-if="hasDownloadButton" variant="primary" v-bind="downloadProps" v-on="downloadEvents">
         <b-spinner v-if="loading" small />
-        <b-icon-box-arrow-up-right v-else-if="fileButton.opens" />
         <b-icon-download v-else />
-        {{ fileButtonText }}
+        {{ downloadLabel || $t('assets.download.generic') }}
+      </b-button>
+      <b-button v-if="hasOpenButton" variant="primary" :href="href" target="_blank" rel="noopener noreferrer">
+        <b-icon-box-arrow-up-right />
+        {{ $t('openInNewTab') }}
       </b-button>
       <b-button v-if="hasViewerButton" variant="primary" @click="openViewer">
         <component :is="viewerPlugin.icon" class="me-1" />
@@ -64,9 +67,21 @@ import { browserProtocols } from 'stac-js/src/http';
 import { imageMediaTypes, geojsonMediaType, svgMediaType, wozMediaTypes, zarrMediaTypes } from 'stac-js/src/mediatypes';
 import { getGeoZarrSourceOptionsFromAsset, getWebMapLinks } from 'ol-stac/util.js';
 import { getViewer } from '../plugins/viewers.js';
-import { getMediaType } from '../mediatypes.js';
+import { getMediaType, matchesMediaType } from '../mediatypes.js';
+import JSONViewer from '../viewers/JSON.js';
+import TextViewer from '../viewers/Text.js';
+import XMLViewer from '../viewers/XML.js';
 
 const disableDownloadTypes = [...zarrMediaTypes];
+// Files apart from images that browsers show instead of downloading them
+const browserDocumentTypes = [
+  'text/html',
+  'application/xhtml+xml',
+  'application/pdf',
+  ...TextViewer.mediaTypes,
+  ...JSONViewer.mediaTypes,
+  ...XMLViewer.mediaTypes
+];
 const mapTypes = imageMediaTypes.concat([geojsonMediaType]).concat(wozMediaTypes);
 
 let i = 0;
@@ -116,7 +131,7 @@ export default {
       type: Boolean,
       default: false
     },
-    // Links also get the button to open or download the file, usually their title opens them
+    // Links also get the buttons to open and download the file, usually their title opens them
     fileButtonsForLinks: {
       type: Boolean,
       default: false
@@ -232,41 +247,28 @@ export default {
     mediaType() {
       return getMediaType(this.data.type);
     },
-    hasFileButton() {
-      if (this.requiresAuth || this.openInViewer) {
-        return false;
-      }
-      return this.canDownload || (this.fileButtonsForLinks && !this.isAsset && this.isBrowserProtocol);
-    },
-    fileButtonText() {
-      return !this.fileButton.opens && this.downloadLabel ? this.downloadLabel : this.fileButton.text;
-    },
     hasViewerButton() {
       return Boolean(this.viewerPlugin) && !this.requiresAuth && !this.hideViewer;
     },
-    fileButton() {
-      if (this.canDownload) {
-        return { text: this.buttonText, opens: this.browserCanOpenFile, attrs: this.downloadProps, on: this.downloadEvents };
-      }
-      // Links that need headers or credentials can't be opened with a plain link
-      if (this.useAltDownloadMethod) {
-        const click = event => {
-          event.preventDefault();
-          this.altDownload();
-        };
-        return { text: this.$t('assets.download.generic'), opens: false, attrs: {}, on: { click } };
-      }
-      return { text: this.$t('open'), opens: true, attrs: { href: this.href, target: '_blank', rel: 'noopener noreferrer' }, on: {} };
+    canUseFile() {
+      return !this.requiresAuth && (this.isAsset || this.fileButtonsForLinks)
+        && this.isBrowserProtocol && !disableDownloadTypes.includes(this.data?.type);
     },
-    openInViewer() {
-      // Plain text is opened through the viewer, its dialog offers to open the whole file
-      return this.hasViewerButton && this.browserCanOpenFile && this.mediaType === 'text/plain';
+    // Only offered if the file is really downloaded: browsers ignore the download attribute
+    // for other origins and show the files they can display instead
+    hasDownloadButton() {
+      return this.canUseFile && (this.useAltDownloadMethod || this.isSameOrigin || !this.browserShowsFile);
     },
-    canDownload() {
-      return this.isAsset && this.isBrowserProtocol && !disableDownloadTypes.includes(this.data?.type);
+    // Files with a viewer get its button instead, the dialog of the viewer offers to open the file
+    hasOpenButton() {
+      if (!this.canUseFile || this.useAltDownloadMethod || !this.browserShowsFile || this.hasViewerButton) {
+        return false;
+      }
+      // SVG files opened from the origin of STAC Browser could run scripts with access to its storage and cookies
+      return !this.data.isType(svgMediaType) || !this.isSameOrigin;
     },
     downloadEvents() {
-      if (this.canDownload && this.useAltDownloadMethod) {
+      if (this.useAltDownloadMethod) {
         return {
           click: (event) => {
             event.preventDefault();
@@ -277,17 +279,21 @@ export default {
       return {};
     },
     downloadProps() {
-      if (this.canDownload && !this.useAltDownloadMethod) {
-        const props = {
-          href: this.href,
-          target: '_blank',
-        };
-        if (!this.browserCanOpenFile) {
-          props.download = Utils.assetFilename(this.data);
-        }
-        return props;
+      if (this.useAltDownloadMethod) {
+        return {};
       }
-      return {};
+      return {
+        href: this.href,
+        target: '_blank',
+        download: Utils.assetFilename(this.data)
+      };
+    },
+    isSameOrigin() {
+      try {
+        return new URL(this.href, window.location.href).origin === window.location.origin;
+      } catch {
+        return false;
+      }
     },
     useAltDownloadMethod() {
       if (!this.isBrowserProtocol || !window.isSecureContext) {
@@ -332,32 +338,9 @@ export default {
     from() {
       return this.protocolName(this.protocol);
     },
-    browserCanOpenFile() {
-      if (this.useAltDownloadMethod)  {
-        return false;
-      }
-      // SVG files opened in the browser can run scripts, so they are downloaded instead
-      if (this.data.isType(svgMediaType)) {
-        return false;
-      }
-      if (this.data.canBrowserDisplayImage()) {
-        return true;
-      }
-      switch(this.mediaType) {
-        case 'text/html':
-        case 'application/xhtml+xml':
-        case 'text/plain':
-        case 'application/pdf':
-          return true;
-      }
-      return false;
-    },
-    buttonText() {
-      if (this.browserCanOpenFile && this.isBrowserProtocol) {
-        return this.$t('open');
-      }
-      let where = (!this.isBrowserProtocol && this.from) ? 'withSource' : 'generic';
-      return this.$t(`assets.download.${where}`, {source: this.from});
+    // Browsers differ in what they show, so this rather includes too many types
+    browserShowsFile() {
+      return this.data.canBrowserDisplayImage() || matchesMediaType(this.mediaType, browserDocumentTypes);
     },
     copyButtonText() {
       let where = (!this.isBrowserProtocol && this.from) ? 'withSource' : 'generic';

@@ -18,8 +18,7 @@
     "currentlyShown": "Diese Datei wird derzeit angezeigt.",
     "definition": "Datensätze stellen diese Datei unter dem Schlüssel {key} bereit. Die Datei ist nicht zwangsläufig in allen Datensätzen enthalten.",
     "download": {
-      "generic": "Herunterladen",
-      "withSource": "Herunterladen von {source}"
+      "generic": "Herunterladen"
     },
     "hideFromMap": "Von Karte entfernen",
     "inItems": "Verfügbare Datei in Datensätzen | verfügbare Dateien in Datensätzen",
@@ -316,6 +315,7 @@
     "selectedLabel": "Ausgewählt"
   },
   "open": "Öffnen",
+  "openInNewTab": "In neuem Tab öffnen",
   "pagination": {
     "first": "« Anfang",
     "last": "Ende »",

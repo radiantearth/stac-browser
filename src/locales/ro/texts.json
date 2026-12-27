@@ -17,8 +17,7 @@
     },
     "currentlyShown": "Aceasta este resursa afișată în prezent.",
     "download": {
-      "generic": "Descărcare",
-      "withSource": "Descărcați de la {source}"
+      "generic": "Descărcare"
     },
     "inItems": "Resursa elementelor | Resurse pentru articole",
     "role": {

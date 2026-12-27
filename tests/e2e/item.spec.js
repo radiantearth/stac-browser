@@ -96,9 +96,9 @@ test.describe('Item view - Metadata', () => {
     await expect(page.getByText(/constellation/i)).toBeVisible();
     await expect(page.getByText(/time of data begins/i)).toBeVisible();
     
-    //expand and view metadata
+    //expand and view metadata, JSON from other servers opens in the viewer instead of being downloaded
     await page.getByRole('button', { name: /metadata/i }).click();
-    await expect(page.getByRole('button', { name: /download/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Show content' })).toBeVisible();
     
     //expand and view measurements
     await page.getByRole('button', { name: /measurements/i }).click();
@@ -123,9 +123,9 @@ test.describe('Item view - Metadata', () => {
     await expect(page.getByText(/constellation/i)).toBeVisible();
     await expect(page.getByText(/time of data begins/i)).toBeVisible();
     
-    //expand and view metadata
+    //expand and view metadata, JSON from other servers opens in the viewer instead of being downloaded
     await page.getByRole('button', { name: /metadata/i }).click();
-    await expect(page.getByRole('button', { name: /download/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Show content' })).toBeVisible();
     
     //expand and view measurements
     await page.getByRole('button', { name: /measurements/i }).click();
@@ -316,11 +316,13 @@ test.describe('Item view - Alternate thumbnails', () => {
 });
 
 test.describe('Item view - Asset actions', () => {
-  test('SVG assets are offered for download instead of being opened', async ({ page, worker }) => {
+  test('files are only offered for download if they are downloaded, SVG files of the same origin are never opened', async ({ page, worker, baseURL }) => {
     const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
     const item = catalog.addItem({ url: 'https://stac.example/item.json' });
     item.data.assets = {
+      local: { href: `${baseURL}/legend.svg`, type: 'image/svg+xml', roles: ['metadata'], title: 'Local legend' },
       legend: { href: 'https://stac.example/legend.svg', type: 'image/svg+xml', roles: ['metadata'], title: 'Legend' },
+      report: { href: 'https://stac.example/report.pdf', type: 'application/pdf', roles: ['metadata'], title: 'Report' },
       chart: { href: 'https://stac.example/chart.png', type: 'image/png', roles: ['metadata'], title: 'Chart' }
     };
     await catalog.createServer(worker);
@@ -329,21 +331,36 @@ test.describe('Item view - Asset actions', () => {
     await waitForBrowserReady(page);
 
     const expandAsset = async (title) => {
-      const asset = page.locator('.asset', { hasText: title });
-      await asset.getByRole('button', { name: title }).click();
-      return asset;
+      const asset = page.locator('.asset').filter({ has: page.locator('.accordion-button .title', { hasText: new RegExp(`^${title}$`) }) });
+      await asset.locator('.accordion-button').click();
+      return asset.locator('.actions');
     };
+    const download = { name: /download/i };
+    const open = { name: /open in new tab/i };
 
-    // SVG files opened in the browser can run scripts
+    // SVG files opened from the origin of STAC Browser could run scripts with access to its storage
+    const local = await expandAsset('Local legend');
+    await expect(local.getByRole('button', download)).toHaveAttribute('download');
+    await expect(local.getByRole('button', open)).toHaveCount(0);
+
+    // Browsers ignore the download attribute for files of other origins and show them instead,
+    // SVG files of other origins can be opened
     const legend = await expandAsset('Legend');
-    const download = legend.getByRole('button', { name: /download/i });
-    await expect(download).toBeVisible();
-    await expect(download).toHaveAttribute('download');
-    await expect(legend.getByRole('button', { name: /^open$/i })).toHaveCount(0);
+    await expect(legend.getByRole('button', download)).toHaveCount(0);
+    await legend.getByRole('button', { name: 'Show image' }).click();
+    const footer = page.getByRole('dialog').locator('.modal-footer');
+    await expect(footer.getByRole('button', open)).toBeVisible();
+    await expect(footer.getByRole('button', download)).toHaveCount(0);
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).last().click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    const report = await expandAsset('Report');
+    await expect(report.getByRole('button', open)).toBeVisible();
+    await expect(report.getByRole('button', download)).toHaveCount(0);
 
-    // Other images that browsers can show are still opened
+    // Files with a viewer get its button instead, the viewer offers to open them
     const chart = await expandAsset('Chart');
-    await expect(chart.getByRole('button', { name: /^open$/i })).toBeVisible();
+    await expect(chart.getByRole('button', { name: 'Show image' })).toBeVisible();
+    await expect(chart.getByRole('button', open)).toHaveCount(0);
   });
 
   test('Show on map scrolls the map into view below the sticky header', async ({ page, worker }) => {

@@ -18,8 +18,7 @@
     "currentlyShown": "Questa è la risorsa attualmente visualizzata",
     "definition": "Gli elementi forniscono questa risorsa con la chiave {key}. La risorsa potrebbe non essere presente in tutti gli elementi.",
     "download": {
-      "generic": "Download",
-      "withSource": "Download di {source}"
+      "generic": "Download"
     },
     "inItems": "Risorsa negli Elementi | Risorse negli Elementi",
     "role": {

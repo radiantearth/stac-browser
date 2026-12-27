@@ -17,8 +17,7 @@
     },
     "currentlyShown": "Este é o recurso que está sendo exibido.",
     "download": {
-      "generic": "Download",
-      "withSource": "Download de {source}"
+      "generic": "Download"
     },
     "hideFromMap": "Ocultar do mapa",
     "inItems": "Recurso em Itens | Recursos em Itens",

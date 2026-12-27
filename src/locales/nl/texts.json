@@ -18,8 +18,7 @@
     "currentlyShown": "Deze asset wordt nu weergegeven.",
     "definition": "Items bieden deze asset aan onder de sleutel {key}. Mogelijk bevatten niet alle items deze asset.",
     "download": {
-      "generic": "Downloaden",
-      "withSource": "Downloaden van {source}"
+      "generic": "Downloaden"
     },
     "hideFromMap": "Verbergen op kaart",
     "inItems": "Asset in items | Assets in items",

@@ -17,8 +17,7 @@
     },
     "currentlyShown": "Denna resurs visas för närvarande.",
     "download": {
-      "generic": "Ladda ner",
-      "withSource": "Ladda ner från {source}"
+      "generic": "Ladda ner"
     },
     "inItems": "Fil i underobjekt | Filer i underobjekt",
     "role": {
