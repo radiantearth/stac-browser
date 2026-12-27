@@ -236,12 +236,10 @@
     "draftRestored": "Sono state ripristinate modifiche non salvate da una sessione precedente.",
     "edit": "Modifica",
     "leave": "Abbandona",
-    "stay": "",
     "save": "Salvare",
     "noUndo": "Questa azione non può essere annullata.",
     "unsavedChanges": "Ci sono modifiche non salvate.",
     "confirmLeavePage": "Vuoi davvero uscire da questa pagina?",
-    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "Modifiche non salvate",
     "validate": "Convalida"
   },

@@ -236,12 +236,10 @@
     "draftRestored": "Les modifications non enregistrées d'une session précédente ont été restaurées.",
     "edit": "Modifier",
     "leave": "Quitter",
-    "stay": "",
     "save": "Sauvegarder",
     "noUndo": "Cette action ne peut être annulée.",
     "unsavedChanges": "Vous avez des modifications non enregistrées.",
     "confirmLeavePage": "Voulez-vous vraiment quitter cette page ?",
-    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "Modifications non enregistrées",
     "validate": "Valider"
   },
