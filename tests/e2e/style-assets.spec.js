@@ -169,6 +169,29 @@ test.describe('Style assets', () => {
     await expectLayers(page, ['Second', 'Vector, style: Alternative style']);
   });
 
+  test('moving data passes the next layer, not its own style', async ({ page, worker }) => {
+    await setup(page, worker, { assets: { ...DEFAULT_ASSETS, second: geojsonAsset('Second') } });
+    await clickAssetButton(page, 'Vector', 'Show on map');
+    await clickAssetButton(page, 'Alternative style', 'Show on map');
+    await clickAssetButton(page, 'Second', 'Show on map');
+    await expect(shownBadge(page, 'Second')).toBeVisible();
+    await expectLayers(page, ['Second', 'Vector, style: Alternative style']);
+
+    await withLayerControl(page, control => control.locator('li', { hasText: 'Vector' }).last().getByRole('button', { name: 'Move up' }).click());
+    await expectLayers(page, ['Vector, style: Alternative style', 'Second']);
+  });
+
+  test('a selected style that failed to load can be hidden', async ({ page, worker }) => {
+    await setup(page, worker, { assets: { ...DEFAULT_ASSETS, 'style-broken': styleAsset('broken', 'Broken style') } });
+    await worker.use(http.get(/\/broken\.json$/, () => new HttpResponse(null, { status: 404 })));
+    await clickAssetButton(page, 'Broken style', 'Show on map');
+
+    await clickAssetButton(page, 'Broken style', 'Hide from map');
+    const panel = await openAsset(page, 'Broken style');
+    await expect(panel.getByRole('button', { name: 'Show on map' })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Hide from map' })).toBeHidden();
+  });
+
   test('styles don\'t count against the layer limit', async ({ page, worker }) => {
     const assets = { ...DEFAULT_ASSETS };
     for (let i = 1; i < MAX_SHOWN_ON_MAP; i++) {

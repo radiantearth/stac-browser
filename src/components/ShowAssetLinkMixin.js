@@ -185,13 +185,21 @@ export default {
     },
     moveAsset(asset, offset) {
       const selection = this.getSelection();
+      const isSelected = ref => selection.some(selected => this.isReferenceEqual(selected, ref));
       let from = selection.findIndex(ref => this.isReferenceEqual(ref, asset));
       if (from < 0) {
-        // Data that is only shown for a selected style is ordered by the style
+        // Data that is only shown for a selected style is positioned by the style.
+        // The data of one style can't be reordered among itself (known limitation).
         const style = this.styledOnMap.find(({data}) => this.isReferenceEqual(data, asset))?.style;
         from = style ? selection.findIndex(ref => this.isReferenceEqual(ref, style)) : -1;
       }
-      const to = from + offset;
+      // Styles only have a position of their own for data that isn't selected
+      const isLayer = ref => !isStyle(ref)
+        || this.styledOnMap.some(({data, style}) => this.isReferenceEqual(style, ref) && !isSelected(data));
+      let to = from + offset;
+      while (to >= 0 && to < selection.length && !isLayer(selection[to])) {
+        to += offset;
+      }
       if (from < 0 || to < 0 || to >= selection.length) {
         return;
       }

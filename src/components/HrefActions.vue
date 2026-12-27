@@ -232,6 +232,8 @@ export default {
       return this.isAsset ? this.canShow : this.isWebMapLink;
     },
     hasShowButton() {
+      // A style that is applied by default to some of its data can't be selected for its other data,
+      // as the data that a style references isn't known here (known limitation)
       return this.mapSelection && !this.hideMapButtons && this.canShowOnMap && !this.shown;
     },
     hasHideButton() {
@@ -239,8 +241,10 @@ export default {
         return false;
       }
       if (this.isAsset && this.data.type === mapboxStyleMediaType) {
-        // Hiding a style that isn't applied (e.g. replaced by another one) or the default style doesn't change the map
-        return Boolean(this.mapSelection?.isOnMap(this.data) && !this.mapSelection.isDefaultStyle(this.data));
+        // Selected styles can be removed also while loading, after errors or if their layer is hidden.
+        // Hiding the default style wouldn't change the map, as it's applied anyway.
+        const shownOrSelected = this.mapSelection?.isOnMap(this.data) || this.mapSelection?.isSelected(this.data);
+        return Boolean(shownOrSelected && !this.mapSelection.isDefaultStyle(this.data));
       }
       // Also for selected data sources that failed to load and have no layer
       return (this.isAsset || this.isWebMapLink)
