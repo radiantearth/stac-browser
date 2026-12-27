@@ -1,5 +1,5 @@
 <template>
-  <FileViewerModal :title="title" :loading="loading" :error="error" :downloadLabel="$t('fileViewer.downloadWhole')">
+  <FileViewerModal :data="data" :title="title" :loading="loading" :error="error" :downloadLabel="$t('fileViewer.downloadWhole')">
     <template v-if="entries">
       <p class="small text-body-secondary">
         <i18n-t keypath="fileViewer.archive.summary" scope="global" :plural="fileCount">
