@@ -261,7 +261,7 @@ test.describe('File viewers', () => {
     await page.locator('.previews .thumbnail-button').first().click();
     const modal = page.getByRole('dialog');
     await expect(modal.getByRole('img', { name: 'Thumbnail' })).toBeVisible({ timeout: 15000 });
-    await expect(modal.locator('.file-viewer-image button', fullscreen)).toBeVisible();
+    await expect(modal.getByRole('button', { name: 'Maximize' })).toBeVisible();
     // The actions of the file, without the viewer and map buttons
     const footer = modal.locator('.modal-footer');
     await expect(footer.locator(`a[href="${href}"]`)).toContainText('Open');

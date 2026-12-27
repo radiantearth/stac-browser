@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - Removed `showThumbnailsAsAssets` config option, thumbnails are always shown in the list of assets and get a "Show on map" button instead of "Show thumbnail"
-- Removed the fullscreen mode of the thumbnails tab, the image viewer offers it for each image instead
+- Removed the fullscreen mode of the thumbnails tab, the dialog of the image viewer can be maximized instead
 
 ### Fixed
 
