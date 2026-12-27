@@ -1,7 +1,7 @@
 # File Viewers <!-- omit in toc -->
 
 STAC Browser can show the content of some files directly in STAC Browser, which we call "file viewers".
-Assets and links with a supported media type get a `Show content` button, which opens the file in a dialog.
+Assets and links with a supported media type get a `Show content` button (`Show image` for images), which opens the file in a dialog.
 
 - [User Guide](#user-guide)
   - [Viewers and formats](#viewers-and-formats)
@@ -34,6 +34,11 @@ There is one viewer for each type of data, and format plugins that read the file
   - `XLSX`: Excel spreadsheets (media type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), one sheet at a time.
     Formulas are not evaluated, the values stored in the file are shown. At most 500 columns per sheet are shown.
     The whole file needs to be loaded, so only files up to 2 MB with at most 20 MB of uncompressed content and 1 million cells are supported.
+- **Image**: Shows images as the browser does, without size limit.
+  - `Image`: GIF, JPEG, APNG, PNG, WebP, AVIF and SVG images (media types `image/gif`, `image/jpeg`, `image/apng`, `image/png`, `image/webp`, `image/avif`, `image/svg+xml`).
+    The image is loaded like a thumbnail, so it also works if the server doesn't support CORS.
+    Scripts in SVG images don't run. Images that need the headers of the asset or link (`headers`) are not supported.
+    The image can be shown in fullscreen mode.
 - **Structured**: Shows structured data indented and highlighted, at most 2 MB, highlighted up to 512 kB.
   Files that would get longer than 8 million characters when indented (e.g. deeply nested files) are shown as they are.
   - `JSON`: JSON files (media type `application/json` and all media types that end with `+json`, e.g. `application/geo+json`).
@@ -94,6 +99,7 @@ It is added to the [`viewers.config.js`](../viewers.config.js) file and implemen
   They are compared with the media type of the file in lowercase and without parameters such as `charset`.
 - `reader() : Promise`: Returns a promise for the reader factory, usually a module with the factory as default export: `return import('./myReader.js');`.
   The reader is only loaded once a file is opened.
+  Viewers that load the file themselves (e.g. the image viewer) don't need a reader.
 
 Optionally, it can override:
 

@@ -21,6 +21,16 @@ test('chooses plugins by media type', () => {
   expect(pluginFor('application/json')).toBe('JSON');
   expect(pluginFor('application/geo+json')).toBe('JSON');
   expect(pluginFor('application/schema+json')).toBe('JSON');
+  expect(pluginFor('image/png')).toBe('Image');
+  expect(pluginFor('Image/JPEG')).toBe('Image');
+  // Before the XML plugin, which also matches +xml
+  expect(pluginFor('image/svg+xml')).toBe('Image');
+  expect(pluginFor('image/tiff; application=geotiff')).toBe(null);
+});
+
+test('doesn\'t show images that need the headers of the asset', () => {
+  expect(pluginFor('image/png', { data: { headers: { 'X-Key': 'abc' } } })).toBe(null);
+  expect(pluginFor('image/png', { data: { headers: {} } })).toBe('Image');
 });
 
 test('ignores invalid media types', () => {
@@ -29,10 +39,13 @@ test('ignores invalid media types', () => {
 });
 
 test('every plugin has a viewer and a reader', () => {
-  for (const Plugin of Object.values(plugins)) {
+  for (const [id, Plugin] of Object.entries(plugins)) {
     expect(Plugin.prototype).toBeInstanceOf(ViewerPlugin);
     expect(typeof Plugin.viewer).toBe('object');
-    expect(Plugin.prototype.reader).not.toBe(ViewerPlugin.prototype.reader);
+    // The image viewer loads the file with an image element
+    if (id !== 'Image') {
+      expect(Plugin.prototype.reader).not.toBe(ViewerPlugin.prototype.reader);
+    }
   }
 });
 

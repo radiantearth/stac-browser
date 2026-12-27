@@ -10,8 +10,10 @@ import StaticCatalog from '../fixtures/instances/static.js';
 const ROOT_URL = 'https://stac.example/catalog.json';
 const ITEM_URL = 'https://stac.example/item.json';
 const XLSX = new Uint8Array(readFileSync(new URL('../fixtures/files/basic.xlsx', import.meta.url)));
+// 1×1 pixel PNG
+const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
 
-async function openViewer(page, worker, asset, handler) {
+async function openViewer(page, worker, asset, handler, button = 'Show content') {
   await configureBrowser(page, { catalogUrl: ROOT_URL });
   const catalog = new StaticCatalog({ url: ROOT_URL });
   const item = catalog.addItem({ url: ITEM_URL });
@@ -21,7 +23,7 @@ async function openViewer(page, worker, asset, handler) {
   await page.goto('/item.json');
   await waitForBrowserReady(page);
   await page.getByRole('button', { name: /data file/i }).click();
-  await page.getByRole('button', { name: 'Show content' }).click();
+  await page.getByRole('button', { name: button }).click();
   const modal = page.getByRole('dialog');
   await expect(modal).toBeVisible();
   return modal;
@@ -128,6 +130,25 @@ test.describe('File viewers', () => {
 
     await expect(modal.getByRole('heading', { name: 'Title' })).toBeVisible({ timeout: 15000 });
     await expect(modal.getByRole('link', { name: 'Other' })).toBeVisible();
+  });
+
+  test('shows images', async ({ page, worker }) => {
+    const href = 'https://stac.example/preview.png';
+    const modal = await openViewer(page, worker, { href, type: 'image/png' }, serveFile(href, PNG, { headers: { 'Content-Type': 'image/png' } }).handler, 'Show image');
+
+    const image = modal.getByRole('img', { name: 'Data file' });
+    await expect(image).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBe(1);
+    await expect(modal.locator('.spinner-border')).toHaveCount(0);
+    await expect(modal.locator('.file-viewer-image button', { hasText: /⛶|fullscreen/i })).toBeVisible();
+  });
+
+  test('shows an error if the image can\'t be loaded', async ({ page, worker }) => {
+    const href = 'https://stac.example/missing.png';
+    const modal = await openViewer(page, worker, { href, type: 'image/png' }, http.all(href, () => new HttpResponse('Not found', { status: 404 })), 'Show image');
+
+    await expect(modal.getByRole('alert')).toContainText('The image can\'t be shown.', { timeout: 15000 });
+    await expect(modal.locator('.spinner-border')).toHaveCount(0);
   });
 
   test('shows JSON files formatted', async ({ page, worker }) => {

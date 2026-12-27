@@ -1,4 +1,5 @@
 import CSV from './src/viewers/CSV.js';
+import Image from './src/viewers/Image.js';
 import JSON from './src/viewers/JSON.js';
 import Markdown from './src/viewers/Markdown.js';
 import Text from './src/viewers/Text.js';
@@ -11,6 +12,7 @@ import XML from './src/viewers/XML.js';
  */
 export default {
   CSV,
+  Image,
   JSON,
   Markdown,
   Text,
