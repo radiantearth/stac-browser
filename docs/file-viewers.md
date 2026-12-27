@@ -2,6 +2,7 @@
 
 STAC Browser can show the content of some files directly in STAC Browser, which we call "file viewers".
 Assets and links with a supported media type get a `Show content` button (`Show image` for images), which opens the file in a dialog.
+The dialog can be shown in fullscreen mode.
 
 - [User Guide](#user-guide)
   - [Viewers and formats](#viewers-and-formats)
@@ -37,9 +38,9 @@ There is one viewer for each type of data, and format plugins that read the file
     The whole file needs to be loaded, so only files up to 2 MB with at most 20 MB of uncompressed content and 1 million cells are supported.
 - **Image**: Shows images as the browser does, without size limit.
   - `Image`: GIF, JPEG, APNG, PNG, WebP, AVIF and SVG images (media types `image/gif`, `image/jpeg`, `image/apng`, `image/png`, `image/webp`, `image/avif`, `image/svg+xml`).
+    The image is fitted into the dialog, a click shows it in its natural size.
     The image is loaded like a thumbnail, so it also works if the server doesn't support CORS.
     Scripts in SVG images don't run. Images that need the headers of the asset or link (`headers`) are not supported.
-    The image can be shown in fullscreen mode.
     Thumbnails in the thumbnails tab always open in the image viewer, also if the `Image` plugin is disabled.
 - **Structured**: Shows structured data indented and highlighted, at most 2 MB, highlighted up to 512 kB.
   Files that would get longer than 8 million characters when indented (e.g. deeply nested files) are shown as they are.

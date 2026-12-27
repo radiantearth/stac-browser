@@ -165,7 +165,48 @@ test.describe('File viewers', () => {
     await expect(image).toBeVisible({ timeout: 15000 });
     await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBe(1);
     await expect(modal.locator('.spinner-border')).toHaveCount(0);
-    await expect(modal.locator('.file-viewer-image button', { hasText: /⛶|fullscreen/i })).toBeVisible();
+  });
+
+  test('images can be shown in their natural size', async ({ page, worker }) => {
+    const href = 'https://stac.example/wide.svg';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="100"><rect width="4000" height="100" fill="teal"/></svg>';
+    const file = serveFile(href, new TextEncoder().encode(svg), { headers: { 'Content-Type': 'image/svg+xml' } });
+    const modal = await openViewer(page, worker, { href, type: 'image/svg+xml' }, file.handler, 'Show image');
+
+    const image = modal.getByRole('img', { name: 'Data file' });
+    await expect(image).toBeVisible({ timeout: 15000 });
+    const width = () => image.evaluate(img => img.getBoundingClientRect().width);
+    // The point of the image in the center of the visible area, from 0 to 1
+    const center = () => image.evaluate(img => {
+      const box = img.closest('.file-viewer-zoom');
+      return (box.scrollLeft + box.clientWidth / 2) / img.clientWidth;
+    });
+    await expect.poll(width).toBeLessThan(4000);
+
+    const box = await image.boundingBox();
+    await image.click({ position: { x: box.width * 0.9, y: box.height / 2 } });
+    await expect.poll(width).toBe(4000);
+    await expect.poll(center).toBeCloseTo(0.9, 1);
+
+    // A button that keeps the alternative text of the image, the keyboard zooms into the center
+    const zoomOut = modal.getByRole('button', { name: 'Zoom out Data file' });
+    await zoomOut.press('Space');
+    await expect.poll(width).toBeLessThan(4000);
+    await modal.getByRole('button', { name: 'Zoom in Data file' }).press('Enter');
+    await expect.poll(width).toBe(4000);
+    await expect.poll(center).toBeCloseTo(0.5, 1);
+  });
+
+  test('the dialog can be shown in fullscreen mode', async ({ page, worker }) => {
+    const href = 'https://stac.example/notes.txt';
+    const modal = await openViewer(page, worker, { href, type: 'text/plain' }, serveFile(href, new TextEncoder().encode('Hello')).handler);
+    const dialog = page.locator('.file-viewer-modal .modal-dialog');
+
+    await expect(dialog).not.toHaveClass(/modal-fullscreen/);
+    await modal.getByRole('button', { name: 'Open in fullscreen mode' }).click();
+    await expect(dialog).toHaveClass(/modal-fullscreen/);
+    await modal.getByRole('button', { name: 'Exit fullscreen mode' }).click();
+    await expect(dialog).not.toHaveClass(/modal-fullscreen/);
   });
 
   test('shows an error if the image can\'t be loaded', async ({ page, worker }) => {
@@ -174,6 +215,8 @@ test.describe('File viewers', () => {
 
     await expect(modal.getByRole('alert')).toContainText('The image can\'t be shown.', { timeout: 15000 });
     await expect(modal.locator('.spinner-border')).toHaveCount(0);
+    // Without an image there's nothing to zoom
+    await expect(modal.locator('.file-viewer-zoom-button')).toBeDisabled();
   });
 
   test('thumbnails are listed as assets with the image viewer, graphics can\'t be shown on the map', async ({ page, worker }) => {
@@ -234,7 +277,7 @@ test.describe('File viewers', () => {
     await page.locator('.previews .thumbnail-button').first().click();
     const modal = page.getByRole('dialog');
     await expect(modal.getByRole('img', { name: 'Thumbnail' })).toBeVisible({ timeout: 15000 });
-    await expect(modal.locator('.file-viewer-image button', fullscreen)).toBeVisible();
+    await expect(modal.getByRole('button', { name: 'Open in fullscreen mode' })).toBeVisible();
     // The actions of the file, without the viewer and map buttons
     const footer = modal.locator('.modal-footer');
     await expect(footer.locator(`a[href="${href}"]`)).toContainText('Open');
