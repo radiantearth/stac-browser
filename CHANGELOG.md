@@ -10,26 +10,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Support for an additional language: Dutch
-- File viewers for assets and links: ZIP archives (list and download contained files), CSV/TSV and Excel (XLSX) as table, JSON, XML, Markdown, plain text and images, configurable in `viewers.config.js`
+- File viewers: A new pluggable interface (`ViewerPlugin`) to show the content of assets and links in a dialog, configurable via `viewers.config.js`, see the [file viewer docs](docs/file-viewers.md). Ships with:
+  - Table viewer for CSV/TSV and Excel (XLSX)
+  - Structured viewer for JSON and XML
+  - Text viewer for Markdown and plain text
+  - Image viewer
+  - Archive viewer for ZIP archives, which lists the contained files and allows to download them individually or bundled as a new archive
 - Map styles: Mapbox/MapLibre GL style assets (`application/vnd.mapbox.style+json`) are applied to the PMTiles and TileJSON links and GeoJSON assets on the map that they reference
 
 ### Changed
 
-- Data that is available in several languages is shown in the first of the browser's languages that it supports, e.g. in English for a browser set to German and English if there's no German version; a language chosen in the language chooser always comes first
-- The language chooser shows both languages if the data is available in several languages and shown in a different language than the user interface, e.g. "English + Nederlands"
+- Languages:
+  - Data in several languages is shown in the first browser language that it supports, e.g. in English for a browser set to German and English if there's no German version, unless a language is chosen in the language chooser
+  - The language chooser shows both languages if the data is available in several languages and shown in a different language than the user interface, e.g. "English + Nederlands"
+- Buttons for files:
+  - Assets only get a "Download" button if the file is actually downloaded (on the same server as STAC Browser, not viewable in browsers or with headers), files that a viewer can show get its button, other files an "Open in new tab" button instead of "Open" or "Download"
+  - SVG files from other servers open in a new tab instead of being downloaded
+- Thumbnails:
+  - A click on a thumbnail in the thumbnails tab shows it in the image viewer instead of opening or downloading it
+  - The "Shown" badge of assets only refers to the map, not to the thumbnails
+- Login form:
+  - It's a dialog like the others with a gray cancel button and can also be closed with the X, Escape or a click outside of it
+  - Closing it with entered values through Escape or a click outside asks to confirm with the buttons "Leave" and "Stay"
+- Leaving the editor with unsaved changes asks to confirm with the buttons "Leave" and "Stay" instead of "Leave page" and "Cancel"
+- Graphics (role `graphic`) can't be shown on the map
 - Short, readable names for more file formats, e.g. Office and OpenDocument files, TSV, Mapbox styles, SLD, Icechunk, HDF, TAR archives and 3D models
-- The CommonMark library is only included once, which reduces the initial download by about 33 KiB (gzip)
 - Links in descriptions open in a new tab, except links within the page
 - Notices and error messages appear right away instead of fading in
-- Assets only get a "Download" button if the file is actually downloaded: if it's on the same server as STAC Browser, if browsers can't show it or if it needs headers; other files get an "Open in new tab" button instead of "Open"
-- Files that can be shown in a viewer get its button instead of "Open in new tab", the dialog offers to download the file or to open it in a new tab
-- SVG files from other servers are opened in a new tab, SVG files from the same server as STAC Browser are still downloaded
-- A click on a thumbnail in the thumbnails tab shows it in a dialog instead of opening or downloading it
-- The "Shown" badge of assets only refers to the map, not to the thumbnails
-- Graphics (role `graphic`) can't be shown on the map
-- The login form is a dialog like the other dialogs with a gray cancel button, which can also be closed with the X, Escape or a click outside of it
-- Leaving the editor with unsaved changes, or the login form with entered values through Escape or a click outside, asks to confirm with the buttons "Leave" and "Stay"
+- The CommonMark library is only included once, which reduces the initial download by about 33 KiB (gzip)
 - `getMapSourceOptions` receives tile URL templates without the configured query parameters, which are added to each tile URL instead
+- Updated dependencies and translations
 
 ### Removed
 
@@ -38,24 +48,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Downloads:
+  - A request body (e.g. `POST`) is sent as JSON instead of `[object Object]`
+  - Failures show the error message of the server instead of a network error
+  - With custom headers, header credentials or a request method other than `GET`, the media type of the asset and the preferred languages aren't sent as headers anymore
+- Filtered or paged items of a Collection:
+  - A loading indicator is shown while they are loaded
+  - Items without `self` link get URLs below the Collection instead of the root of the server
+- Languages:
+  - Catalogs that are available in several languages open in the language of the user interface also after selecting them on the start page or switching from another catalog
+  - A stored language that is only available for the data is restored when STAC Browser is opened again
+- Layout:
+  - Descenders of page, asset and provider titles are not cut off anymore
+  - Long words and wide images in descriptions don't overflow anymore
+  - The buttons of assets wrap into several rows instead of overflowing if there isn't enough space
+  - Scrolling to the map or to lists keeps them clear of the shadow of the header and scrolls to the top of the page instead of a few pixels below it
+- Map:
+  - The layer switcher lists layers that are added to the map while it's open
+  - Relative URLs in web map links (e.g. PMTiles and XYZ) are resolved against the STAC entity instead of the page
 - Links to sortables are not listed as additional resources anymore
-- Downloads with a request body (e.g. `POST`) send the body as JSON instead of `[object Object]`
-- Failed downloads show the error message of the server instead of a network error
-- Downloads with custom headers, header credentials or a request method other than `GET` don't send the media type of the asset and the preferred languages as headers anymore
 - Error messages show the description of STAC API errors instead of the HTTP status code, e.g. when filtering items failed
-- Items of a Collection show a loading indicator while they are filtered or paged
-- Long words and wide images in descriptions don't overflow anymore
 - Files with parameters in the media type, e.g. `text/plain; charset=utf-8`, can be opened in the browser like files without parameters
-- Items without `self` link in filtered or paged lists of a Collection get URLs below the Collection instead of the root of the server
-- Descenders of page titles are not cut off anymore
-- Catalogs that are available in several languages open in the language of the user interface also after selecting them on the start page or switching from another catalog
 - Menu entries of the language chooser and the favorites export don't show the tooltip of their button anymore
-- A stored language that is only available for the data is restored when STAC Browser is opened again
-- Scrolling to the map or to lists keeps them clear of the shadow of the header and scrolls to the top of the page instead of a few pixels below it
 - The login form shows the `description` of the `authConfig` option again
-- The buttons of assets wrap into several rows instead of overflowing if there isn't enough space
-- Descenders of asset and provider titles are not cut off anymore
-- The layer switcher lists layers that are added to the map while it's open
 
 ## [5.2.2] - 2026-12-15
 
