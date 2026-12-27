@@ -165,7 +165,7 @@ More information about how to add or implement actions can be found in the **[Ac
 
 ### File Viewers
 
-STAC Browser can show the content of some files directly in STAC Browser, e.g. CSV, XML or Markdown files, which we call "file viewers".
+STAC Browser can show the content of some files directly in STAC Browser, e.g. ZIP archives, CSV, XML or Markdown files, which we call "file viewers".
 
 More information about how to add, disable or implement file viewers can be found in the **[File Viewers documentation](docs/file-viewers.md)**.
 
