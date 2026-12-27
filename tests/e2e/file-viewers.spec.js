@@ -193,15 +193,15 @@ test.describe('File viewers', () => {
     await expect.poll(center).toBeCloseTo(0.5, 1);
   });
 
-  test('the dialog can be maximized', async ({ page, worker }) => {
+  test('the dialog can be shown in fullscreen mode', async ({ page, worker }) => {
     const href = 'https://stac.example/notes.txt';
     const modal = await openViewer(page, worker, { href, type: 'text/plain' }, serveFile(href, new TextEncoder().encode('Hello')).handler);
     const dialog = page.locator('.file-viewer-modal .modal-dialog');
 
     await expect(dialog).not.toHaveClass(/modal-fullscreen/);
-    await modal.getByRole('button', { name: 'Maximize' }).click();
+    await modal.getByRole('button', { name: 'Open in fullscreen mode' }).click();
     await expect(dialog).toHaveClass(/modal-fullscreen/);
-    await modal.getByRole('button', { name: 'Restore' }).click();
+    await modal.getByRole('button', { name: 'Exit fullscreen mode' }).click();
     await expect(dialog).not.toHaveClass(/modal-fullscreen/);
   });
 
@@ -271,7 +271,7 @@ test.describe('File viewers', () => {
     await page.locator('.previews .thumbnail-button').first().click();
     const modal = page.getByRole('dialog');
     await expect(modal.getByRole('img', { name: 'Thumbnail' })).toBeVisible({ timeout: 15000 });
-    await expect(modal.getByRole('button', { name: 'Maximize' })).toBeVisible();
+    await expect(modal.getByRole('button', { name: 'Open in fullscreen mode' })).toBeVisible();
     // The actions of the file, without the viewer and map buttons
     const footer = modal.locator('.modal-footer');
     await expect(footer.locator(`a[href="${href}"]`)).toContainText('Open');

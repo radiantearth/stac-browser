@@ -2,7 +2,7 @@
 
 STAC Browser can show the content of some files directly in STAC Browser, which we call "file viewers".
 Assets and links with a supported media type get a `Show content` button (`Show image` for images), which opens the file in a dialog.
-The dialog can be maximized to the size of the window.
+The dialog can be shown in fullscreen mode.
 
 - [User Guide](#user-guide)
   - [Viewers and formats](#viewers-and-formats)

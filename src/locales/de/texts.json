@@ -173,8 +173,6 @@
     "error": "Die Datei kann nicht angezeigt werden: {message}",
     "fallback": "Du kannst die Datei trotzdem über den Button unten öffnen oder herunterladen.",
     "imageError": "Das Bild kann nicht angezeigt werden.",
-    "maximize": "Maximieren",
-    "restore": "Wiederherstellen",
     "table": {
       "filterLoaded": "Nur die bisher geladenen Zeilen werden gefiltert.",
       "emptySheet": "Das Tabellenblatt ist leer.",

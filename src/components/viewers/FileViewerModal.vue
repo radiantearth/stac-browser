@@ -129,7 +129,7 @@ export default {
   },
   computed: {
     maximizeLabel() {
-      return this.maximized ? this.$t('fileViewer.restore') : this.$t('fileViewer.maximize');
+      return this.maximized ? this.$t('fullscreen.exit') : this.$t('fullscreen.show');
     },
     formattedSize() {
       return this.formatFileSize(this.size);
