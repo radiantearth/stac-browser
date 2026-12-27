@@ -16,7 +16,6 @@
       "withSource": "Copiar URL para {source}"
     },
     "currentlyShown": "Este é o recurso que está sendo exibido.",
-    "definition": "",
     "download": {
       "generic": "Download",
       "withSource": "Download de {source}"
@@ -72,7 +71,6 @@
     "true": "sim"
   },
   "close": "Fechar",
-  "compressed": "",
   "copy": "Cópia",
   "copyErrors": {
     "permission": "Não foi possível copiar. Verifique as permissões do navegador.",
@@ -92,20 +90,13 @@
     "warning": "Observe que este {type} está descontinuado e pode ser removido a qualquer momento. Provavelmente ele deve ser retirado de uso o mais rápido possível. Evite usá-lo em novos projetos."
   },
   "description": "Descrição",
-  "downloading": "",
-  "encrypted": "",
   "errors": {
     "apiListRequested": "A solicitação é inválida. Solicitações diretas para as rotas /collections e .../items não são suportados atualmente.",
     "authFailed": "A solicitação apresentou erro. Os detalhes de autenticação fornecidos podem estar incorretos.",
     "badRequest": "A solicitação é inválida. Isto pode ser devido a parâmetros inválidos, por exemplo, uma solicitação de pesquisa ou pode ser um bug no STAC Browser.",
     "contactProvider": "Entre em contato com o operador do serviço para resolver esse problema.",
     "default": "A página solicitada não pôde ser carregada.",
-    "file": {
-      "invalid": "",
-      "rangesUnsupported": "",
-      "tooLarge": "",
-      "unsupported": ""
-    },
+    "file": {},
     "forbidden": "As credenciais fornecidas para esta solicitação são inválidas, por exemplo, um token de API expirado ou inválido. Forneça outras credenciais e tente novamente.",
     "invalidJsonObject": "A resposta não é um objeto JSON válido.",
     "invalidStacCollections": "A resposta da API não é uma lista válida de coleções STAC.",
@@ -161,43 +152,13 @@
     "title": "Feição | Feições"
   },
   "fileViewer": {
-    "archive": {
-      "downloadSelectedFile": "",
-      "downloadSelectedBundle": "",
-      "insecureContext": "",
-      "selectFiles": "",
-      "summary": ""
-    },
-    "downloadWhole": "",
-    "empty": "",
-    "error": "",
-    "fallback": "",
-    "imageError": "",
+    "archive": {},
     "table": {
-      "filterLoaded": "",
-      "emptySheet": "",
-      "header": "",
       "options": {
-        "delimiter": {
-          "comma": "",
-          "label": "",
-          "pipe": "",
-          "semicolon": "",
-          "tab": ""
-        }
-      },
-      "sheet": "",
-      "truncatedColumns": "",
-      "truncatedFields": "",
-      "truncatedRows": ""
-    },
-    "truncated": "",
-    "truncatedEnd": "",
-    "truncatedOf": "",
-    "view": "",
-    "viewImage": ""
+        "delimiter": {}
+      }
+    }
   },
-  "filter": "",
   "fullscreen": {
     "exit": "Sair da tela cheia",
     "exitLabel": "✕",
@@ -250,12 +211,10 @@
     "draftRestored": "Alterações não salvas da sessão anterior foram restauradas.",
     "edit": "Editar",
     "leave": "Sair",
-    "stay": "",
     "save": "Salvar",
     "noUndo": "Esta ação não pode ser desfeita.",
     "unsavedChanges": "Você tem alterações não salvas.",
     "confirmLeavePage": "Deseja mesmo sair desta página?",
-    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "Alterações não salvas",
     "validate": "Validar"
   },
@@ -328,7 +287,6 @@
     "selectedLabel": "Selecionado"
   },
   "open": "Abrir",
-  "openInNewTab": "",
   "pagination": {
     "first": "« Primeiro",
     "last": "Último »",
@@ -445,7 +403,6 @@
     "title": "Procurar",
     "useInItemSearch": "Abrir coleção na pesquisa de itens | Abrir {count} coleção na pesquisa de itens"
   },
-  "selectAll": "",
   "showMore": "Mostre mais...",
   "sidebar": {
     "switchCatalog": "Mudar o catálogo"
@@ -533,18 +490,8 @@
   "switchToDarkMode": "Mudar para o modo escuro",
   "switchToLightMode": "Mudar para o modo claro",
   "table": {
-    "column": "",
     "emptyFilteredText": "Não há registros que correspondem à sua solicitação",
     "emptyText": "Não há registros para mostrar",
-    "limitedRows": "",
-    "limitedRowsOf": "",
-    "limitedRowsOfEstimate": "",
-    "loadedRows": "",
-    "loadedRowsOf": "",
-    "loadedRowsOfEstimate": "",
-    "rowNumber": "",
-    "rows": "",
-    "scrollToLoadMore": "",
     "sort": {
       "asc": "Clique para ordenar em ordem crescente",
       "clear": "Clique para remover a ordenação",

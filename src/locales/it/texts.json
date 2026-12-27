@@ -72,7 +72,6 @@
     "true": "Si"
   },
   "close": "Chiudi",
-  "compressed": "",
   "copy": "Copia",
   "copyErrors": {
     "permission": "Impossibile copiare. Controllare i permessi del browser.",
@@ -92,8 +91,6 @@
     "warning": "Questo {type} è obsoleto e potrebbe essere rimosso in qualsiasi momento. Evita di utilizzarlo nei nuovi progetti."
   },
   "description": "Descrizione",
-  "downloading": "",
-  "encrypted": "",
   "errors": {
     "apiListRequested": "La richiesta non è valida. Le richieste dirette agli endpoint /collections e .../items non sono attualmente supportate.",
     "authFailed": "La richiesta ha restituito un errore. I dati di accesso forniti potrebbero essere errati.",
@@ -102,9 +99,7 @@
     "default": "Non è stato possibile caricare la pagina richiesta.",
     "file": {
       "invalid": "Il file è danneggiato o non valido.",
-      "rangesUnsupported": "",
-      "tooLarge": "Il file è troppo grande.",
-      "unsupported": ""
+      "tooLarge": "Il file è troppo grande."
     },
     "forbidden": "Le credenziali specificate per questa richiesta non sono valide, ad esempio un token API scaduto o non valido. Fornisci altre credenziali e riprova.",
     "invalidJsonObject": "La risposta non è un oggetto JSON valido.",
@@ -161,18 +156,10 @@
     "title": "Feature | Features"
   },
   "fileViewer": {
-    "archive": {
-      "downloadSelectedFile": "",
-      "downloadSelectedBundle": "",
-      "insecureContext": "",
-      "selectFiles": "",
-      "summary": ""
-    },
-    "downloadWhole": "",
+    "archive": {},
     "empty": "Il file è vuoto.",
     "error": "Il file non può essere visualizzato: {message}",
     "fallback": "È possibile aprire o scaricare il file con il pulsante qui sotto.",
-    "imageError": "",
     "table": {
       "filterLoaded": "Solo le righe caricate finora sono filtrate.",
       "emptySheet": "Il foglio è vuoto.",
@@ -194,8 +181,7 @@
     "truncated": "Vengono mostrati solo i primi {size} del file.",
     "truncatedEnd": "(Testo troncato a causa della sua lunghezza)",
     "truncatedOf": "Sono mostrati solo i primi {size} di {total}.",
-    "view": "Mostra il contenuto",
-    "viewImage": ""
+    "view": "Mostra il contenuto"
   },
   "filter": "Filtro",
   "fullscreen": {
@@ -250,12 +236,10 @@
     "draftRestored": "Sono state ripristinate modifiche non salvate da una sessione precedente.",
     "edit": "Modifica",
     "leave": "Abbandona",
-    "stay": "",
     "save": "Salvare",
     "noUndo": "Questa azione non può essere annullata.",
     "unsavedChanges": "Ci sono modifiche non salvate.",
     "confirmLeavePage": "Vuoi davvero uscire da questa pagina?",
-    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "Modifiche non salvate",
     "validate": "Convalida"
   },
@@ -328,7 +312,6 @@
     "selectedLabel": "Selezionato"
   },
   "open": "Apri",
-  "openInNewTab": "",
   "pagination": {
     "first": "« Primo",
     "last": "Ultimo »",
@@ -445,7 +428,6 @@
     "title": "Ricerca",
     "useInItemSearch": "Apri la Collezione nella Ricerca Elemento. Apri {count} Collezioni nella Ricerca Elemento"
   },
-  "selectAll": "",
   "showMore": "Mostra di più...",
   "sidebar": {
     "switchCatalog": "Cambia Catalogo"

@@ -72,7 +72,6 @@
     "true": "ja"
   },
   "close": "Sluiten",
-  "compressed": "",
   "copy": "Kopiëren",
   "copyErrors": {
     "permission": "Kopiëren is niet gelukt. Controleer de machtigingen van de browser.",
@@ -92,20 +91,13 @@
     "warning": "Let op: dit onderdeel ({type}) is uitgefaseerd en kan op elk moment worden verwijderd. Stap zo snel mogelijk over op een alternatief en gebruik het niet in nieuwe projecten."
   },
   "description": "Beschrijving",
-  "downloading": "",
-  "encrypted": "",
   "errors": {
     "apiListRequested": "Het verzoek is ongeldig. Directe verzoeken naar de endpoints /collections en .../items worden momenteel niet ondersteund.",
     "authFailed": "Het verzoek is mislukt. Mogelijk zijn de opgegeven inloggegevens onjuist.",
     "badRequest": "Het verzoek is ongeldig. Dit kan komen door ongeldige parameters, bijvoorbeeld in een zoekopdracht, of door een fout in STAC Browser.",
     "contactProvider": "Neem contact op met de beheerder van de dienst om dit probleem op te lossen.",
     "default": "De opgevraagde pagina kon niet worden geladen.",
-    "file": {
-      "invalid": "",
-      "rangesUnsupported": "",
-      "tooLarge": "",
-      "unsupported": ""
-    },
+    "file": {},
     "forbidden": "De inloggegevens voor dit verzoek zijn ongeldig, bijvoorbeeld door een verlopen of ongeldig API-token. Geef andere inloggegevens op en probeer het opnieuw.",
     "invalidJsonObject": "Het antwoord is geen geldig JSON-object.",
     "invalidStacCollections": "Het antwoord van de API is geen geldige lijst met STAC-collecties.",
@@ -161,43 +153,13 @@
     "title": "Feature | Features"
   },
   "fileViewer": {
-    "archive": {
-      "downloadSelectedFile": "",
-      "downloadSelectedBundle": "",
-      "insecureContext": "",
-      "selectFiles": "",
-      "summary": ""
-    },
-    "downloadWhole": "",
-    "empty": "",
-    "error": "",
-    "fallback": "",
-    "imageError": "",
+    "archive": {},
     "table": {
-      "filterLoaded": "",
-      "emptySheet": "",
-      "header": "",
       "options": {
-        "delimiter": {
-          "comma": "",
-          "label": "",
-          "pipe": "",
-          "semicolon": "",
-          "tab": ""
-        }
-      },
-      "sheet": "",
-      "truncatedColumns": "",
-      "truncatedFields": "",
-      "truncatedRows": ""
-    },
-    "truncated": "",
-    "truncatedEnd": "",
-    "truncatedOf": "",
-    "view": "",
-    "viewImage": ""
+        "delimiter": {}
+      }
+    }
   },
-  "filter": "",
   "fullscreen": {
     "exit": "Volledig scherm sluiten",
     "exitLabel": "✕",
@@ -250,12 +212,10 @@
     "draftRestored": "Niet-opgeslagen wijzigingen uit een vorige sessie zijn hersteld.",
     "edit": "Bewerken",
     "leave": "Verlaten",
-    "stay": "",
     "save": "Opslaan",
     "noUndo": "Deze actie kan niet ongedaan worden gemaakt.",
     "unsavedChanges": "Je hebt niet-opgeslagen wijzigingen.",
     "confirmLeavePage": "Weet je zeker dat je deze pagina wilt verlaten?",
-    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "Niet-opgeslagen wijzigingen",
     "validate": "Valideren"
   },
@@ -328,7 +288,6 @@
     "selectedLabel": "Geselecteerd"
   },
   "open": "Openen",
-  "openInNewTab": "",
   "pagination": {
     "first": "« Eerste",
     "last": "Laatste »",
@@ -445,7 +404,6 @@
     "title": "Zoeken",
     "useInItemSearch": "Items zoeken in collectie | Items zoeken in {count} collecties"
   },
-  "selectAll": "",
   "showMore": "Meer tonen...",
   "sidebar": {
     "switchCatalog": "Andere catalogus kiezen"
@@ -533,18 +491,8 @@
   "switchToDarkMode": "Overschakelen naar donkere modus",
   "switchToLightMode": "Overschakelen naar lichte modus",
   "table": {
-    "column": "",
     "emptyFilteredText": "Er zijn geen resultaten die aan je zoekopdracht voldoen",
     "emptyText": "Er zijn geen gegevens om te tonen",
-    "limitedRows": "",
-    "limitedRowsOf": "",
-    "limitedRowsOfEstimate": "",
-    "loadedRows": "",
-    "loadedRowsOf": "",
-    "loadedRowsOfEstimate": "",
-    "rowNumber": "",
-    "rows": "",
-    "scrollToLoadMore": "",
     "sort": {
       "asc": "Klik om oplopend te sorteren",
       "clear": "Klik om de sortering op te heffen",

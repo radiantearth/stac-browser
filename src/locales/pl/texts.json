@@ -16,12 +16,10 @@
       "withSource": "Kopiuj adres URL do {source}"
     },
     "currentlyShown": "To jest aktualnie wyświetlany zasób",
-    "definition": "",
     "download": {
       "generic": "Pobierz",
       "withSource": "Pobierz z {source}"
     },
-    "hideFromMap": "",
     "inItems": "Zasób w elementach | Zasoby w elementach",
     "role": {
       "data": "Dane",
@@ -72,7 +70,6 @@
     "true": "Tak"
   },
   "close": "Zamknij",
-  "compressed": "",
   "copy": "Kopiuj",
   "copyErrors": {
     "permission": "Nie udało się skopiować. Sprawdź uprawnienia przeglądarki.",
@@ -92,20 +89,13 @@
     "warning": "Zwróć uwagę, że ten {type} jest przestarzały i może zostać usunięty w dowolnym momencie. Należy jak najszybciej zaprzestać jego używania. Powstrzymaj się od wykorzystywania go w nowych projektach."
   },
   "description": "Opis",
-  "downloading": "",
-  "encrypted": "",
   "errors": {
     "apiListRequested": "Żądanie jest nieprawidłowe. Bezpośrednie żądania do endpointów /collections i .../items nie są obecnie obsługiwane.",
     "authFailed": "Wystąpił błąd żądania - podane dane uwierzytelniające mogą być niepoprawne.",
     "badRequest": "Żądanie jest nieprawidłowe. Może to być spowodowane nieprawidłowymi parametrami, np. w zapytaniu wyszukiwania, lub błędem w STAC Browser.",
     "contactProvider": "Skontaktuj się z administratorem, aby rozwiązaźć ten problem.",
     "default": "Nie można załadować żądanej strony.",
-    "file": {
-      "invalid": "",
-      "rangesUnsupported": "",
-      "tooLarge": "",
-      "unsupported": ""
-    },
+    "file": {},
     "forbidden": "Podane dane uwierzytelniające sa nieprawidłowe, np. wygasły lub błędny token API. Podaj poprawne dane i spróbuj ponownie.",
     "invalidJsonObject": "Odpowiedź nie jest prawidłowym obiektem JSON.",
     "invalidStacCollections": "Odpowiedź API nie jest prawdiłową listą kolekcji STAC.",
@@ -161,43 +151,13 @@
     "title": "Obiekt | Obiekty"
   },
   "fileViewer": {
-    "archive": {
-      "downloadSelectedFile": "",
-      "downloadSelectedBundle": "",
-      "insecureContext": "",
-      "selectFiles": "",
-      "summary": ""
-    },
-    "downloadWhole": "",
-    "empty": "",
-    "error": "",
-    "fallback": "",
-    "imageError": "",
+    "archive": {},
     "table": {
-      "filterLoaded": "",
-      "emptySheet": "",
-      "header": "",
       "options": {
-        "delimiter": {
-          "comma": "",
-          "label": "",
-          "pipe": "",
-          "semicolon": "",
-          "tab": ""
-        }
-      },
-      "sheet": "",
-      "truncatedColumns": "",
-      "truncatedFields": "",
-      "truncatedRows": ""
-    },
-    "truncated": "",
-    "truncatedEnd": "",
-    "truncatedOf": "",
-    "view": "",
-    "viewImage": ""
+        "delimiter": {}
+      }
+    }
   },
-  "filter": "",
   "fullscreen": {
     "exit": "Wyjdź z trybu pełnoekranowego",
     "exitLabel": "✕",
@@ -250,12 +210,10 @@
     "draftRestored": "Przywrócono niezapisane zmiany z poprzedniej sesji.",
     "edit": "Edytuj",
     "leave": "Opuść",
-    "stay": "",
     "save": "Zapisz",
     "noUndo": "Tej operacji nie można cofnąć.",
     "unsavedChanges": "Masz niezapisane zmiany.",
     "confirmLeavePage": "Czy na pewno chcesz opuścić tę stronę?",
-    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "Niezapisane zmiany",
     "validate": "Waliduj"
   },
@@ -288,19 +246,15 @@
       "title": "Duży zbiór danych"
     },
     "fit": "Dopasuj do zasięgu",
-    "focusHint": "",
     "layers": {
       "base": "Warstwy podstawowe",
       "footprint": "Miniatura",
-      "moveDown": "",
-      "moveUp": "",
       "title": "Warstwy",
       "unnamed": "Bez nazwy #{id}"
     },
     "location": {
       "description": "Przejdź do swojej lokalizacji"
     },
-    "maxLayers": "",
     "nobasemap": "Brak dostępnych map podstawowych.",
     "nodata": "Brak informacji przestrzennych w metadanych.",
     "zoom": {
@@ -328,7 +282,6 @@
     "selectedLabel": "Wybrane"
   },
   "open": "Otwórz",
-  "openInNewTab": "",
   "pagination": {
     "first": "« Pierwsza",
     "last": "Ostatnia »",
@@ -394,7 +347,6 @@
     "arrayOverlapsDescription": "Tablica zawiera co najmniej jedną z podanych wartości",
     "between": "pomiędzy",
     "betweenOperatorDescription": "Sprawdza, czy wartość liczbowa pola mieści się w podanym zakresie. Zakres jest obustronnie domknięty.",
-    "collectionsRequired": "",
     "dateDescription": "Wszystkie czasy w Uniwersalnym Czasie Koordynowanym (UTC).",
     "disabledDueToSingleDate": "Ten filtr jest wyłączony, ponieważ zakres czasowy kolekcji to pojedyncza data i godzina.",
     "droppedFilters": "Poniższe filtry nie są tutaj obsługiwane i zostały usunięte: {filters}.",
@@ -445,7 +397,6 @@
     "title": "Wyszukaj",
     "useInItemSearch": "Otwórz kolekcję w wyszukiwaniu elementów | Otwórz {count} kolekcji w wyszukiwaniu elementów"
   },
-  "selectAll": "",
   "showMore": "Pokaż więcej...",
   "sidebar": {
     "switchCatalog": "Zmień katalog"
@@ -533,18 +484,8 @@
   "switchToDarkMode": "Przełącz na tryb ciemny",
   "switchToLightMode": "Przełącz na tryb jasny",
   "table": {
-    "column": "",
     "emptyFilteredText": "Brak rekordów spełniających żądanie",
     "emptyText": "Brak rekordów do wyświetlenia",
-    "limitedRows": "",
-    "limitedRowsOf": "",
-    "limitedRowsOfEstimate": "",
-    "loadedRows": "",
-    "loadedRowsOf": "",
-    "loadedRowsOfEstimate": "",
-    "rowNumber": "",
-    "rows": "",
-    "scrollToLoadMore": "",
     "sort": {
       "asc": "Kliknij, aby sortować rosnąco",
       "clear": "Kliknij, aby wyczyścić sortowanie",

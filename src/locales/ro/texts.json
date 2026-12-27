@@ -16,12 +16,10 @@
       "withSource": "Copiați link-ul al {source}"
     },
     "currentlyShown": "Aceasta este resursa afișată în prezent.",
-    "definition": "",
     "download": {
       "generic": "Descărcare",
       "withSource": "Descărcați de la {source}"
     },
-    "hideFromMap": "",
     "inItems": "Resursa elementelor | Resurse pentru articole",
     "role": {
       "data": "Date",
@@ -72,7 +70,6 @@
     "true": "Doar"
   },
   "close": "Închidere",
-  "compressed": "",
   "copy": "Copiază",
   "copyErrors": {
     "permission": "Nu pot copia. Verificați permisiunile browserului.",
@@ -92,20 +89,13 @@
     "warning": "Vă rugăm să rețineți că acest {type} este învechit și poate fi eliminat în orice moment. Utilizarea acestuia trebuie întreruptă cât mai curând posibil. Evitați să îl utilizați în proiecte noi."
   },
   "description": "Descriere",
-  "downloading": "",
-  "encrypted": "",
   "errors": {
     "apiListRequested": "Cererea nu este validă. Cererile directe către /collections and .../items nu sunt suportate în acest moment",
     "authFailed": "Solicitarea a eșuat, credențialele furnizate ar putea fi incorecte.",
     "badRequest": "Solicitarea nu este validă. Acest lucru se poate datora unor parametri de căutare invalizi sau a unei erori în browserul STAC",
     "contactProvider": "Vă rugăm să contactați operatorul serviciului pentru a rezolva această problemă.",
     "default": "Pagina solicitată nu a putut fi încărcată.",
-    "file": {
-      "invalid": "",
-      "rangesUnsupported": "",
-      "tooLarge": "",
-      "unsupported": ""
-    },
+    "file": {},
     "forbidden": "Informațiile de autentificare specificate pentru această solicitare sunt invalide, de exemplu un token API a expirat sau este invalid. Vă rugăm să furnizați acreditări alternative și să încercați din nou",
     "invalidJsonObject": "Răspunsul nu este un obiect JSON valid.",
     "invalidStacCollections": "Răspunsul API nu este o listă validă de colecții STAC.",
@@ -156,48 +146,16 @@
   },
   "featureExperimental": "Această funcție este încă experimentală și poate da rezultate neașteptate!",
   "features": {
-    "empty": "",
-    "noProperties": "Nu au fost furnizate proprietăți.",
-    "title": ""
+    "noProperties": "Nu au fost furnizate proprietăți."
   },
   "fileViewer": {
-    "archive": {
-      "downloadSelectedFile": "",
-      "downloadSelectedBundle": "",
-      "insecureContext": "",
-      "selectFiles": "",
-      "summary": ""
-    },
-    "downloadWhole": "",
-    "empty": "",
-    "error": "",
-    "fallback": "",
-    "imageError": "",
+    "archive": {},
     "table": {
-      "filterLoaded": "",
-      "emptySheet": "",
-      "header": "",
       "options": {
-        "delimiter": {
-          "comma": "",
-          "label": "",
-          "pipe": "",
-          "semicolon": "",
-          "tab": ""
-        }
-      },
-      "sheet": "",
-      "truncatedColumns": "",
-      "truncatedFields": "",
-      "truncatedRows": ""
-    },
-    "truncated": "",
-    "truncatedEnd": "",
-    "truncatedOf": "",
-    "view": "",
-    "viewImage": ""
+        "delimiter": {}
+      }
+    }
   },
-  "filter": "",
   "fullscreen": {
     "exit": "Ieși din modul ecran complet",
     "exitLabel": "✕",
@@ -247,15 +205,11 @@
     "create": "Creează",
     "delete": "Șterge",
     "discardDraft": "Ignoră modificările restaurate",
-    "draftRestored": "",
     "edit": "Editare",
-    "leave": "",
-    "stay": "",
     "save": "Salvare",
     "noUndo": "Această acțiune nu poate fi anulată.",
     "unsavedChanges": "Aveți modificări nesalvate.",
     "confirmLeavePage": "Sunteți siguri că doriți să părăsiți această pagină?",
-    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "Modificări nesalvate",
     "validate": "Validează"
   },
@@ -267,7 +221,6 @@
       "label": "i"
     },
     "bboxSelect": {
-      "add": "",
       "eastLon": "Longitudine estică",
       "error": {
         "incomplete": "Coordonate lipsă",
@@ -277,30 +230,22 @@
         "lonOrder": "Longitudinea vestică trebuie să fie mai mică decât longitudinea estică"
       },
       "northLat": "Latitudine nordică",
-      "remove": "",
       "southLat": "Latitudine sudică",
       "westLon": "Longitudine vestică"
     },
     "close": "Închidere",
     "displayLimit": {
-      "message": "",
-      "showAnyway": "Afișează oricum",
-      "title": ""
+      "showAnyway": "Afișează oricum"
     },
-    "fit": "",
-    "focusHint": "",
     "layers": {
       "base": "Straturi de bază",
       "footprint": "Amprentă la sol",
-      "moveDown": "",
-      "moveUp": "",
       "title": "Straturi",
       "unnamed": "Fără nume #{id}"
     },
     "location": {
       "description": "Mergi la locație"
     },
-    "maxLayers": "",
     "nobasemap": "Nici o hartă de bază disponibilă.",
     "nodata": "Nu sunt informații spațiale disponibile în metadate.",
     "zoom": {
@@ -328,7 +273,6 @@
     "selectedLabel": "Selectat(e)"
   },
   "open": "Deschide",
-  "openInNewTab": "",
   "pagination": {
     "first": "« Început",
     "last": "Ultimul »",
@@ -375,7 +319,6 @@
   "reset": "Resetați",
   "search": {
     "addCollections": "Apăsați Enter pentru a adăuga o colecție",
-    "addDate": "",
     "addFilter": "Adăugați un filtru",
     "additionalFilters": "Filtre suplimentare",
     "addItemIds": "Apăsați Enter pentru a adăuga un ID de articol",
@@ -385,19 +328,8 @@
       "helpText": "Introduceți valoarea(valorile)"
     },
     "arrayContains": "Conține tot",
-    "arrayContainsDescription": "",
     "arrayContainedBy": "Este subset al",
-    "arrayContainedByDescription": "",
-    "arrayEquals": "",
-    "arrayEqualsDescription": "",
-    "arrayOverlaps": "",
-    "arrayOverlapsDescription": "",
-    "between": "",
-    "betweenOperatorDescription": "",
-    "collectionsRequired": "",
     "dateDescription": "Toate orele sunt timp universal coordonat (UTC).",
-    "disabledDueToSingleDate": "",
-    "droppedFilters": "",
     "enterCollections": "Introduceți una sau mai multe colecții...",
     "enterItemIds": "Introduceți unul sau mai multe ID-uri de articol...",
     "enterSearchTerms": "Introduceți unul sau mai mulți termeni de căutare...",
@@ -408,8 +340,6 @@
     "freeTextDescription": "Căutați cel puțin unul dintre termenii specificați în câmpuri precum titlul și descrierea.",
     "greaterThan": "mai mare decât",
     "greaterThanEqual": "mai mare sau egal cu",
-    "in": "",
-    "inOperatorDescription": "",
     "itemIds": "Identificatori de elemente",
     "itemsPerPage": "Elemente per pagină",
     "itemsPerPageDescription": "Număr de elemente solicitate pe pagină, max. {maxItems} elemente",
@@ -418,23 +348,19 @@
     "likeOperatorDescription": "Puteți folosi metacaracterele. `_` se potrivește cu un singur caracter, `%` se potrivește cu orice număr de caractere. Pentru a căuta în mod specific un wildcard, trebuie să adăugați un `\\` în fața caracterului.",
     "logical": {
       "and": "Potrivește toate filtrele (și)",
-      "or": "Potrivește orice filtru (or)",
-      "not": ""
+      "or": "Potrivește orice filtru (or)"
     },
     "matches": "corespunde cu",
     "metaDescription": "Căutați în oferta de date a {title}.",
     "modifyCriteria": "Vă rugăm să modificați criteriile de căutare.",
     "noFurtherItemsFound": "Nici un alt articol disponibil.",
     "noItemsFound": "Nu s-au găsit articole pentru filtrele selectate.",
-    "noOperatorsError": "",
     "noOptions": "Nimic introdus încă",
     "notEqualTo": "diferit de",
     "notFullySupported": "Este posibil să nu fie acceptate toate opțiunile",
     "notSupported": "Căutarea articolelor nu este acceptată de API.",
     "placeholder": "Căutare...",
-    "removeDate": "",
     "selectCollections": "Selectați una sau mai multe colecții...",
-    "selectDateRange": "",
     "selectForItemSearch": "Selectați pentru Căutare Articol",
     "spatialExtent": "Întinderea spațială",
     "tabs": {
@@ -445,7 +371,6 @@
     "title": "Căutare",
     "useInItemSearch": "Deschide Colecția în Căutare Articole | Deschide {count} Colecții în Căutare Articole"
   },
-  "selectAll": "",
   "showMore": "Afișați mai multe...",
   "sidebar": {
     "switchCatalog": "Comutare catalog"
@@ -465,7 +390,6 @@
     "conformanceClasses": "Clase de conformitate",
     "detailsAboutSource": "Despre sursa STAC",
     "extension": "Extensie",
-    "externalData": "",
     "fileFormat": "Formatul fișierului",
     "id": "Identificator",
     "invalid": "Invalid",
@@ -477,7 +401,6 @@
       "switch": "Schimbă limba"
     },
     "locatedAt": "Fișierul de metadate STAC poate fi găsit la următoarea adresă:",
-    "manage": "",
     "share": {
       "bsky": "Bluesky",
       "email": "E-Mail",
@@ -533,18 +456,8 @@
   "switchToDarkMode": "Schimbă la mod întunecat",
   "switchToLightMode": "Schimbă la mod deschis",
   "table": {
-    "column": "",
     "emptyFilteredText": "Nu există înregistrări care să corespundă interogării dvs",
     "emptyText": "Nu există înregistrări de afișat",
-    "limitedRows": "",
-    "limitedRowsOf": "",
-    "limitedRowsOfEstimate": "",
-    "loadedRows": "",
-    "loadedRowsOf": "",
-    "loadedRowsOfEstimate": "",
-    "rowNumber": "",
-    "rows": "",
-    "scrollToLoadMore": "",
     "sort": {
       "asc": "Faceți clic pentru a sorta în ordine crescătoare",
       "clear": "Faceți clic pentru a șterge criteriile de sortare",
@@ -567,7 +480,5 @@
     },
     "title": "Opțiuni de afișare"
   },
-  "widgets": {
-    "featured": ""
-  }
+  "widgets": {}
 }

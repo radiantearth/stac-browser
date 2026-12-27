@@ -72,7 +72,6 @@
     "true": "Oui"
   },
   "close": "Fermer",
-  "compressed": "",
   "copy": "Copier",
   "copyErrors": {
     "permission": "Copie impossible. Veuillez vérifier les permissions du navigateur.",
@@ -92,8 +91,6 @@
     "warning": "Veuillez noter que ce {type} est déprécié et peut être supprimé à tout moment. Son usage devrait être abandonné dès que possible. Évitez de l'utiliser dans les nouveaux projets."
   },
   "description": "Description",
-  "downloading": "",
-  "encrypted": "",
   "errors": {
     "apiListRequested": "La requête n'est pas valide. Les requêtes directes vers /collections et .../items ne sont actuellement pas prises en charge.",
     "authFailed": "La requête a échoué, les informations d'authentification fournies peuvent être incorrectes.",
@@ -102,9 +99,7 @@
     "default": "La page demandée n'a pas pu être chargée.",
     "file": {
       "invalid": "Le fichier est endommagé ou invalide.",
-      "rangesUnsupported": "",
-      "tooLarge": "Le fichier est trop volumineux.",
-      "unsupported": ""
+      "tooLarge": "Le fichier est trop volumineux."
     },
     "forbidden": "Les informations d'authentification spécifiées pour cette requête ne sont pas valides, par exemple un jeton d'API expiré ou est non valide. Veuillez fournir d'autres informations d'authentification et réessayer",
     "invalidJsonObject": "La réponse n'est pas un objet JSON valide.",
@@ -161,18 +156,10 @@
     "title": "Entité | Entités"
   },
   "fileViewer": {
-    "archive": {
-      "downloadSelectedFile": "",
-      "downloadSelectedBundle": "",
-      "insecureContext": "",
-      "selectFiles": "",
-      "summary": ""
-    },
-    "downloadWhole": "",
+    "archive": {},
     "empty": "Le fichier est vide.",
     "error": "Le fichier ne peut pas être affiché : {message}",
     "fallback": "Vous pouvez toujours ouvrir ou télécharger le fichier avec le bouton ci-dessous.",
-    "imageError": "",
     "table": {
       "filterLoaded": "Seules les lignes chargées jusqu'à présent sont filtrées.",
       "emptySheet": "La feuille est vide.",
@@ -194,8 +181,7 @@
     "truncated": "Seuls les premiers {size} du fichier sont affichés.",
     "truncatedEnd": "(Texte tronqué en raison de sa longueur)",
     "truncatedOf": "Seuls les premiers {size} de {total} sont affichés.",
-    "view": "Afficher le contenu",
-    "viewImage": ""
+    "view": "Afficher le contenu"
   },
   "filter": "Filtrer",
   "fullscreen": {
@@ -250,12 +236,10 @@
     "draftRestored": "Les modifications non enregistrées d'une session précédente ont été restaurées.",
     "edit": "Modifier",
     "leave": "Quitter",
-    "stay": "",
     "save": "Sauvegarder",
     "noUndo": "Cette action ne peut être annulée.",
     "unsavedChanges": "Vous avez des modifications non enregistrées.",
     "confirmLeavePage": "Voulez-vous vraiment quitter cette page ?",
-    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "Modifications non enregistrées",
     "validate": "Valider"
   },
@@ -328,7 +312,6 @@
     "selectedLabel": "Sélectionné(e)"
   },
   "open": "Ouvrir",
-  "openInNewTab": "",
   "pagination": {
     "first": "« Premier",
     "last": "Dernier »",
@@ -445,7 +428,6 @@
     "title": "Rechercher",
     "useInItemSearch": "Ouvrir la collection dans la recherche d'élément | Ouvrir les collections {count} dans la recherche d'élément"
   },
-  "selectAll": "",
   "showMore": "Montrer plus...",
   "sidebar": {
     "switchCatalog": "Changer de catalogue"
