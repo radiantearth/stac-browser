@@ -176,11 +176,21 @@ test.describe('File viewers', () => {
     const image = modal.getByRole('img', { name: 'Data file' });
     await expect(image).toBeVisible({ timeout: 15000 });
     const width = () => image.evaluate(img => img.getBoundingClientRect().width);
+    // The point of the image in the center of the visible area, from 0 to 1
+    const center = () => image.evaluate(img => (img.parentElement.scrollLeft + img.parentElement.clientWidth / 2) / img.clientWidth);
     await expect.poll(width).toBeLessThan(4000);
-    await image.click();
+
+    const box = await image.boundingBox();
+    await image.click({ position: { x: box.width * 0.9, y: box.height / 2 } });
     await expect.poll(width).toBe(4000);
-    await image.press('Enter');
+    await expect.poll(center).toBeCloseTo(0.9, 1);
+
+    await image.click();
     await expect.poll(width).toBeLessThan(4000);
+    // The keyboard zooms into the center
+    await image.press('Enter');
+    await expect.poll(width).toBe(4000);
+    await expect.poll(center).toBeCloseTo(0.5, 1);
   });
 
   test('the dialog can be maximized', async ({ page, worker }) => {
