@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Support for an additional language: Dutch
 - File viewers for assets and links: ZIP archives (list and download contained files), CSV/TSV and Excel (XLSX) as table, JSON, XML, Markdown, plain text and images, configurable in `viewers.config.js`
+- Map styles: Mapbox/MapLibre GL style assets (`application/vnd.mapbox.style+json`) are applied to the PMTiles and TileJSON links and GeoJSON assets on the map that they reference
 
 ### Changed
 
@@ -28,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Graphics (role `graphic`) can't be shown on the map
 - The login form is a dialog like the other dialogs with a gray cancel button, which can also be closed with the X, Escape or a click outside of it
 - Leaving the editor with unsaved changes, or the login form with entered values through Escape or a click outside, asks to confirm with the buttons "Leave" and "Stay"
+- `getMapSourceOptions` receives tile URL templates without the configured query parameters, which are added to each tile URL instead
 
 ### Removed
 
