@@ -21,7 +21,9 @@ import { svgMediaType } from 'stac-js/src/mediatypes.js';
  * user, the media bytes don't change when a token rotates (e.g. OIDC
  * renewal), failed requests are never cached, and on logout the consumers
  * fall back to plain URLs and release their references, which drains the
- * cache before other credentials can be entered.
+ * cache before other credentials can be entered. Known limitation: consumers
+ * release a pending request only once it completes, so a request still
+ * running after the logout can be reused by the next login.
  */
 
 const cache = new Map();

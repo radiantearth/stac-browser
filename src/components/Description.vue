@@ -51,7 +51,8 @@ export default {
   mounted() {
     if (this.authImages) {
       // Re-resolve after login/logout
-      this.$watch(() => [this.formatted, this.$store.state.requestHeaders], this.loadImages, { deep: true, flush: 'post', immediate: true });
+      const { state } = this.$store;
+      this.$watch(() => [this.formatted, state.requestHeaders, state.privateQueryParameters, state.globalRequestQueryParameters], this.loadImages, { deep: true, flush: 'post', immediate: true });
     }
   },
   beforeUnmount() {

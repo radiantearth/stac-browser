@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, test, vi } from 'vitest';
+import { reactive } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import Description from '../../src/components/Description.vue';
 import { acquire, release } from '../../src/io/media.js';
@@ -101,4 +102,27 @@ test('releases the loaded images when the content changes and on unmount', async
 
   wrapper.unmount();
   expect(release.mock.calls).toEqual([[store, 'https://stac.example/docs/a.png'], [store, 'https://stac.example/docs/c.png']]);
+});
+
+test('loads failed images again when the query credentials change, also with fixed header credentials', async () => {
+  acquire.mockRejectedValue(new Error('Unauthorized'));
+  const state = reactive({ requestHeaders: { 'X-Fixed': 'a' }, privateQueryParameters: {}, globalRequestQueryParameters: {} });
+  const store = {
+    state,
+    getters: {
+      isExternalUrl: url => !url.startsWith('https://stac.example/'),
+      getRequestUrl: url => {
+        const query = new URLSearchParams(state.privateQueryParameters).toString();
+        return query ? `${url}?${query}` : url;
+      }
+    }
+  };
+  const wrapper = mountWithImages(store, '![A](img/a.png)');
+  await flushPromises();
+  expect(wrapper.get('img').attributes('src')).toBe('https://stac.example/docs/img/a.png');
+
+  Object.assign(state, { privateQueryParameters: { key: '1' } });
+  await flushPromises();
+  expect(acquire).toHaveBeenCalledTimes(2);
+  expect(wrapper.get('img').attributes('src')).toBe('https://stac.example/docs/img/a.png?key=1');
 });
