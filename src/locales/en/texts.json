@@ -316,6 +316,7 @@
     "selectedLabel": "Selected"
   },
   "open": "Open",
+  "openInNewTab": "Open in new tab",
   "pagination": {
     "first": "« First",
     "last": "Last »",

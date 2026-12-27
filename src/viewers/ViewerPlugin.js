@@ -1,6 +1,6 @@
 import i18n from '../i18n';
 import BIconFileEarmarkText from '~icons/bi/file-earmark-text';
-import { getMediaType } from '../mediatypes.js';
+import { getMediaType, matchesMediaType } from '../mediatypes.js';
 
 export default class ViewerPlugin {
 
@@ -17,8 +17,7 @@ export default class ViewerPlugin {
   }
 
   get show() {
-    const mediaType = getMediaType(this.data.type);
-    return Boolean(mediaType) && this.constructor.mediaTypes.some(type => type instanceof RegExp ? type.test(mediaType) : type === mediaType);
+    return matchesMediaType(getMediaType(this.data.type), this.constructor.mediaTypes);
   }
 
   get viewer() {

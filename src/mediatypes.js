@@ -21,3 +21,11 @@ export function parseMediaType(type) {
 export function getMediaType(type) {
   return parseMediaType(type)?.type ?? null;
 }
+
+/**
+ * Checks whether a media type (lowercase, without parameters) is one of the given types,
+ * which are lowercase strings without parameters or regular expressions.
+ */
+export function matchesMediaType(mediaType, types) {
+  return Boolean(mediaType) && types.some(type => type instanceof RegExp ? type.test(mediaType) : type === mediaType);
+}

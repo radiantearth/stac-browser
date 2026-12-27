@@ -316,6 +316,7 @@
     "selectedLabel": "Ausgewählt"
   },
   "open": "Öffnen",
+  "openInNewTab": "In neuem Tab öffnen",
   "pagination": {
     "first": "« Anfang",
     "last": "Ende »",
