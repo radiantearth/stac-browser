@@ -1,7 +1,7 @@
 <template>
   <FileViewerModal :data="data" :title="title" :loading="!loaded && !error" :error="error">
     <div ref="zoom" class="file-viewer-zoom overflow-auto">
-      <button type="button" class="file-viewer-zoom-button" :class="{ zoomed }" @click="toggleZoom">
+      <button type="button" class="file-viewer-zoom-button" :class="{ zoomed }" :disabled="!loaded" @click="toggleZoom">
         <span class="visually-hidden">{{ zoomLabel }}</span>
         <AuthImage
           class="file-viewer-image img-fluid d-block" :src="data.getAbsoluteUrl()" :alt="title" :crossorigin="crossOriginMedia"

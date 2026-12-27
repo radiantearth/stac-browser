@@ -215,6 +215,8 @@ test.describe('File viewers', () => {
 
     await expect(modal.getByRole('alert')).toContainText('The image can\'t be shown.', { timeout: 15000 });
     await expect(modal.locator('.spinner-border')).toHaveCount(0);
+    // Without an image there's nothing to zoom
+    await expect(modal.locator('.file-viewer-zoom-button')).toBeDisabled();
   });
 
   test('thumbnails are listed as assets with the image viewer, graphics can\'t be shown on the map', async ({ page, worker }) => {
