@@ -112,6 +112,8 @@ describe('ArchiveViewer', () => {
   test('lists the entries as table by reading only the end of the archive', async () => {
     const { wrapper, store } = await mountArchive({ 'file:size': ZIP.length });
     expect(names(wrapper)).toEqual(['readme.txt', 'data/', 'data/lorem.txt', 'data/über.csv']);
+    // Named on their own, as the name column can be virtualized away
+    expect(wrapper.findAll('tbody input[type="checkbox"]').map(input => input.attributes('aria-label'))).toEqual(names(wrapper));
     expect(wrapper.findAll('thead th').map(th => th.text()).slice(2)).toEqual([
       'fields.Name', 'fields.Size', 'compressed', 'fields.Updated'
     ]);

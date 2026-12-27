@@ -20,7 +20,7 @@
         </template>
         <template #prefix="{ cells }">
           <input
-            :id="`archive-entry-${uid}-${cells.entry.index}`" type="checkbox" class="form-check-input"
+            :id="`archive-entry-${uid}-${cells.entry.index}`" type="checkbox" class="form-check-input" :aria-label="cells.entry.name"
             :checked="isSelected(cells.entry)" :disabled="!isSelectable(cells.entry)" @change="toggle(cells.entry)"
           >
         </template>
