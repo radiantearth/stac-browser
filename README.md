@@ -231,7 +231,6 @@ You need to provide a field `stac_browser` and then you can set any of the follo
 - `maxDisplayPixels`
 - `omitTimeForMidnight`
 - `preferredAssets`
-- `showThumbnailsAsAssets`
 
 Additionally, you can add an `extent` object **outside** of the `stac_browser` field to
 indicate the bounding box and temporal extent of the API/catalog (see also below).

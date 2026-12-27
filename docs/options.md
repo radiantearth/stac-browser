@@ -103,7 +103,6 @@ The override order for the configuration is:
   - [defaultItemSort](#defaultitemsort)
 - [Assets](#assets)
   - [preferredAssets](#preferredassets)
-  - [showThumbnailsAsAssets](#showthumbnailsasassets)
 - [Transactions](#transactions)
   - [transactions](#transactions-1)
   - [transactionsRequireLogin](#transactionsrequirelogin)
@@ -736,10 +735,6 @@ The following options are supported:
 - `"assetKeyName"` (string): Specifies the key of the preferred asset to display by default. For example, `"s3"` would pre-select the asset with key `s3` if it exists as an alternative.
 
 This is useful when you want to automatically display a specific asset variant (e.g., the HTTPS version accessible directly through the browser) instead of the main asset.
-
-### showThumbnailsAsAssets
-
-Defines whether thumbnails are shown in the lists of assets (`true`) or not (`false`, default).
 
 ## Transactions
 

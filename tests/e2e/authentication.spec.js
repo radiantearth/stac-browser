@@ -376,7 +376,7 @@ test.describe('Authenticated media', () => {
     await page.goto(item.getBrowserPath());
     await waitForBrowserReady(page);
     const img = await openThumbnailsTab(page);
-    // Keeps the link to open or download the file
+    // Keeps the image, which opens in the image viewer
     await expect(img).toHaveAttribute('src', THUMB_URL);
   });
 

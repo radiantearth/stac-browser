@@ -9,7 +9,7 @@ import StaticCatalog from '../fixtures/instances/static.js';
 const ROOT_URL = 'https://stac.example/catalog.json';
 const ITEM_URL = 'https://stac.example/item.json';
 
-async function setup(page, worker, count) {
+async function setup(page, worker, count, otherAssets = {}) {
   const catalog = new StaticCatalog({ url: ROOT_URL });
   const item = catalog.addItem({ url: ITEM_URL });
   item.data.assets = {};
@@ -21,6 +21,7 @@ async function setup(page, worker, count) {
       roles: ['data']
     };
   }
+  Object.assign(item.data.assets, otherAssets);
   await catalog.createServer(worker);
   await worker.use(
     http.get(/vector-\d+\.geojson$/, () => HttpResponse.json(item.data.geometry))
@@ -59,6 +60,26 @@ test.describe('Multiple assets', () => {
     await clickAssetButton(page, 'Vector 1', 'Hide from map');
     await expect(asset(page, 'Vector 1').locator('.badge.shown')).toBeHidden();
     await expect(asset(page, 'Vector 2').locator('.badge.shown')).toBeVisible();
+  });
+
+  test('the badge of assets on the map is only shown while the map is visible', async ({ page, worker }) => {
+    await setup(page, worker, 1, {
+      thumbnail: { href: 'https://stac.example/thumbnail.png', type: 'image/png', title: 'Thumbnail', roles: ['thumbnail'] }
+    });
+    const vector = asset(page, 'Vector 1');
+    await clickAssetButton(page, 'Vector 1', 'Show on map');
+    await expect(vector.locator('.badge.shown')).toBeVisible();
+
+    // The layer stays on the map while the thumbnails are shown, "Show on map" switches back to the map
+    await page.getByRole('tab', { name: 'Thumbnails' }).click();
+    await expect(vector.locator('.badge.shown')).toBeHidden();
+    await expect(asset(page, 'Thumbnail').locator('.badge.shown')).toBeHidden();
+    await expect(vector.getByRole('button', { name: 'Show on map' })).toBeVisible();
+    await expect(vector.getByRole('button', { name: 'Hide from map' })).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Map' }).click();
+    await expect(vector.locator('.badge.shown')).toBeVisible();
+    await expect(vector.getByRole('button', { name: 'Show on map' })).toHaveCount(0);
   });
 
   test('the number of assets on the map is limited', async ({ page, worker }) => {

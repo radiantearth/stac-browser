@@ -121,9 +121,6 @@
     "defaultCollectionSort": {
       "type": ["string", "null"]
     },
-    "showThumbnailsAsAssets": {
-      "type": "boolean"
-    },
     "searchResultsPerPage": {
       "type": "integer",
       "minimum": 1

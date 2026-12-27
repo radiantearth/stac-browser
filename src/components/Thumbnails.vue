@@ -1,31 +1,32 @@
 <template>
-  <div class="previews" ref="previews">
-    <div class="overlay">
-      <FullscreenButton :element="() => $refs.previews" />
-    </div>
+  <div class="previews">
     <div class="content">
-      <a
-        v-for="thumbnail in thumbnails" :key="thumbnail.href" :href="hrefs[thumbnail.href] || thumbnail.getAbsoluteUrl()"
-        target="_blank" rel="noopener noreferrer" download
+      <button
+        v-for="thumbnail in thumbnails" :key="thumbnail.href" type="button"
+        class="thumbnail-button" @click="open(thumbnail)"
       >
         <AuthImage
-          class="thumbnail" :src="thumbnail.getAbsoluteUrl()" :crossorigin="crossOriginMedia" show-broken
-          @resolved="url => hrefs[thumbnail.href] = url"
+          class="thumbnail" :src="thumbnail.getAbsoluteUrl()" :alt="titleOf(thumbnail)"
+          :crossorigin="crossOriginMedia" show-broken
         />
-      </a>
+      </button>
     </div>
+    <ImageViewer v-if="viewed" v-model="viewerShown" :data="viewed" :plugin="plugin" @hidden="viewed = null" />
   </div>
 </template>
 
 <script>
 import { mapState } from 'vuex';
 import { defineAsyncComponent } from 'vue';
+import ImagePlugin from '../viewers/Image.js';
+import Utils from '../utils';
 
+// Thumbnails always open in the image viewer, also if it's not enabled in viewers.config.js
 export default {
   name: 'Thumbnails',
   components: {
     AuthImage: defineAsyncComponent(() => import('./AuthImage.vue')),
-    FullscreenButton: defineAsyncComponent(() => import('./FullscreenButton.vue'))
+    ImageViewer: defineAsyncComponent(() => import('./viewers/ImageViewer.vue'))
   },
   props: {
     thumbnails: {
@@ -35,13 +36,24 @@ export default {
   },
   data() {
     return {
-      // The URLs the thumbnails are shown from (incl. credentials / object URLs),
-      // so that the download links download what is shown
-      hrefs: {}
+      viewed: null,
+      viewerShown: false
     };
   },
   computed: {
-    ...mapState(['crossOriginMedia'])
+    ...mapState(['crossOriginMedia']),
+    plugin() {
+      return new ImagePlugin(this.viewed, this, 'Image');
+    }
+  },
+  methods: {
+    titleOf(thumbnail) {
+      return thumbnail.title || Utils.assetFilename(thumbnail);
+    },
+    open(thumbnail) {
+      this.viewed = thumbnail;
+      this.viewerShown = true;
+    }
   }
 };
 </script>
@@ -55,12 +67,13 @@ export default {
     box-sizing: border-box;
     overflow: auto;
 
-    a {
+    .thumbnail-button {
       display: inline-block;
       padding: 1px;
       border: 1px solid $body-bg;
       margin: 5px;
       border-radius: $border-radius;
+      background: none;
 
       &:hover {
         border-color: $dark;
@@ -76,37 +89,15 @@ export default {
         border-radius: $border-radius;
       }
     }
-
-    .overlay {
-      text-align: right;
-      position: sticky;
-      top: 0;
-      right: 0;
-      left: 0;
-      height: 0;
-      width: 100%;
-      z-index: 1;
-
-      .fullscreen-button {
-        margin: 10px;
-      }
-    }
-
-    &.fullscreen {
-      .thumbnail {
-        max-height: none;
-        border-radius: 0;
-      }
-    }
   }
 }
 
 [data-bs-theme="dark"] {
   #stac-browser {
     .previews {
-      a {
+      .thumbnail-button {
         border: 1px solid $body-bg-dark;
-    
+
         &:hover {
           border-color: $light;
         }

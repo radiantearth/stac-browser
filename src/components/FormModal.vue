@@ -1,6 +1,6 @@
 <template>
-  <b-modal v-bind="$attrs" :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" @shown="initialValues = fieldValues()" @hide="onHide">
-    <div ref="fields">
+  <b-modal v-bind="$attrs" :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" @show="initialValues.clear()" @hide="onHide">
+    <div @focusin="rememberValue" @pointerdown="rememberValue">
       <slot />
     </div>
     <template v-for="name in slotNames" #[name]="slotProps" :key="name">
@@ -17,10 +17,12 @@
 </template>
 
 <script>
-import { defineAsyncComponent } from 'vue';
+import { defineAsyncComponent, markRaw } from 'vue';
 
 // Escape and clicks outside can happen by accident, so they ask before entered values are discarded
 const ACCIDENTAL_TRIGGERS = ['backdrop', 'esc'];
+
+const valueOf = field => (field.type === 'checkbox' || field.type === 'radio' ? field.checked : field.value);
 
 export default {
   name: 'FormModal',
@@ -38,7 +40,8 @@ export default {
   emits: ['update:modelValue'],
   data() {
     return {
-      initialValues: null,
+      // Noted on the first focus or click of a field (Safari doesn't focus checkboxes), also during the opening animation
+      initialValues: markRaw(new Map()),
       confirmDiscard: false
     };
   },
@@ -48,12 +51,17 @@ export default {
     }
   },
   methods: {
-    fieldValues() {
-      const fields = this.$refs.fields?.querySelectorAll('input, select, textarea') ?? [];
-      return JSON.stringify([...fields].map(field => (field.type === 'checkbox' || field.type === 'radio' ? field.checked : field.value)));
+    rememberValue(event) {
+      const field = event.target;
+      if (field.matches?.('input, select, textarea') && !this.initialValues.has(field)) {
+        this.initialValues.set(field, valueOf(field));
+      }
+    },
+    hasChanges() {
+      return [...this.initialValues].some(([field, value]) => field.isConnected && valueOf(field) !== value);
     },
     onHide(event) {
-      if (ACCIDENTAL_TRIGGERS.includes(event.trigger) && this.initialValues !== null && this.fieldValues() !== this.initialValues) {
+      if (ACCIDENTAL_TRIGGERS.includes(event.trigger) && this.hasChanges()) {
         event.preventDefault();
         this.confirmDiscard = true;
       }

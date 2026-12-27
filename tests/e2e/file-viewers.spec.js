@@ -176,6 +176,71 @@ test.describe('File viewers', () => {
     await expect(modal.locator('.spinner-border')).toHaveCount(0);
   });
 
+  test('thumbnails are listed as assets with the image viewer, graphics can\'t be shown on the map', async ({ page, worker }) => {
+    await configureBrowser(page, { catalogUrl: ROOT_URL });
+    const catalog = new StaticCatalog({ url: ROOT_URL });
+    const item = catalog.addItem({ url: ITEM_URL });
+    item.data.assets.thumbnail = { href: 'https://stac.example/thumbnail.png', type: 'image/png', title: 'Thumbnail', roles: ['thumbnail'] };
+    item.data.assets.chart = { href: 'https://stac.example/chart.png', type: 'image/png', title: 'Chart', roles: ['graphic'] };
+    await catalog.createServer(worker);
+    await page.goto('/item.json');
+    await waitForBrowserReady(page);
+
+    const actionsOf = async title => {
+      const asset = page.locator('.asset').filter({ has: page.locator('.accordion-button .title', { hasText: title }) });
+      await asset.locator('.accordion-button').click();
+      return asset.locator('.actions');
+    };
+    const thumbnail = await actionsOf(/^Thumbnail$/);
+    await expect(thumbnail.getByRole('button', { name: 'Show image' })).toBeVisible();
+    await expect(thumbnail.getByRole('button', { name: /show thumbnail/i })).toHaveCount(0);
+    // The map may show the thumbnail as preview
+    await expect(thumbnail.getByRole('button', { name: /show on map|hide from map/i })).toHaveCount(1);
+
+    const chart = await actionsOf(/^Chart$/);
+    await expect(chart.getByRole('button', { name: 'Show image' })).toBeVisible();
+    await expect(chart.getByRole('button', { name: /show on map|hide from map/i })).toHaveCount(0);
+  });
+  test('expands the only asset of an Item apart from its thumbnails', async ({ page, worker }) => {
+    await configureBrowser(page, { catalogUrl: ROOT_URL });
+    const catalog = new StaticCatalog({ url: ROOT_URL });
+    const item = catalog.addItem({ url: ITEM_URL });
+    item.data.assets = {
+      thumbnail: { href: 'https://stac.example/thumbnail.png', type: 'image/png', title: 'Thumbnail', roles: ['thumbnail'] },
+      data: { href: 'https://stac.example/data.tif', type: 'image/tiff; application=geotiff', title: 'Data file', roles: ['data'] }
+    };
+    await catalog.createServer(worker);
+    await page.goto('/item.json');
+    await waitForBrowserReady(page);
+
+    const header = title => page.locator('.asset .accordion-button').filter({ has: page.locator('.title', { hasText: title }) });
+    await expect(header(/^Data file$/)).toHaveAttribute('aria-expanded', 'true');
+    await expect(header(/^Thumbnail$/)).toHaveAttribute('aria-expanded', 'false');
+  });
+  test('opens thumbnails in the image viewer', async ({ page, worker }) => {
+    const href = 'https://stac.example/thumbnail.png';
+    await configureBrowser(page, { catalogUrl: ROOT_URL });
+    const catalog = new StaticCatalog({ url: ROOT_URL });
+    const item = catalog.addItem({ url: ITEM_URL });
+    item.data.assets.thumbnail = { href, type: 'image/png', title: 'Thumbnail', roles: ['thumbnail'] };
+    await catalog.createServer(worker);
+    await worker.use(serveFile(href, PNG, { headers: { 'Content-Type': 'image/png' } }).handler);
+    await page.goto('/item.json');
+    await waitForBrowserReady(page);
+
+    await page.getByRole('tab', { name: 'Thumbnails' }).click();
+    const fullscreen = { hasText: /⛶|fullscreen/i };
+    await expect(page.locator('.previews button', fullscreen)).toHaveCount(0);
+    await page.locator('.previews .thumbnail-button').first().click();
+    const modal = page.getByRole('dialog');
+    await expect(modal.getByRole('img', { name: 'Thumbnail' })).toBeVisible({ timeout: 15000 });
+    await expect(modal.locator('.file-viewer-image button', fullscreen)).toBeVisible();
+    // The actions of the file, without the viewer and map buttons
+    const footer = modal.locator('.modal-footer');
+    await expect(footer.locator(`a[href="${href}"]`)).toContainText('Open');
+    await expect(footer.getByRole('button', { name: /copy/i })).toHaveText('Copy URL');
+    await expect(footer.getByRole('button', { name: /show image|show on map|hide from map/i })).toHaveCount(0);
+  });
   test('shows JSON files formatted', async ({ page, worker }) => {
     const href = 'https://stac.example/metadata.json';
     const json = '{"id":"x","values":[1,2],"nested":{"big":12345678901234567890}}';
