@@ -16,17 +16,18 @@
       "withSource": "{source} のURLをコピー"
     },
     "currentlyShown": "これは現在表示されているアセットです。",
+    "definition": "",
     "download": {
       "generic": "ダウンロード",
       "withSource": "{source} からダウンロード"
     },
+    "hideFromMap": "",
     "inItems": "アイテム内のアセット",
     "role": {
       "data": "データ",
       "metadata": "メタデータ"
     },
     "showOnMap": "地図上に表示",
-    "showThumbnail": "サムネイルを表示",
     "shown": "表示"
   },
   "authentication": {
@@ -71,6 +72,7 @@
     "true": "はい"
   },
   "close": "閉じる",
+  "compressed": "",
   "copy": "コピー",
   "copyErrors": {
     "permission": "コピーできません。ブラウザの権限を確認してください。",
@@ -90,13 +92,20 @@
     "warning": "この {type} は非推奨であり、いつでも削除される可能性があります。 できるだけ早く移行すべきです。新しいプロジェクトで使用しないでください。"
   },
   "description": "説明",
+  "downloading": "",
+  "encrypted": "",
   "errors": {
     "apiListRequested": "リクエストが無効です。/collections と .../items エンドポイントへの直接リクエストは現在サポートされていません。",
     "authFailed": "リクエストがエラーになりました。認証情報が正しくない可能性があります。",
     "badRequest": "リクエストが無効です。パラメータが有効なものでない （例: 検索リクエスト） か、STACブラウザのバグである可能性があります。",
     "contactProvider": "この問題を解決するには、サービス担当者にお問い合わせください。",
     "default": "要求されたページを読み込めませんでした。",
-    "file": {},
+    "file": {
+      "invalid": "",
+      "rangesUnsupported": "",
+      "tooLarge": "",
+      "unsupported": ""
+    },
     "forbidden": "リクエストに使用された認証情報が無効です。APIトークンが無効であるか、期限切れの可能性があります。別の認証情報を入力して、再度お試しください。",
     "invalidJsonObject": "レスポンスは有効なJSONオブジェクトではありません。",
     "invalidStacCollections": "APIレスポンスは有効なSTACコレクションのリストではありません。",
@@ -152,13 +161,43 @@
     "title": "機能 | 機能"
   },
   "fileViewer": {
-    "archive": {},
+    "archive": {
+      "downloadSelectedFile": "",
+      "downloadSelectedBundle": "",
+      "insecureContext": "",
+      "selectFiles": "",
+      "summary": ""
+    },
+    "downloadWhole": "",
+    "empty": "",
+    "error": "",
+    "fallback": "",
+    "imageError": "",
     "table": {
+      "filterLoaded": "",
+      "emptySheet": "",
+      "header": "",
       "options": {
-        "delimiter": {}
-      }
-    }
+        "delimiter": {
+          "comma": "",
+          "label": "",
+          "pipe": "",
+          "semicolon": "",
+          "tab": ""
+        }
+      },
+      "sheet": "",
+      "truncatedColumns": "",
+      "truncatedFields": "",
+      "truncatedRows": ""
+    },
+    "truncated": "",
+    "truncatedEnd": "",
+    "truncatedOf": "",
+    "view": "",
+    "viewImage": ""
   },
+  "filter": "",
   "fullscreen": {
     "exit": "全画面表示を終了",
     "exitLabel": "✕",
@@ -211,10 +250,12 @@
     "draftRestored": "以前のセッションからの未保存の変更が復元されました。",
     "edit": "編集",
     "leave": "離れる",
+    "stay": "",
     "save": "保存",
     "noUndo": "この操作は元に戻せません。",
     "unsavedChanges": "未保存の変更があります。",
     "confirmLeavePage": "本当にこのページを離れますか？",
+    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "未保存の変更",
     "validate": "検証"
   },
@@ -243,6 +284,7 @@
     "close": "閉じる",
     "displayLimit": {
       "message": "このデータセットは非常に大きいため、表示するとブラウザの動作が重くなったり、フリーズしたりする可能性があります。",
+      "showAnyway": "",
       "title": "大規模データセット"
     },
     "fit": "全体表示",
@@ -255,7 +297,9 @@
       "title": "レイヤ",
       "unnamed": "名無し#{id}"
     },
-    "location": {},
+    "location": {
+      "description": ""
+    },
     "maxLayers": "一度に表示できるレイヤーは最大{max}件です。先にいずれかのレイヤーを非表示にしてください。",
     "nobasemap": "利用可能なベースマップがありません。",
     "nodata": "メタデータ内に位置情報がありません。",
@@ -284,6 +328,7 @@
     "selectedLabel": "選択中"
   },
   "open": "開く",
+  "openInNewTab": "",
   "pagination": {
     "first": "« 最初",
     "last": "最後 »",
@@ -339,12 +384,20 @@
       "addValue": "Enterキーを押して値を追加",
       "helpText": "値を入力"
     },
+    "arrayContains": "",
     "arrayContainsDescription": "配列が指定されたすべての値を含んでいる",
+    "arrayContainedBy": "",
     "arrayContainedByDescription": "配列が指定された値の部分集合である",
+    "arrayEquals": "",
     "arrayEqualsDescription": "配列の要素が順序に関わらず一致する（同じ要素を含む）",
+    "arrayOverlaps": "",
     "arrayOverlapsDescription": "配列が指定された値のいずれかを含んでいる場合",
+    "between": "",
+    "betweenOperatorDescription": "",
     "collectionsRequired": "アイテムを検索するには、一つ以上のコレクションを選択してください。",
     "dateDescription": "すべての時刻はUTC (協定世界時) です",
+    "disabledDueToSingleDate": "",
+    "droppedFilters": "",
     "enterCollections": "1つ以上のコレクションIDを入力してください...",
     "enterItemIds": "1つ以上のアイテムIDを入力してください...",
     "enterSearchTerms": "1つ以上の検索語句を入力してください...",
@@ -355,6 +408,8 @@
     "freeTextDescription": "タイトルや説明などのフィールドで、与えられた語句のうち少なくとも1つを検索します。",
     "greaterThan": "より大きい",
     "greaterThanEqual": "以上",
+    "in": "",
+    "inOperatorDescription": "",
     "itemIds": "アイテム ID",
     "itemsPerPage": "ページあたりの件数",
     "itemsPerPageDescription": "ページあたりのアイテム表示件数 （最大 {maxItems} 件）",
@@ -363,7 +418,8 @@
     "likeOperatorDescription": "ワイルドカード文字を使用できます。 `_` は1文字にマッチし、 `%` は任意の文字数にマッチします。 ワイルドカード文字自体を検索するには、文字の前に `\\` を付ける必要があります。",
     "logical": {
       "and": "すべてのフィルターにマッチ (AND)",
-      "or": "いずれかのフィルターにマッチ (OR)"
+      "or": "いずれかのフィルターにマッチ (OR)",
+      "not": ""
     },
     "matches": "マッチ",
     "metaDescription": "{title} のデータを検索します。",
@@ -389,6 +445,7 @@
     "title": "検索",
     "useInItemSearch": "アイテム検索でコレクションを開く | アイテム検索で {count} 件のコレクションを開く"
   },
+  "selectAll": "",
   "showMore": "さらに表示...",
   "sidebar": {
     "switchCatalog": "カタログを切り替え"
@@ -454,6 +511,8 @@
       "maxContains": "に含まれている最大数",
       "minContains": "少なくとも含む",
       "missingProperty": "不足しているプロパティ",
+      "multipleOf": "",
+      "passingSchemas": "",
       "pattern": "パターン",
       "property": "属性",
       "propertyName": "属性名",
@@ -474,8 +533,18 @@
   "switchToDarkMode": "ダークモードに切り替える",
   "switchToLightMode": "ライトモードに切り替え",
   "table": {
+    "column": "",
     "emptyFilteredText": "リクエストにマッチするレコードはありません",
     "emptyText": "表示するレコードがありません",
+    "limitedRows": "",
+    "limitedRowsOf": "",
+    "limitedRowsOfEstimate": "",
+    "loadedRows": "",
+    "loadedRowsOf": "",
+    "loadedRowsOfEstimate": "",
+    "rowNumber": "",
+    "rows": "",
+    "scrollToLoadMore": "",
     "sort": {
       "asc": "クリックして昇順に並べ替え",
       "clear": "クリックして並べ替えをクリア",
