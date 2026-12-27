@@ -202,10 +202,11 @@
     "discardDraft": "Descartar as alterações restauradas",
     "draftRestored": "Alterações não salvas da sessão anterior foram restauradas.",
     "edit": "Editar",
-    "leavePage": "Sair da página",
+    "leave": "Sair",
     "save": "Salvar",
     "noUndo": "Esta ação não pode ser desfeita.",
-    "unsavedChangesLeave": "Você tem alterações não salvas. Deseja mesmo sair desta página?",
+    "unsavedChanges": "Você tem alterações não salvas.",
+    "confirmLeavePage": "Deseja mesmo sair desta página?",
     "unsavedChangesTitle": "Alterações não salvas",
     "validate": "Validar"
   },

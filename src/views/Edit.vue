@@ -29,9 +29,11 @@
 
       <ConfirmModal
         v-model="showLeaveConfirm" :title="$t('manage.unsavedChangesTitle')"
-        :confirmLabel="$t('manage.leavePage')" @confirm="resolveLeave(true)" @cancel="resolveLeave(false)"
+        :confirmLabel="$t('manage.leave')" :cancelLabel="$t('manage.stay')"
+        @confirm="resolveLeave(true)" @cancel="resolveLeave(false)"
       >
-        <p>{{ $t('manage.unsavedChangesLeave') }}</p>
+        <p>{{ $t('manage.unsavedChanges') }}</p>
+        <p>{{ $t('manage.confirmLeavePage') }}</p>
       </ConfirmModal>
     </section>
   </main>

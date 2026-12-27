@@ -1,5 +1,5 @@
 <template>
-  <component :is="authComponent" @submit="submit" @reset="reset" />
+  <component :is="authComponent" v-bind="authComponentProps" @submit="submit" @reset="reset" />
 </template>
 
 <script>

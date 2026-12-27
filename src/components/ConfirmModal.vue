@@ -7,7 +7,7 @@
         {{ confirmLabel }}
       </b-button>
       <b-button variant="secondary" @click="$emit('update:modelValue', false)">
-        {{ $t('cancel') }}
+        {{ cancelText }}
       </b-button>
     </template>
   </b-modal>
@@ -44,6 +44,10 @@ export default {
       type: String,
       required: true
     },
+    cancelLabel: {
+      type: String,
+      default: null
+    },
     variant: {
       type: String,
       default: 'danger'
@@ -53,6 +57,11 @@ export default {
       default: false
     }
   },
-  emits: ['update:modelValue', 'confirm', 'cancel']
+  emits: ['update:modelValue', 'confirm', 'cancel'],
+  computed: {
+    cancelText() {
+      return this.cancelLabel || this.$t('cancel');
+    }
+  }
 };
 </script>

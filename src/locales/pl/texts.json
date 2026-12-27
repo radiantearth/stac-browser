@@ -201,10 +201,11 @@
     "discardDraft": "Odrzuć przywrócone zmiany",
     "draftRestored": "Przywrócono niezapisane zmiany z poprzedniej sesji.",
     "edit": "Edytuj",
-    "leavePage": "Opuść stronę",
+    "leave": "Opuść",
     "save": "Zapisz",
     "noUndo": "Tej operacji nie można cofnąć.",
-    "unsavedChangesLeave": "Masz niezapisane zmiany. Czy na pewno chcesz opuścić tę stronę?",
+    "unsavedChanges": "Masz niezapisane zmiany.",
+    "confirmLeavePage": "Czy na pewno chcesz opuścić tę stronę?",
     "unsavedChangesTitle": "Niezapisane zmiany",
     "validate": "Waliduj"
   },

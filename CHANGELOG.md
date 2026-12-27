@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Links in descriptions open in a new tab, except links within the page
 - Notices and error messages appear right away instead of fading in
 - Plain text files get a "Show content" button instead of "Open", the dialog offers to open the whole file
+- The login form is a dialog like the other dialogs with a gray cancel button, which can also be closed with the X, Escape or a click outside of it
+- Leaving the editor with unsaved changes, or the login form with entered values through Escape or a click outside, asks to confirm with the buttons "Leave" and "Stay"
 
 ### Fixed
 
@@ -38,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Menu entries of the language chooser and the favorites export don't show the tooltip of their button anymore
 - A stored language that is only available for the data is restored when STAC Browser is opened again
 - Scrolling to the map or to lists keeps them clear of the shadow of the header and scrolls to the top of the page instead of a few pixels below it
+- The login form shows the `description` of the `authConfig` option again
 - The buttons of assets wrap into several rows instead of overflowing if there isn't enough space
 - Descenders of asset and provider titles are not cut off anymore
 
