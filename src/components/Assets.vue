@@ -3,7 +3,7 @@
     <h2 v-if="displayTitle">{{ displayTitle }}</h2>
     <b-accordion>
       <Asset
-        v-for="asset in assets" :asset="asset" :expand="expand(asset)"
+        v-for="asset in assets" :asset="asset" :expand="asset === onlyAsset || expand"
         :definition="definition" :key="asset.getKey()"
       />
     </b-accordion>
@@ -51,9 +51,15 @@ export default {
         return this.title;
       }
     },
-    // The only asset of an Item apart from its thumbnails
+    expand() {
+      if (this.definition) {
+        return false; // Don't expand assets for Item Asset Definitions
+      }
+      return null; // Let asset decide (e.g. depending on roles)
+    },
+    // The only asset of an Item apart from its thumbnails is expanded
     onlyAsset() {
-      if (!this.autoExpand) {
+      if (!this.autoExpand || this.definition) {
         return null;
       }
       let assets = this.assets.filter(asset => !this.mapSelection?.isThumbnail(asset));
@@ -61,17 +67,6 @@ export default {
         assets = this.assets;
       }
       return assets.length === 1 ? assets[0] : null;
-    }
-  },
-  methods: {
-    expand(asset) {
-      if (this.definition) {
-        return false; // Don't expand assets for Item Asset Definitions
-      }
-      else if (asset === this.onlyAsset) {
-        return true;
-      }
-      return null; // Let asset decide (e.g. depending on roles)
     }
   }
 };
