@@ -1,43 +1,152 @@
 {
-  "actions": {},
+  "actions": {
+    "openIn": ""
+  },
+  "additionalActions": "",
+  "additionalResources": "",
   "anonymized": {
     "title": "Anonymised"
   },
   "assets": {
-    "alternate": {},
-    "copyUrl": {},
-    "download": {},
-    "role": {}
+    "alternate": {
+      "main": ""
+    },
+    "copyUrl": {
+      "generic": "",
+      "withSource": ""
+    },
+    "currentlyShown": "",
+    "definition": "",
+    "download": {
+      "generic": "",
+      "withSource": ""
+    },
+    "hideFromMap": "",
+    "inItems": "",
+    "role": {
+      "data": "",
+      "metadata": ""
+    },
+    "showOnMap": "",
+    "showThumbnail": "",
+    "shown": ""
   },
   "authentication": {
-    "button": {},
-    "schemeTypes": {}
+    "button": {
+      "login": "",
+      "logout": "",
+      "title": ""
+    },
+    "chooseMethod": "",
+    "description": "",
+    "loggedOut": "",
+    "password": "",
+    "required": "",
+    "schemeTypes": {
+      "apiKey": "",
+      "http": "",
+      "oauth2": "",
+      "openIdConnect": "",
+      "s3": "",
+      "signedUrl": ""
+    },
+    "title": "",
+    "unauthorized": "",
+    "unsupported": "",
+    "unsupportedLong": "",
+    "user": ""
   },
+  "browse": "",
+  "cancel": "",
   "catalog": {
-    "license": "Licence"
+    "license": "Licence",
+    "temporalExtent": ""
   },
   "catalogs": {
     "filterByTitle": "Filter catalogues by title",
     "filterByTitleAndMore": "Filter catalogues by title, description or keywords",
+    "loadMore": "",
     "noMatches": "No catalogues match the given search criteria."
   },
-  "checkbox": {},
-  "copyErrors": {},
-  "deprecation": {},
-  "errors": {
-    "file": {},
-    "labels": {},
-    "networkError": "This issue may occur when servers don't allow external access via web browsers (e.g. when CORS headers are not present). @:errors.contactProvider",
-    "noExternalAccess": "Accessing external catalogues is not allowed!"
+  "checkbox": {
+    "false": "",
+    "true": ""
   },
-  "exampleCode": {},
+  "close": "",
+  "compressed": "",
+  "copy": "",
+  "copyErrors": {
+    "permission": "",
+    "unsupported": ""
+  },
+  "default": "",
+  "defaultWithValue": "",
+  "deprecated": "",
+  "deprecation": {
+    "fallbackTitle": "",
+    "latestVersion": "",
+    "otherVersionsNotice": "",
+    "otherVersionsTitle": "",
+    "outdatedTitle": "",
+    "predecessorVersion": "",
+    "successorVersion": "",
+    "warning": ""
+  },
+  "description": "",
+  "downloading": "",
+  "encrypted": "",
+  "errors": {
+    "apiListRequested": "",
+    "authFailed": "",
+    "badRequest": "",
+    "contactProvider": "",
+    "default": "",
+    "file": {
+      "invalid": "",
+      "rangesUnsupported": "",
+      "tooLarge": "",
+      "unsupported": ""
+    },
+    "forbidden": "",
+    "invalidJsonObject": "",
+    "invalidStacCollections": "",
+    "invalidStacItems": "",
+    "labels": {
+      "cause": "",
+      "code": "",
+      "reason": "",
+      "requestURL": ""
+    },
+    "loadApiCollectionsFailed": "",
+    "loadApiItemsFailed": "",
+    "loadFilteredItems": "",
+    "loadItems": "",
+    "missingPermissions": "",
+    "networkError": "This issue may occur when servers don't allow external access via web browsers (e.g. when CORS headers are not present). @:errors.contactProvider",
+    "noExternalAccess": "Accessing external catalogues is not allowed!",
+    "notFound": "",
+    "serverError": "",
+    "title": "",
+    "unauthorized": ""
+  },
+  "exampleCode": {
+    "title": "",
+    "storeAs": "",
+    "installDependencies": ""
+  },
+  "externalInfo": "",
   "favorites": {
     "add": "Add to favourites",
     "empty": "No favourites have been added yet. To add favourites, use the 'Favourite' button on the page of a catalogue, collection, or item.",
+    "export": "",
     "exportDescription": "Export the favourites to a file, e.g. to import them in another browser.",
     "exportFormats": {
+      "csv": "",
+      "excel": "",
+      "json": "",
       "stac": "STAC Catalogue"
     },
+    "import": "",
     "importDescription": "Import favourites from a file that was exported before.",
     "importInvalid": "The selected file does not contain favourites.",
     "imported": "{count} new favourites were imported.",
@@ -46,76 +155,420 @@
     "remove": "Remove from favourites",
     "title": "Favourites"
   },
-  "features": {},
+  "featureExperimental": "",
+  "features": {
+    "empty": "",
+    "noProperties": "",
+    "title": ""
+  },
   "fileViewer": {
+    "archive": {
+      "downloadSelectedFile": "",
+      "downloadSelectedBundle": "",
+      "insecureContext": "",
+      "selectFiles": "",
+      "summary": ""
+    },
+    "downloadWhole": "",
+    "empty": "",
+    "error": "",
+    "fallback": "",
+    "imageError": "",
     "table": {
+      "filterLoaded": "",
+      "emptySheet": "",
+      "header": "",
       "options": {
-        "delimiter": {}
+        "delimiter": {
+          "comma": "",
+          "label": "",
+          "pipe": "",
+          "semicolon": "",
+          "tab": ""
+        }
+      },
+      "sheet": "",
+      "truncatedColumns": "",
+      "truncatedFields": "",
+      "truncatedRows": ""
+    },
+    "truncated": "",
+    "truncatedEnd": "",
+    "truncatedOf": "",
+    "view": "",
+    "viewImage": ""
+  },
+  "filter": "",
+  "fullscreen": {
+    "exit": "",
+    "exitLabel": "",
+    "show": "",
+    "showLabel": ""
+  },
+  "goBack": {
+    "description": "",
+    "label": "",
+    "refererDescription": "Go back to the last visited page in the catalogue"
+  },
+  "goToCollection": {
+    "description": "",
+    "descriptionWithTitle": "",
+    "label": ""
+  },
+  "goToParent": {
+    "description": "",
+    "descriptionWithTitle": "",
+    "label": ""
+  },
+  "in": "",
+  "index": {
+    "api": "",
+    "catalog": "Catalogue",
+    "load": "",
+    "selectStacIndex": "",
+    "specifyCatalog": "Please specify a STAC Catalogue or API...",
+    "urlInvalid": "",
+    "urlMissingHost": "",
+    "urlMissingProtocol": ""
+  },
+  "items": {
+    "filter": "",
+    "filterChangesNotApplied": "",
+    "hideFilter": "",
+    "noTime": "",
+    "noneAvailableForCollection": "",
+    "showFilter": ""
+  },
+  "loading": "",
+  "manage": {
+    "addCollection": "",
+    "addItem": "",
+    "confirmDeleteTitle": "",
+    "confirmDeleteMessage": "",
+    "create": "",
+    "delete": "",
+    "discardDraft": "",
+    "draftRestored": "",
+    "edit": "",
+    "leave": "",
+    "stay": "",
+    "save": "",
+    "noUndo": "",
+    "unsavedChanges": "",
+    "confirmLeavePage": "",
+    "confirmLeaveDialog": "",
+    "unsavedChangesTitle": "",
+    "validate": ""
+  },
+  "map": "",
+  "mapping": {
+    "attribution": {
+      "collapseLabel": "",
+      "description": "",
+      "label": ""
+    },
+    "bboxSelect": {
+      "add": "",
+      "eastLon": "",
+      "error": {
+        "incomplete": "",
+        "invalidLat": "",
+        "invalidLon": "",
+        "latOrder": "",
+        "lonOrder": ""
+      },
+      "northLat": "",
+      "remove": "",
+      "southLat": "",
+      "westLon": ""
+    },
+    "close": "",
+    "displayLimit": {
+      "message": "",
+      "showAnyway": "",
+      "title": ""
+    },
+    "fit": "",
+    "focusHint": "",
+    "layers": {
+      "base": "",
+      "footprint": "",
+      "moveDown": "",
+      "moveUp": "",
+      "title": "",
+      "unnamed": ""
+    },
+    "location": {
+      "description": ""
+    },
+    "maxLayers": "",
+    "nobasemap": "",
+    "nodata": "",
+    "zoom": {
+      "in": {
+        "description": "",
+        "label": ""
+      },
+      "out": {
+        "description": "",
+        "label": ""
       }
     }
   },
-  "fullscreen": {},
-  "goBack": {
-    "refererDescription": "Go back to the last visited page in the catalogue"
+  "messageForSchemaError": "",
+  "metadata": {
+    "general": "",
+    "title": ""
   },
-  "goToCollection": {},
-  "goToParent": {},
-  "index": {
-    "catalog": "Catalogue",
-    "specifyCatalog": "Please specify a STAC Catalogue or API..."
+  "multiselect": {
+    "andMore": "",
+    "deselectLabel": "",
+    "keywordsPlaceholder": "",
+    "placeholder": "",
+    "selectLabel": "",
+    "selectedLabel": ""
   },
-  "items": {},
-  "manage": {},
-  "mapping": {
-    "attribution": {},
-    "bboxSelect": {
-      "error": {}
-    },
-    "displayLimit": {},
-    "layers": {},
-    "location": {},
-    "zoom": {
-      "in": {},
-      "out": {}
+  "open": "",
+  "openInNewTab": "",
+  "pagination": {
+    "first": "",
+    "last": "",
+    "next": "",
+    "previous": ""
+  },
+  "poweredBy": "",
+  "programming": {
+    "csharp": "",
+    "curl": "",
+    "go": "",
+    "java": "",
+    "javascript": "",
+    "python": "",
+    "r": "",
+    "rust": ""
+  },
+  "protocol": {
+    "azure": "",
+    "file": "",
+    "ftp": "",
+    "gcs": "",
+    "oss": "",
+    "s3": {
+      "amazonaws.com": "",
+      "default": ""
     }
   },
-  "metadata": {},
-  "multiselect": {},
-  "pagination": {},
-  "programming": {},
-  "protocol": {
-    "s3": {}
-  },
   "providers": {
-    "role": {}
+    "email": "",
+    "homepage": "",
+    "role": {
+      "host": "",
+      "licensor": "",
+      "processor": "",
+      "producer": ""
+    },
+    "title": ""
   },
-  "read": {},
+  "read": {
+    "less": "",
+    "more": ""
+  },
+  "reset": "",
   "search": {
-    "arrayInput": {},
-    "logical": {},
-    "tabs": {}
+    "addCollections": "",
+    "addDate": "",
+    "addFilter": "",
+    "additionalFilters": "",
+    "addItemIds": "",
+    "addSearchTerm": "",
+    "arrayInput": {
+      "addValue": "",
+      "helpText": ""
+    },
+    "arrayContains": "",
+    "arrayContainsDescription": "",
+    "arrayContainedBy": "",
+    "arrayContainedByDescription": "",
+    "arrayEquals": "",
+    "arrayEqualsDescription": "",
+    "arrayOverlaps": "",
+    "arrayOverlapsDescription": "",
+    "between": "",
+    "betweenOperatorDescription": "",
+    "collectionsRequired": "",
+    "dateDescription": "",
+    "disabledDueToSingleDate": "",
+    "droppedFilters": "",
+    "enterCollections": "",
+    "enterItemIds": "",
+    "enterSearchTerms": "",
+    "equalTo": "",
+    "filterBySpatialExtent": "",
+    "filterCollection": "",
+    "freeText": "",
+    "freeTextDescription": "",
+    "greaterThan": "",
+    "greaterThanEqual": "",
+    "in": "",
+    "inOperatorDescription": "",
+    "itemIds": "",
+    "itemsPerPage": "",
+    "itemsPerPageDescription": "",
+    "lessThan": "",
+    "lessThanEqual": "",
+    "likeOperatorDescription": "",
+    "logical": {
+      "and": "",
+      "or": "",
+      "not": ""
+    },
+    "matches": "",
+    "metaDescription": "",
+    "modifyCriteria": "",
+    "noFurtherItemsFound": "",
+    "noItemsFound": "",
+    "noOperatorsError": "",
+    "noOptions": "",
+    "notEqualTo": "",
+    "notFullySupported": "",
+    "notSupported": "",
+    "placeholder": "",
+    "removeDate": "",
+    "selectCollections": "",
+    "selectDateRange": "",
+    "selectForItemSearch": "",
+    "spatialExtent": "",
+    "tabs": {
+      "collections": "",
+      "items": ""
+    },
+    "temporalExtent": "",
+    "title": "",
+    "useInItemSearch": ""
   },
+  "selectAll": "",
+  "showMore": "",
   "sidebar": {
     "switchCatalog": "Switch Catalogue"
   },
   "sort": {
-    "asc": {},
-    "desc": {}
+    "asc": {
+      "label": "",
+      "title": ""
+    },
+    "desc": {
+      "label": "",
+      "title": ""
+    },
+    "title": ""
   },
   "source": {
-    "language": {},
-    "share": {},
-    "validationParams": {},
-    "validationReport": {}
+    "conformanceClasses": "",
+    "detailsAboutSource": "",
+    "extension": "",
+    "externalData": "",
+    "fileFormat": "",
+    "id": "",
+    "invalid": "",
+    "label": "",
+    "language": {
+      "label": "",
+      "onlyData": "",
+      "onlyUI": "",
+      "switch": ""
+    },
+    "locatedAt": "",
+    "manage": "",
+    "share": {
+      "bsky": "",
+      "email": "",
+      "label": "",
+      "mastodon": "",
+      "message": "",
+      "sharePageWithOthers": "",
+      "title": "",
+      "withOthers": "",
+      "x": ""
+    },
+    "stacExtension": "",
+    "stacVersion": "",
+    "statistics": "",
+    "title": "",
+    "valid": "",
+    "validating": "",
+    "validationNA": "",
+    "validationParams": {
+      "additionalProperty": "",
+      "allowedValue": "",
+      "allowedValues": "",
+      "comparison": "",
+      "depsCount": "",
+      "exclusive": "",
+      "failingKeyword": "",
+      "format": "",
+      "i": "",
+      "j": "",
+      "limit": "",
+      "maxContains": "",
+      "minContains": "",
+      "missingProperty": "",
+      "multipleOf": "",
+      "passingSchemas": "",
+      "pattern": "",
+      "property": "",
+      "propertyName": "",
+      "type": ""
+    },
+    "validationReport": {
+      "disclaimer": "",
+      "result": "",
+      "title": ""
+    }
   },
+  "stacAssets": "",
   "stacCatalog": "Catalogue | Catalogues",
+  "stacCollection": "",
+  "stacEntity": "",
+  "stacItem": "",
+  "submit": "",
+  "switchToDarkMode": "",
+  "switchToLightMode": "",
   "table": {
-    "sort": {}
+    "column": "",
+    "emptyFilteredText": "",
+    "emptyText": "",
+    "limitedRows": "",
+    "limitedRowsOf": "",
+    "limitedRowsOfEstimate": "",
+    "loadedRows": "",
+    "loadedRowsOf": "",
+    "loadedRowsOfEstimate": "",
+    "rowNumber": "",
+    "rows": "",
+    "scrollToLoadMore": "",
+    "sort": {
+      "asc": "",
+      "clear": "",
+      "desc": ""
+    }
   },
-  "tree": {},
+  "thumbnails": "",
+  "tree": {
+    "moreCollectionPagesAvailable": "",
+    "noChildren": ""
+  },
   "view": {
-    "list": {},
-    "tiles": {}
+    "list": {
+      "label": "",
+      "title": ""
+    },
+    "tiles": {
+      "label": "",
+      "title": ""
+    },
+    "title": ""
   },
-  "widgets": {}
+  "widgets": {
+    "featured": ""
+  }
 }
