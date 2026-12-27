@@ -73,7 +73,8 @@ import TextViewer from '../viewers/Text.js';
 import XMLViewer from '../viewers/XML.js';
 
 const disableDownloadTypes = [...zarrMediaTypes];
-// Files apart from images that browsers show instead of downloading them
+// Files apart from images that browsers show instead of downloading them.
+// Browsers also play audio and video files, consider adding them if they occur in catalogs.
 const browserDocumentTypes = [
   'text/html',
   'application/xhtml+xml',
