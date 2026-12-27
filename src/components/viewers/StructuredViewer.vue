@@ -38,6 +38,11 @@ export default {
   max-height: 60vh;
 }
 
+// Uses the height of the maximized dialog
+.modal-fullscreen .structured-code :deep(.code-scroll) {
+  max-height: calc(100vh - 11rem);
+}
+
 // The note for truncated files after the last text
 .structured-code :deep(code::after) {
   content: var(--file-viewer-truncated);

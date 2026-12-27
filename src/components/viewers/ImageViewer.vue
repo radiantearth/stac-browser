@@ -1,9 +1,10 @@
 <template>
   <FileViewerModal :data="data" :title="title" :loading="!loaded && !error" :error="error">
-    <div ref="image" class="file-viewer-image position-relative">
-      <FullscreenButton v-if="loaded" class="position-absolute" :element="() => $refs.image" />
+    <div class="overflow-auto">
       <AuthImage
-        class="img-fluid d-block m-auto" :src="data.getAbsoluteUrl()" :alt="title" :crossorigin="crossOriginMedia"
+        class="file-viewer-image img-fluid d-block m-auto" :class="{ zoomed }" tabindex="0"
+        :src="data.getAbsoluteUrl()" :alt="title" :crossorigin="crossOriginMedia"
+        @click="zoomed = !zoomed" @keydown.enter="zoomed = !zoomed"
         @load="loaded = true; error = null" @error="loaded = false; error = $t('fileViewer.imageError')"
       />
     </div>
@@ -20,15 +21,16 @@ export default {
   name: 'ImageViewer',
   components: {
     AuthImage: defineAsyncComponent(() => import('../AuthImage.vue')),
-    FileViewerModal,
-    FullscreenButton: defineAsyncComponent(() => import('../FullscreenButton.vue'))
+    FileViewerModal
   },
   mixins: [
     ViewerMixin
   ],
   data() {
     return {
-      loaded: false
+      loaded: false,
+      // Shows the image in its natural size instead of fitting it
+      zoomed: false
     };
   },
   computed: {
@@ -39,23 +41,18 @@ export default {
 
 <style lang="scss" scoped>
 .file-viewer-image {
-  > .fullscreen-button {
-    top: 0.25rem;
-    right: 0.25rem;
-  }
+  cursor: zoom-in;
+}
 
-  // Fits the image on the screen, the auto margins center it
-  &.fullscreen {
-    display: flex;
+// Fits the image into the maximized dialog
+.modal-fullscreen .file-viewer-image {
+  max-height: calc(100vh - 11rem);
+}
 
-    > img {
-      max-height: 100%;
-    }
-
-    > .fullscreen-button {
-      top: 1rem;
-      right: 1rem;
-    }
-  }
+// After the rule above, which has the same specificity
+.file-viewer-image.zoomed {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
 }
 </style>

@@ -165,7 +165,34 @@ test.describe('File viewers', () => {
     await expect(image).toBeVisible({ timeout: 15000 });
     await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBe(1);
     await expect(modal.locator('.spinner-border')).toHaveCount(0);
-    await expect(modal.locator('.file-viewer-image button', { hasText: /⛶|fullscreen/i })).toBeVisible();
+  });
+
+  test('images can be shown in their natural size', async ({ page, worker }) => {
+    const href = 'https://stac.example/wide.svg';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="100"><rect width="4000" height="100" fill="teal"/></svg>';
+    const file = serveFile(href, new TextEncoder().encode(svg), { headers: { 'Content-Type': 'image/svg+xml' } });
+    const modal = await openViewer(page, worker, { href, type: 'image/svg+xml' }, file.handler, 'Show image');
+
+    const image = modal.getByRole('img', { name: 'Data file' });
+    await expect(image).toBeVisible({ timeout: 15000 });
+    const width = () => image.evaluate(img => img.getBoundingClientRect().width);
+    await expect.poll(width).toBeLessThan(4000);
+    await image.click();
+    await expect.poll(width).toBe(4000);
+    await image.press('Enter');
+    await expect.poll(width).toBeLessThan(4000);
+  });
+
+  test('the dialog can be maximized', async ({ page, worker }) => {
+    const href = 'https://stac.example/notes.txt';
+    const modal = await openViewer(page, worker, { href, type: 'text/plain' }, serveFile(href, new TextEncoder().encode('Hello')).handler);
+    const dialog = page.locator('.file-viewer-modal .modal-dialog');
+
+    await expect(dialog).not.toHaveClass(/modal-fullscreen/);
+    await modal.getByRole('button', { name: 'Maximize' }).click();
+    await expect(dialog).toHaveClass(/modal-fullscreen/);
+    await modal.getByRole('button', { name: 'Restore' }).click();
+    await expect(dialog).not.toHaveClass(/modal-fullscreen/);
   });
 
   test('shows an error if the image can\'t be loaded', async ({ page, worker }) => {
