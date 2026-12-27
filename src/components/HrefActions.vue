@@ -65,6 +65,7 @@ import AuthUtils from './auth/utils';
 import { browserProtocols } from 'stac-js/src/http';
 import { imageMediaTypes, geojsonMediaType, svgMediaType, wozMediaTypes, zarrMediaTypes } from 'stac-js/src/mediatypes';
 import { getGeoZarrSourceOptionsFromAsset, getWebMapLinks } from 'ol-stac/util.js';
+import { mapboxStyleMediaType } from 'ol-stac/mapboxStyle.js';
 import { getViewer } from '../plugins/viewers.js';
 import { getMediaType, matchesMediaType } from '../mediatypes.js';
 import JSONViewer from '../viewers/JSON.js';
@@ -82,7 +83,7 @@ const browserDocumentTypes = [
   ...JSONViewer.mediaTypes,
   ...XMLViewer.mediaTypes
 ];
-const mapTypes = imageMediaTypes.concat([geojsonMediaType]).concat(wozMediaTypes);
+const mapTypes = imageMediaTypes.concat([geojsonMediaType, mapboxStyleMediaType]).concat(wozMediaTypes);
 
 let i = 0;
 
@@ -234,8 +235,15 @@ export default {
       return this.mapSelection && !this.hideMapButtons && this.canShowOnMap && !this.shown;
     },
     hasHideButton() {
+      if (this.hideMapButtons) {
+        return false;
+      }
+      if (this.isAsset && this.data.type === mapboxStyleMediaType) {
+        // Hiding a style that isn't applied (e.g. replaced by another one) or the default style doesn't change the map
+        return Boolean(this.mapSelection?.isOnMap(this.data) && !this.mapSelection.isDefaultStyle(this.data));
+      }
       // Also for selected data sources that failed to load and have no layer
-      return !this.hideMapButtons && (this.isAsset || this.isWebMapLink)
+      return (this.isAsset || this.isWebMapLink)
         && Boolean(this.mapSelection?.isOnMap(this.data) || this.mapSelection?.isSelected(this.data));
     },
     viewerPlugin() {

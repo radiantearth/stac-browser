@@ -63,7 +63,7 @@ export default {
   ],
   provide() {
     return {
-      layerVisibilityChanged: () => this.$emit('changed', this.getShownData())
+      layerVisibilityChanged: () => this.$emit('changed', this.getShownData(), this.getStyledData())
     };
   },
   inject: {
@@ -236,7 +236,7 @@ export default {
       this.stacLayer.on('sourceready', this.fit);
       this.stacLayer.on('layersready', () => {
         this.empty = this.stacLayer.isEmpty();
-        this.$emit('changed', this.getShownData());
+        this.$emit('changed', this.getShownData(), this.getStyledData());
       });
       this.map.addLayer(this.stacLayer);
 
@@ -351,8 +351,22 @@ export default {
       }
       return this.stacLayer.getLayers().getArray()
         .filter(layer => MapUtils.isLayerVisible(this.map, layer))
-        .map(layer => layer.get('stac'))
+        // The style asset that ol-stac applied to the layer is shown, too
+        .flatMap(layer => [layer.get('stac'), layer.get('stacStyle')])
         .filter(stac => stac instanceof STACReference);
+    },
+    getStyledData() {
+      if (!this.stacLayer) {
+        return [];
+      }
+      // Also for hidden layers, the style is still applied to the data
+      return this.stacLayer.getLayers().getArray()
+        .filter(layer => layer.get('stacStyle') || layer.get('stacDefaultStyle'))
+        .map(layer => ({
+          data: layer.get('stac'),
+          style: layer.get('stacStyle') || null,
+          defaultStyle: layer.get('stacDefaultStyle') || null
+        }));
     }
   }
 };

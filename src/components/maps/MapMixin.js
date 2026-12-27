@@ -27,7 +27,7 @@ register(proj4); // required to support source reprojection
 
 export default {
   computed: {
-    ...mapState(['buildTileUrlTemplate', 'colorMode', 'crossOriginMedia', 'displayGeoTiffByDefault', 'displayPreview', 'displayOverview', 'getMapSourceOptions', 'getStacLayerOptions', 'maxDisplayPixels', 'useTileLayerAsFallback', 'uiLanguage']),
+    ...mapState(['buildTileUrlTemplate', 'colorMode', 'crossOriginMedia', 'displayGeoTiffByDefault', 'displayPreview', 'displayOverview', 'getMapSourceOptions', 'getStacLayerOptions', 'maxDisplayPixels', 'styleWebfonts', 'useTileLayerAsFallback', 'uiLanguage']),
     ...mapGetters(['getRequestUrl']),
     stacLayerOptions() {
       const options = {
@@ -51,6 +51,10 @@ export default {
       // null = use the ol-stac default
       if (typeof this.maxDisplayPixels === 'number') {
         options.maxDisplayPixels = this.maxDisplayPixels;
+      }
+      // null = no web fonts (ol-stac default)
+      if (typeof this.styleWebfonts === 'string') {
+        options.styleWebfonts = this.styleWebfonts;
       }
       return options;
     },

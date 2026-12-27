@@ -295,7 +295,8 @@
       "moveDown": "Move down",
       "moveUp": "Move up",
       "title": "Layers",
-      "unnamed": "Unnamed #{id}"
+      "unnamed": "Unnamed #{id}",
+      "withStyle": "{title}, style: {style}"
     },
     "location": {
       "description": "Go to your location"

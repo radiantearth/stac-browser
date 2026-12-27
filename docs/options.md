@@ -83,6 +83,7 @@ The override order for the configuration is:
   - [displayOverviewsForChildren](#displayoverviewsforchildren)
   - [displayGeoTiffByDefault](#displaygeotiffbydefault)
   - [maxDisplayPixels](#maxdisplaypixels)
+  - [styleWebfonts](#stylewebfonts)
   - [crs](#crs)
   - [getMapSourceOptions](#getmapsourceoptions)
   - [getStacLayerOptions](#getstaclayeroptions)
@@ -530,6 +531,19 @@ The maximum number of pixels the coarsest resolution level of a GeoTIFF or Zarr 
 Larger assets are not shown on the map automatically. When such an asset is selected through the "Show on map" button, STAC Browser asks for confirmation before displaying it.
 
 If set to `null` (default), the ol-stac default (16 megapixels) applies. Set to a higher number to allow larger assets, or to `Infinity` to display assets of any size without confirmation.
+
+### styleWebfonts
+
+Corresponds to the ol-stac parameter `styleWebfonts`.
+
+The URL template for loading the web fonts that labels in Mapbox/MapLibre style assets use, e.g. `https://cdn.jsdelivr.net/npm/@fontsource/{font-family}/{fontweight}{-fontstyle}.css` for [Fontsource](https://fontsource.org/). The placeholders are described in the [font handling of ol-mapbox-style](https://github.com/openlayers/ol-mapbox-style#font-handling).
+
+If set to `null` (default), no web fonts are loaded and labels use the fonts that the browser provides, so that no font requests are sent to other servers. If set, styles that specify their own font location (`ol:webfonts` metadata) load their fonts from there instead.
+
+> [!CAUTION]  
+> The fonts are loaded as stylesheets into the page, so if this option is set, the style files of every catalog that STAC Browser opens can add stylesheets from servers of their choice.
+> These stylesheets apply to the whole page, not only to the map, and the servers receive the IP addresses of your users.
+> To limit this, disable [`allowExternalAccess`](#allowexternalaccess) or serve STAC Browser with a [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) whose `style-src` and `font-src` only allow your font server.
 
 ### crs
 
