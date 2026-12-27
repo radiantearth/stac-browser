@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The login form shows the `description` of the `authConfig` option again
 - The buttons of assets wrap into several rows instead of overflowing if there isn't enough space
 - Descenders of asset and provider titles are not cut off anymore
+- The management action "Add Item" is also shown if a collection is opened directly and `transactionsRequirePreflight` is enabled
 
 ## [5.2.2] - 2026-12-15
 
