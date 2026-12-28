@@ -2,10 +2,17 @@
 import { describe, expect, test, vi } from 'vitest';
 import { mountViewer } from './helpers.js';
 import limits from '../../src/limits.js';
+import { acquire } from '../../src/io/media.js';
 
 // Avoids loading the store, which needs the configuration of STAC Browser
 vi.mock('../../src/store/utils.js', () => ({
   getErrorMessage: error => error.message
+}));
+
+vi.mock('../../src/io/media.js', async importOriginal => ({
+  ...await importOriginal(),
+  acquire: vi.fn(() => Promise.resolve('blob:image')),
+  release: vi.fn()
 }));
 
 const { default: StructuredViewer } = await import('../../src/components/viewers/StructuredViewer.vue');
@@ -101,6 +108,20 @@ describe('TextViewer', () => {
     await vi.waitFor(() => expect(wrapper.find('h1').exists()).toBe(true));
     expect(wrapper.get('h1').text()).toBe('Title');
     expect(wrapper.get('a').attributes('href')).toBe('https://stac.example/other.md');
+  });
+
+  test('loads images of the catalog in Markdown with the header credentials', async () => {
+    const { wrapper } = await mountViewer(TextViewer, {
+      plugin: plugins.Markdown,
+      bytes: encode('![Image](img.png)'),
+      asset: { type: 'text/markdown' },
+      extendStore: store => {
+        store.state.requestHeaders = { 'X-Key': 'a' };
+        store.getters = { isExternalUrl: () => false, getRequestUrl: url => url };
+      }
+    });
+    await vi.waitFor(() => expect(wrapper.get('img').attributes('src')).toBe('blob:image'));
+    expect(acquire).toHaveBeenCalledWith(expect.anything(), 'https://stac.example/img.png');
   });
 
   test('stops at the limit', async () => {

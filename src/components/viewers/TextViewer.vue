@@ -5,7 +5,7 @@
     :truncated="truncated" :size="bytes" :total="source.size"
   >
     <template v-if="content?.text">
-      <Description v-if="content.format === 'markdown'" :description="content.text" :baseUrl="source.url" />
+      <Description v-if="content.format === 'markdown'" :description="content.text" :baseUrl="source.url" authImages />
       <div v-else class="file-viewer-text">{{ content.text }}</div>
     </template>
   </FileViewerModal>

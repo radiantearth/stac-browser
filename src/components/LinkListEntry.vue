@@ -8,7 +8,7 @@
       <Description v-if="link.description" :description="link.description" compact />
       <section class="link-actions">
         <h3 class="first">{{ $t('additionalActions') }}</h3>
-        <HrefActions vertical :data="link" size="sm" />
+        <HrefActions vertical :data="link" size="sm" :auth="auth" />
       </section>
       <MetadataGroups :data="link" type="Link" headerTag="h3" :ignoreFields="ignoredMetadataFields" />
     </b-popover>
@@ -19,6 +19,7 @@
 import { defineAsyncComponent } from 'vue';
 import HrefActions from './HrefActions.vue';
 import StacLink from './StacLink.vue';
+import AuthUtils from './auth/utils';
 import { getIgnoredFields } from '../ignored-metadata.js';
 
 let linkId = 0;
@@ -43,6 +44,9 @@ export default {
     }
   },
   computed: {
+    auth() {
+      return AuthUtils.resolveAuth(this.link);
+    },
     ignoredMetadataFields() {
       return getIgnoredFields(this.link, 'Link');
     },

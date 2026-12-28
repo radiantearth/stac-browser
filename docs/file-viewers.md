@@ -54,6 +54,7 @@ There is one viewer for each type of data, and format plugins that read the file
     The download contains the original file.
 - **Text**: Shows text, at most 2 MB.
   - `Markdown`: Markdown files (media types `text/markdown`, `text/x-markdown`), rendered without HTML.
+    Images of the catalog are loaded with the credentials, other images without.
   - `Text`: Plain text files (media type `text/plain`).
 - **Archive**: Lists the files in an archive with a filter and allows to download some of them, either as individual file or as a new archive.
   - `ZIP`: ZIP archives (media type `application/zip` and all `application/...+zip` media types such as `application/x.shapefile+zip`).

@@ -75,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Files with parameters in the media type, e.g. `text/plain; charset=utf-8`, can be opened in the browser like files without parameters
 - Menu entries of the language chooser and the favorites export don't show the tooltip of their button anymore
 - The login form shows the `description` of the `authConfig` option again
+- Links with `auth:refs` ask to log in before their actions are shown, like assets
 
 ## [5.2.2] - 2026-12-15
 

@@ -60,9 +60,10 @@ const ModalStub = {
 };
 
 // Mounts a viewer for a file that the fake store serves
-export async function mountViewer(component, { plugin, bytes, asset = {}, storeOptions = {}, href = 'https://stac.example/file' }) {
+export async function mountViewer(component, { plugin, bytes, asset = {}, storeOptions = {}, extendStore = null, href = 'https://stac.example/file' }) {
   const { mount } = await import('@vue/test-utils');
   const store = fakeStore(bytes, storeOptions);
+  extendStore?.(store);
   const data = { href, ...asset };
   const wrapper = mount(component, {
     props: { data, plugin: new plugin(data, null, plugin.name), modelValue: true },
