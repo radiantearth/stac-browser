@@ -16,10 +16,12 @@
       "withSource": "Copiar URL para {source}"
     },
     "currentlyShown": "Este é o recurso que está a ser mostrado.",
+    "definition": "",
     "download": {
       "generic": "Download",
       "withSource": "Download de {source}"
     },
+    "hideFromMap": "",
     "inItems": "Recurso em Itens | Recursos em Itens",
     "role": {
       "data": "Dados",
@@ -70,6 +72,7 @@
     "true": "sim"
   },
   "close": "Fechar",
+  "compressed": "",
   "copy": "Cópia",
   "copyErrors": {
     "permission": "Não foi possível copiar. Verifique as permissões do navegador.",
@@ -89,13 +92,20 @@
     "warning": "Tenha em atenção que este {type} está descontinuado e pode ser removido a qualquer momento. Provavelmente deve deixar de ser usado o mais rapidamente possível. Evite usá-lo em novos projetos."
   },
   "description": "Descrição",
+  "downloading": "",
+  "encrypted": "",
   "errors": {
     "apiListRequested": "A solicitação é inválida. Solicitações diretas para as rotas /collections e .../items não são suportados atualmente.",
     "authFailed": "O pedido resultou em erro. Os detalhes de autenticação fornecidos podem estar incorretos.",
     "badRequest": "O pedido é inválido. Isto pode ser devido a parâmetros inválidos, por exemplo num pedido de pesquisa, ou pode ser um bug no STAC Browser.",
     "contactProvider": "Por favor contacte o operador do serviço para resolver o problema.",
     "default": "A página pedida não pôde ser carregada.",
-    "file": {},
+    "file": {
+      "invalid": "",
+      "rangesUnsupported": "",
+      "tooLarge": "",
+      "unsupported": ""
+    },
     "forbidden": "As credenciais especificadas para este pedido são inválidas, por exemplo um token da API expirado ou inválido. Forneça outras credenciais e tente novamente.",
     "invalidJsonObject": "A resposta não é um objeto JSON válido.",
     "invalidStacCollections": "A resposta da API não é uma lista válida de coleções STAC.",
@@ -123,6 +133,7 @@
     "storeAs": "Guardar código como:",
     "installDependencies": "Instalação de dependências:"
   },
+  "externalInfo": "",
   "favorites": {
     "add": "Adicionar aos favoritos",
     "empty": "Nenhum favorito foi adicionado ainda. Para adicionar favoritos, use o botão 'Favorito' na página de um catálogo, coleção ou item.",
@@ -150,13 +161,43 @@
     "title": "Funcionalidade | Funcionalidades"
   },
   "fileViewer": {
-    "archive": {},
+    "archive": {
+      "downloadSelectedFile": "",
+      "downloadSelectedBundle": "",
+      "insecureContext": "",
+      "selectFiles": "",
+      "summary": ""
+    },
+    "downloadWhole": "",
+    "empty": "",
+    "error": "",
+    "fallback": "",
+    "imageError": "",
     "table": {
+      "filterLoaded": "",
+      "emptySheet": "",
+      "header": "",
       "options": {
-        "delimiter": {}
-      }
-    }
+        "delimiter": {
+          "comma": "",
+          "label": "",
+          "pipe": "",
+          "semicolon": "",
+          "tab": ""
+        }
+      },
+      "sheet": "",
+      "truncatedColumns": "",
+      "truncatedFields": "",
+      "truncatedRows": ""
+    },
+    "truncated": "",
+    "truncatedEnd": "",
+    "truncatedOf": "",
+    "view": "",
+    "viewImage": ""
   },
+  "filter": "",
   "fullscreen": {
     "exit": "Sair do ecrã completo",
     "exitLabel": "✕",
@@ -165,7 +206,8 @@
   },
   "goBack": {
     "description": "Voltar para {type}",
-    "label": "Voltar"
+    "label": "Voltar",
+    "refererDescription": ""
   },
   "goToCollection": {
     "description": "Ir para a coleção associada",
@@ -208,10 +250,12 @@
     "draftRestored": "Alterações não salvas da sessão anterior foram restauradas.",
     "edit": "Editar",
     "leave": "Sair",
+    "stay": "",
     "save": "Guardar",
     "noUndo": "Esta ação não pode ser desfeita.",
     "unsavedChanges": "Tem alterações não salvas.",
     "confirmLeavePage": "Deseja mesmo sair desta página?",
+    "confirmLeaveDialog": "",
     "unsavedChangesTitle": "Alterações não guardadas",
     "validate": "Validar"
   },
@@ -244,15 +288,20 @@
       "title": "Conjunto de dados grande"
     },
     "fit": "Ajustar à extensão",
+    "focusHint": "",
     "layers": {
       "base": "Camadas Básicas",
       "footprint": "Footprint",
+      "moveDown": "",
+      "moveUp": "",
       "title": "Camadas",
-      "unnamed": "Sem nome #{id}"
+      "unnamed": "Sem nome #{id}",
+      "withStyle": ""
     },
     "location": {
       "description": "Ir para a sua localização"
     },
+    "maxLayers": "",
     "nobasemap": "Não existem mapas base disponíveis.",
     "nodata": "Nenhuma informação espacial disponível nos metadados.",
     "zoom": {
@@ -280,6 +329,7 @@
     "selectedLabel": "Selecionado"
   },
   "open": "Abrir",
+  "openInNewTab": "",
   "pagination": {
     "first": "« Primeiro",
     "last": "Último »",
@@ -345,6 +395,7 @@
     "arrayOverlapsDescription": "O array contém pelo menos um dos valores especificados",
     "between": "entre",
     "betweenOperatorDescription": "Testa se o valor de um campo numérico está no intervalo fornecido. O intervalo fornecido é inclusivo.",
+    "collectionsRequired": "",
     "dateDescription": "Todos os horários em UTC.",
     "disabledDueToSingleDate": "Este filtro está desabilitado porque a coleção possui uma única data e hora como extensão temporal.",
     "droppedFilters": "Os seguintes filtros não são suportados aqui e foram removidos: {filters}.",
@@ -395,6 +446,7 @@
     "title": "Pesquisar",
     "useInItemSearch": "Abrir coleção na pesquisa de itens | Abrir {count} coleções na pesquisa de itens"
   },
+  "selectAll": "",
   "showMore": "Mostre mais...",
   "sidebar": {
     "switchCatalog": "Mudar de catálogo"
@@ -482,8 +534,18 @@
   "switchToDarkMode": "Mudar para o modo escuro",
   "switchToLightMode": "Mudar para o modo claro",
   "table": {
+    "column": "",
     "emptyFilteredText": "Não há registos que correspondam ao seu pedido",
     "emptyText": "Não há registos a mostrar",
+    "limitedRows": "",
+    "limitedRowsOf": "",
+    "limitedRowsOfEstimate": "",
+    "loadedRows": "",
+    "loadedRowsOf": "",
+    "loadedRowsOfEstimate": "",
+    "rowNumber": "",
+    "rows": "",
+    "scrollToLoadMore": "",
     "sort": {
       "asc": "Clique para ordenar por ordem crescente",
       "clear": "Clique para limpar a ordenação",
