@@ -17,6 +17,11 @@ export default {
           title = stacTitle || stac.id;
         }
       }
+      const style = layer.get('stacStyle');
+      if (style) {
+        const styleTitle = style.getMetadata('title') || style.getKey();
+        return this.$t('mapping.layers.withStyle', {title, style: styleTitle});
+      }
       return title;
     }
   }

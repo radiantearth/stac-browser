@@ -16,7 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Text viewer for Markdown and plain text
   - Image viewer
   - Archive viewer for ZIP archives, which lists the contained files and allows to download them individually or bundled as a new archive
-- Map styles: Mapbox/MapLibre GL style assets (`application/vnd.mapbox.style+json`) are applied to the PMTiles and TileJSON links and GeoJSON assets on the map that they reference
+- Map styles for Mapbox/MapLibre GL style assets (`application/vnd.mapbox.style+json`):
+  - Styles are applied to the PMTiles and TileJSON links and GeoJSON assets on the map that they reference
+  - Style assets can be shown on the map to switch the data that they reference to that style, the layer switcher names the style
+  - Option `styleWebfonts` to load the web fonts that labels in styles use
 
 ### Changed
 
@@ -66,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Map:
   - The layer switcher lists layers that are added to the map while it's open
   - Relative URLs in web map links (e.g. PMTiles and XYZ) are resolved against the STAC entity instead of the page
+  - Assets that are the file of a web map link that is shown on the map (e.g. PMTiles) are marked as shown and can be hidden
 - Links to sortables are not listed as additional resources anymore
 - Error messages show the description of STAC API errors instead of the HTTP status code, e.g. when filtering items failed
 - Files with parameters in the media type, e.g. `text/plain; charset=utf-8`, can be opened in the browser like files without parameters

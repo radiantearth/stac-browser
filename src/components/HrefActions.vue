@@ -65,6 +65,7 @@ import AuthUtils from './auth/utils';
 import { browserProtocols } from 'stac-js/src/http';
 import { imageMediaTypes, geojsonMediaType, svgMediaType, wozMediaTypes, zarrMediaTypes } from 'stac-js/src/mediatypes';
 import { getGeoZarrSourceOptionsFromAsset, getWebMapLinks } from 'ol-stac/util.js';
+import { mapboxStyleMediaType } from 'ol-stac/mapboxStyle.js';
 import { getViewer } from '../plugins/viewers.js';
 import { getMediaType, matchesMediaType } from '../mediatypes.js';
 import JSONViewer from '../viewers/JSON.js';
@@ -82,7 +83,7 @@ const browserDocumentTypes = [
   ...JSONViewer.mediaTypes,
   ...XMLViewer.mediaTypes
 ];
-const mapTypes = imageMediaTypes.concat([geojsonMediaType]).concat(wozMediaTypes);
+const mapTypes = imageMediaTypes.concat([geojsonMediaType, mapboxStyleMediaType]).concat(wozMediaTypes);
 
 let i = 0;
 
@@ -231,11 +232,22 @@ export default {
       return this.isAsset ? this.canShow : this.isWebMapLink;
     },
     hasShowButton() {
+      // A style that is applied by default to some of its data can't be selected for its other data,
+      // as the data that a style references isn't known here (known limitation)
       return this.mapSelection && !this.hideMapButtons && this.canShowOnMap && !this.shown;
     },
     hasHideButton() {
+      if (this.hideMapButtons) {
+        return false;
+      }
+      if (this.isAsset && this.data.type === mapboxStyleMediaType) {
+        // Selected styles can be removed also while loading, after errors or if their layer is hidden.
+        // Hiding the default style wouldn't change the map, as it's applied anyway.
+        const shownOrSelected = this.mapSelection?.isOnMap(this.data) || this.mapSelection?.isSelected(this.data);
+        return Boolean(shownOrSelected && !this.mapSelection.isDefaultStyle(this.data));
+      }
       // Also for selected data sources that failed to load and have no layer
-      return !this.hideMapButtons && (this.isAsset || this.isWebMapLink)
+      return (this.isAsset || this.isWebMapLink)
         && Boolean(this.mapSelection?.isOnMap(this.data) || this.mapSelection?.isSelected(this.data));
     },
     viewerPlugin() {

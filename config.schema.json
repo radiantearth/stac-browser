@@ -73,6 +73,9 @@
       "type": ["number", "null"],
       "minimum": 1
     },
+    "styleWebfonts": {
+      "type": ["string", "null"]
+    },
     "buildTileUrlTemplate": {
       "type": "null",
       "format": "function",

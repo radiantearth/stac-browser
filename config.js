@@ -41,6 +41,7 @@ export default {
   displayPreviewsForChildren: true,
   displayOverviewsForChildren: false,
   maxDisplayPixels: null,
+  styleWebfonts: null,
   buildTileUrlTemplate: null,
   getMapSourceOptions: null,
   getStacLayerOptions: null,
