@@ -295,8 +295,7 @@
       "moveDown": "Mover abajo",
       "moveUp": "Mover arriba",
       "title": "Capas",
-      "unnamed": "Sin nombre #{id}",
-      "withStyle": ""
+      "unnamed": "Sin nombre #{id}"
     },
     "location": {
       "description": "Ve a tu ubicación"
