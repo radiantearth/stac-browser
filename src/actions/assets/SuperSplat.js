@@ -17,6 +17,8 @@ function isSplatHinted(asset) {
 
 export default class SuperSplat extends AssetActionPlugin {
 
+  static url = 'https://superspl.at/editor';
+
   get show() {
     if (!this.component.isBrowserProtocol) {
       return false;
@@ -32,7 +34,7 @@ export default class SuperSplat extends AssetActionPlugin {
     // Docs: `load` (repeatable) and optional `filename` query parameters, see
     // https://github.com/playcanvas/supersplat/blob/main/src/main.ts
     // The file name tells SuperSplat which loader to use, so pass it in case the URL has a query string.
-    const uri = URI("https://superspl.at/editor");
+    const uri = URI(this.constructor.url);
     uri.addQuery('load', this.component.href);
     uri.addQuery('filename', URI(this.component.href).filename());
     return uri;

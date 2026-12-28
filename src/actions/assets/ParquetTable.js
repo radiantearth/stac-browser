@@ -12,6 +12,8 @@ const PARQUET_FILEEXTS = ['parquet', 'geoparquet'];
 
 export default class ParquetTable extends AssetActionPlugin {
 
+  static url = 'https://source-cooperative.github.io/parquet-table/';
+
   get show() {
     const suffix = URI(this.asset.href).suffix().toLowerCase();
     return this.component.isBrowserProtocol
@@ -21,7 +23,7 @@ export default class ParquetTable extends AssetActionPlugin {
   get uri() {
     // Reads `url`; `iframe=true` drops its header, see
     // https://github.com/source-cooperative/parquet-table/blob/main/src/App.tsx
-    const uri = URI("https://source-cooperative.github.io/parquet-table/");
+    const uri = URI(this.constructor.url);
     uri.addQuery('iframe', 'true');
     uri.addQuery('url', this.component.href);
     return uri;

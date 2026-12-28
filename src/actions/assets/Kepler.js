@@ -19,6 +19,8 @@ const KEPLER_SUPPORTED_FILEEXTS = ['csv', 'geojson', 'parquet', 'arrow', 'fgb'];
 
 export default class Kepler extends AssetActionPlugin {
 
+  static url = 'https://kepler.gl/demo';
+
   get show() {
     const suffix = URI(this.asset.href).suffix().toLowerCase();
     return this.component.isBrowserProtocol
@@ -29,7 +31,7 @@ export default class Kepler extends AssetActionPlugin {
   get uri() {
     // Docs: the demo app loads a remote file passed in `mapUrl`, see
     // https://github.com/keplergl/kepler.gl/blob/master/examples/demo-app/src/app.tsx
-    const uri = URI("https://kepler.gl/demo");
+    const uri = URI(this.constructor.url);
     uri.addQuery('mapUrl', this.component.href);
     return uri;
   }

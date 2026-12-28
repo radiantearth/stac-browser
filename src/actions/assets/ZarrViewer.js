@@ -11,6 +11,8 @@ function isIcechunk(href) {
 
 export default class ZarrViewer extends AssetActionPlugin {
 
+  static url = 'https://source-cooperative.github.io/zarr-viewer/';
+
   get show() {
     return this.component.isBrowserProtocol
       && (isMediaType(this.asset.type, zarrMediaTypes) || isIcechunk(this.asset.href));
@@ -19,7 +21,7 @@ export default class ZarrViewer extends AssetActionPlugin {
   get uri() {
     // Source Cooperative Zarr viewer (deck.gl-zarr), reads the store URL from `url`, see
     // https://github.com/source-cooperative/zarr-viewer/blob/main/src/state/useViewerState.ts
-    const uri = URI("https://source-cooperative.github.io/zarr-viewer/");
+    const uri = URI(this.constructor.url);
     uri.addQuery('url', this.component.href);
     return uri;
   }

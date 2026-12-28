@@ -5,6 +5,8 @@ import i18n from "../../i18n";
 
 export default class CogViewer extends AssetActionPlugin {
 
+  static url = 'https://source-cooperative.github.io/cog-viewer/';
+
   get show() {
     return this.component.isBrowserProtocol && isMediaType(this.asset.type, cogMediaTypes);
   }
@@ -12,7 +14,7 @@ export default class CogViewer extends AssetActionPlugin {
   get uri() {
     // Source Cooperative COG viewer (deck.gl-raster), docs:
     // https://github.com/source-cooperative/cog-viewer#url-parameters
-    const uri = URI("https://source-cooperative.github.io/cog-viewer/");
+    const uri = URI(this.constructor.url);
     uri.addQuery('url', this.component.href);
     return uri;
   }
