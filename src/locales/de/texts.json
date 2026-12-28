@@ -295,7 +295,8 @@
       "moveDown": "Nach unten verschieben",
       "moveUp": "Nach oben verschieben",
       "title": "Kartenebenen",
-      "unnamed": "Unbenannt #{id}"
+      "unnamed": "Unbenannt #{id}",
+      "withStyle": "{title}, Stil: {style}"
     },
     "location": {
       "description": "Springe zu deiner Position"
