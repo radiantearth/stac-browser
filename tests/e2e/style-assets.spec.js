@@ -85,7 +85,7 @@ async function clickAssetButton(page, title, name) {
   await panel.getByRole('button', { name }).click();
 }
 
-const DATA_TITLES = /^(Vector|Second)/;
+const DATA_TITLES = /^(Vector|Second|Third)/;
 
 async function withLayerControl(page, callback) {
   await page.locator('.ol-layercontrol button').click();
@@ -223,6 +223,22 @@ test.describe('Style assets', () => {
     await clickAssetButton(page, 'Vector', 'Hide from map');
     await expect(shownBadge(page, 'Vector')).toBeHidden();
     await expect(shownBadge(page, 'Second')).toBeVisible();
+  });
+
+  test('hiding data keeps the other data of its style at the position of the style', async ({ page, worker }) => {
+    await setup(page, worker, {
+      assets: { ...DEFAULT_ASSETS, second: geojsonAsset('Second'), third: geojsonAsset('Third') },
+      styles: { ...DEFAULT_STYLES, alternative: createStyle('#0000ff', ['vector', 'second']) }
+    });
+    await clickAssetButton(page, 'Vector', 'Show on map');
+    await clickAssetButton(page, 'Third', 'Show on map');
+    await clickAssetButton(page, 'Alternative style', 'Show on map');
+    await expect(shownBadge(page, 'Second')).toBeVisible();
+    await expectLayers(page, ['Second, style: Alternative style', 'Third', 'Vector, style: Alternative style']);
+
+    await clickAssetButton(page, 'Vector', 'Hide from map');
+    await expect(shownBadge(page, 'Vector')).toBeHidden();
+    await expectLayers(page, [/^Second/, 'Third']);
   });
 
   test('a style that is the default for only some of its data can be hidden', async ({ page, worker }) => {

@@ -127,7 +127,8 @@ export default {
       this.tab = this.tabIds.map;
       const selection = this.getSelection()
         .filter(ref => !this.isReferenceEqual(ref, asset) && !this.isReplacedStyle(ref));
-      // Styles don't count as layers, also if they show data that isn't selected
+      // Styles don't count as layers, also if they show data that isn't selected,
+      // as that's vector data, which doesn't need a WebGL context
       const layers = selection.filter(ref => !isStyle(ref));
       if (!isStyle(asset) && layers.length >= MAX_SHOWN_ON_MAP) {
         this.$store.commit('showGlobalError', {
@@ -147,7 +148,6 @@ export default {
     },
     hideAsset(asset) {
       const selection = this.getSelection();
-      const position = selection.findIndex(ref => this.isReferenceEqual(ref, asset));
       let hidden = [asset];
       if (!isStyle(asset)) {
         // The style that is applied to the data would show the data again.
@@ -157,19 +157,23 @@ export default {
           .map(({style}) => style));
       }
       const isHidden = ref => hidden.some(h => this.isReferenceEqual(ref, h));
-      // The other data of hidden styles stays on the map with its default style
-      const added = [];
-      for (const {data, style} of this.styledOnMap) {
-        const keep = isHidden(style) && !isHidden(data)
-          && !selection.some(ref => this.isReferenceEqual(ref, data))
-          && !added.some(ref => this.isReferenceEqual(ref, data));
-        if (keep) {
-          added.push(toRaw(data));
+      const isSelected = ref => selection.some(selected => this.isReferenceEqual(selected, ref));
+      const result = [];
+      for (const ref of selection) {
+        if (isHidden(ref)) {
+          // The other data of a hidden style stays on the map at the style's position, with its default style
+          for (const {data, style} of this.styledOnMap) {
+            const keep = this.isReferenceEqual(style, ref) && !isHidden(data) && !isSelected(data)
+              && !result.some(added => this.isReferenceEqual(added, data));
+            if (keep) {
+              result.push(toRaw(data));
+            }
+          }
+        }
+        else if (!this.isReplacedStyle(ref)) {
+          result.push(ref);
         }
       }
-      const result = selection.filter(ref => !isHidden(ref) && !this.isReplacedStyle(ref));
-      const at = position >= 0 ? Math.min(position, result.length) : result.length;
-      result.splice(at, 0, ...added);
       this.selectedDataSources = result;
     },
     isReplacedStyle(ref) {
