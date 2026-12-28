@@ -295,7 +295,8 @@
       "moveDown": "Sposta giù",
       "moveUp": "Sposta su",
       "title": "Livelli",
-      "unnamed": "Senza Nome #{id}"
+      "unnamed": "Senza Nome #{id}",
+      "withStyle": ""
     },
     "location": {
       "description": "Vai alla tua posizione attuale"
