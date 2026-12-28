@@ -3,12 +3,12 @@
  *
  * Verifies the global item search: filter inputs (datetime, bbox, collection ID,
  * item ID, sort, limit), bbox validation, result rendering, empty-result state,
- * and form reset.
+ * and form reset. The request bodies and the bbox validation rules are covered
+ * by tests/unit/search-request.test.js.
  */
 import { test, expect } from './fixtures.js';
 import API from '../fixtures/instances/api.js';
 import { waitForBrowserReady, waitForSearchPost, waitForMapReady, waitForBboxInputsPopulated } from './helpers.js';
-import { commitToStore } from '../helpers/store.js';
 
 const enableSpatialExtentInputs = async (page) => {
   const enableSpatialCheckbox = page.getByRole('checkbox', { name: /filter by spatial extent/i });
@@ -72,25 +72,6 @@ test.describe('STAC Browser Search page', () => {
       
     // Verify the page loads without errors
     await expect(page.getByRole('heading', { name: 'Search' }), 'search heading should be visible').toBeVisible();
-  });
-    
-  test('Search with default selection should have empty POST body', async ({ page }) => {
-    await page.goto(SEARCH_PATH);
-      
-    const requestPromise = waitForSearchPost(page);
-      
-    await test.step('Submit search with default selection', async () => {
-      const submitButton = page.getByRole('button', { name: /submit/i });
-        
-      // Submit search with default selection
-      await submitButton.click();
-    });
-      
-    await test.step('Verify POST body is empty', async () => {
-      const { body } = await requestPromise;
-      expect(body).toEqual({});
-    });
-      
   });
     
   test('Search with temporal extent selection should have valid POST body', async ({ page }) => {
@@ -276,85 +257,6 @@ test.describe('STAC Browser Search page', () => {
     });
   });
     
-  test('Manual spatial extent shows invalid latitude error', async ({ page }) => {
-      
-    await page.goto(SEARCH_PATH);
-      
-    await enableSpatialExtentInputs(page);
-      
-    await fillBboxInputs(page, {
-      westLon: '-116.1',
-      southLat: '-100',
-      eastLon: '-104',
-      northLat: '49'
-    });
-      
-    await page.getByLabel(/north latitude/i).blur();
-      
-    await expect(page.getByText(/Latitude must be between -90 and 90/i)).toBeVisible();
-  });
-    
-  test('Manual spatial extent shows latitude order error', async ({ page }) => {
-      
-    await page.goto(SEARCH_PATH);
-      
-    await test.step('Test south latitude > north latitude error', async () => {
-      await enableSpatialExtentInputs(page);
-        
-      await fillBboxInputs(page, {
-        westLon: '-116.1',
-        southLat: '49',
-        eastLon: '-104',
-        northLat: '44.3'
-      });
-        
-      await page.getByLabel(/north latitude/i).blur();
-        
-      await expect(page.getByText(/South Latitude must be less than North Latitude/i)).toBeVisible();
-    });
-  });
-    
-  test('Manual spatial extent shows longitude order error when west is east of east', async ({ page }) => {
-      
-    await page.goto(SEARCH_PATH);
-      
-    await test.step('Test west longitude > east longitude error (both negative)', async () => {
-      await enableSpatialExtentInputs(page);
-        
-      await fillBboxInputs(page, {
-        westLon: '-80',
-        southLat: '10',
-        eastLon: '-120',
-        northLat: '20'
-      });
-        
-      await page.getByLabel(/north latitude/i).blur();
-        
-      await expect(page.getByText(/West Longitude must be less than East Longitude/i)).toBeVisible();
-    });
-  });
-    
-  test('Manual spatial extent allows antimeridian crossing (positive west, negative east)', async ({ page }) => {
-      
-    await page.goto(SEARCH_PATH);
-      
-    await test.step('Allow west > east when crossing antimeridian', async () => {
-      await enableSpatialExtentInputs(page);
-        
-      await fillBboxInputs(page, {
-        westLon: '170',
-        southLat: '-10',
-        eastLon: '-170',
-        northLat: '10'
-      });
-        
-      await page.getByLabel(/north latitude/i).blur();
-        
-      await expect(page.getByText(/West Longitude must be less than East Longitude/i)).toHaveCount(0);
-    });
-  });
-    
-    
   test('Search with Collection ID should have valid POST body', async ({ page }) => {
       
     await page.goto(SEARCH_PATH);
@@ -379,93 +281,41 @@ test.describe('STAC Browser Search page', () => {
     });
   });
     
-  test('search with Item ID should have valid POST body', async ({ page }) => {
-      
+  test('search with item ID, sort and limit should have valid POST body', async ({ page }) => {
     await page.goto(SEARCH_PATH);
-      
+
     await test.step('Enter an item ID', async () => {
-      const itemIdsGroup = page.locator('.filter-item-id');
-      const multiselect = itemIdsGroup.locator('.multiselect');
-        
+      const multiselect = page.locator('.filter-item-id .multiselect');
       // Click the visible tags/placeholder area to activate
       await multiselect.locator('.multiselect__tags').click();
-        
       const idInput = multiselect.locator('input.multiselect__input');
       await expect(idInput).toBeVisible();
-        
       await idInput.fill('test123');
       await idInput.press('Enter');
     });
-      
-    await test.step('Submit search and verify POST body contains item ID', async () => {
-      const submitButton = page.getByRole('button', { name: /submit/i });
-      const requestPromise = waitForSearchPost(page);
-      await submitButton.click();
-        
-      const { body } = await requestPromise;
-      expect(body.ids).toContain('test123');
-    });
-  });
-    
-  test('search with Sort should have valid POST body', async ({ page }) => {
-      
-    await page.goto(SEARCH_PATH);
-      
+
     await test.step('Select to sort by title field', async () => {
       const sortSelect = page.locator('.sort .multiselect');
       await sortSelect.locator('.multiselect__select').click();
-        
       const sortInput = sortSelect.locator('input.multiselect__input');
       await sortInput.fill('title');
       await sortInput.press('Enter');
     });
-      
-    await test.step('Submit search and verify POST body contains sortby field', async () => {
-      const submitButton = page.getByRole('button', { name: /submit/i });
-      const requestPromise = waitForSearchPost(page);
-      await submitButton.click();
-        
-      const { body } = await requestPromise;
-      expect(body.sortby).toHaveLength(1);
-      expect(body.sortby[0].field).toBe('properties.title');
-      expect(body.sortby[0].direction).toBe('asc');
-    });
-  });
-    
-  test('search without selected sort uses the configured default sort', async ({ page }) => {
-    await page.goto(api.root.getBrowserPath());
-    await commitToStore(page, 'config', { defaultItemSort: '-properties.datetime' });
-    // Navigate within the app so that the configured default sort is kept
-    await page.evaluate((path) => {
-      document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$router.push(path);
-    }, SEARCH_PATH);
 
-    await expect(page.locator('.sort .multiselect__single')).toHaveText('Default (Time of Data, Descending)');
-    const requestPromise = waitForSearchPost(page);
-    await page.getByRole('button', { name: /submit/i }).click();
-    const { body } = await requestPromise;
-    expect(body.sortby).toEqual([{ field: 'properties.datetime', direction: 'desc' }]);
-  });
-
-  test('search with item limit should have valid POST body', async ({ page }) => {
-      
-    await page.goto(SEARCH_PATH);
-      
-    await test.step('Set limit of 99 items per', async () => {
-      const limitInput = page.getByLabel(/items per page/i);
-      await limitInput.fill('99');
+    await test.step('Set limit of 99 items per page', async () => {
+      await page.getByLabel(/items per page/i).fill('99');
     });
-      
-    await test.step('Submit search and verify POST body contains limit', async () => {
-      const submitButton = page.getByRole('button', { name: /submit/i });
+
+    await test.step('Submit search and verify the POST body', async () => {
       const requestPromise = waitForSearchPost(page);
-      await submitButton.click();
-        
+      await page.getByRole('button', { name: /submit/i }).click();
       const { body } = await requestPromise;
+      expect(body.ids).toEqual(['test123']);
+      expect(body.sortby).toEqual([{ field: 'properties.title', direction: 'asc' }]);
       expect(body.limit).toBe(99);
     });
   });
-    
+
   test('search results render item cards with correct titles', async ({ page }) => {
     await page.goto(SEARCH_PATH);
       

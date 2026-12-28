@@ -1,5 +1,7 @@
 /**
 * Viewers for assets (ZIP, CSV, Markdown, ...) that are shown in a modal.
+* The viewers are covered by the tests in tests/unit, the buttons of the assets
+* by tests/unit/href-actions.test.js.
 */
 import { readFileSync } from 'node:fs';
 import { http, HttpResponse } from 'msw';
@@ -10,7 +12,6 @@ import StaticCatalog from '../fixtures/instances/static.js';
 const ROOT_URL = 'https://stac.example/catalog.json';
 const ITEM_URL = 'https://stac.example/item.json';
 const ZIP = new Uint8Array(readFileSync(new URL('../fixtures/files/basic.zip', import.meta.url)));
-const XLSX = new Uint8Array(readFileSync(new URL('../fixtures/files/basic.xlsx', import.meta.url)));
 // 1×1 pixel PNG
 const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
 
@@ -112,51 +113,6 @@ test.describe('File viewers', () => {
     }
   });
 
-  test('shows no loading indicator for large CSV files once the visible rows are loaded', async ({ page, worker }) => {
-    const href = 'https://stac.example/large.csv';
-    const lines = ['id,name'];
-    for (let i = 0; i < 120000; i++) {
-      lines.push(`${i},name ${i}`);
-    }
-    const bytes = new TextEncoder().encode(lines.join('\n'));
-    const file = serveFile(href, bytes, { headers: { 'Content-Type': 'text/csv' } });
-    const modal = await openViewer(page, worker, { href, type: 'text/csv', 'file:size': bytes.length }, file.handler);
-
-    await expect(modal.getByRole('grid')).toBeVisible({ timeout: 15000 });
-    await expect(modal).toContainText(/rows loaded/);
-    await expect(modal.locator('.spinner-border')).toHaveCount(0);
-    // Only the first part of the file was requested
-    expect(file.requests).toEqual([{ method: 'GET', range: 'bytes=0-1048575' }]);
-  });
-
-  test('shows XLSX spreadsheets as table, one sheet at a time', async ({ page, worker }) => {
-    const href = 'https://stac.example/data.xlsx';
-    const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-    const file = serveFile(href, XLSX, { headers: { 'Content-Type': type } });
-    const modal = await openViewer(page, worker, { href, type, 'file:size': XLSX.length }, file.handler);
-
-    const grid = modal.getByRole('grid');
-    await expect(grid).toBeVisible({ timeout: 15000 });
-    await expect(grid.getByRole('columnheader', { name: 'date' })).toBeVisible();
-    await expect(grid.getByRole('gridcell', { name: '<b>bold</b>' })).toBeVisible();
-    await expect(grid.getByRole('gridcell', { name: '2024-01-01 18:00:00' })).toBeVisible();
-    await expect(modal).toContainText('3 rows');
-
-    await modal.getByRole('combobox', { name: 'Sheet' }).selectOption('Notes');
-    await expect(grid.getByRole('columnheader', { name: 'Note' })).toBeVisible();
-    await expect(grid.getByRole('gridcell', { name: 'Formulas show the stored values' })).toBeVisible();
-    expect(file.requests).toEqual([{ method: 'GET', range: null }]);
-  });
-
-  test('renders Markdown files', async ({ page, worker }) => {
-    const href = 'https://stac.example/docs/readme.md';
-    const markdown = '# Title\n\n[Other](other.md)\n';
-    const modal = await openViewer(page, worker, { href, type: 'text/markdown' }, serveFile(href, new TextEncoder().encode(markdown)).handler);
-
-    await expect(modal.getByRole('heading', { name: 'Title' })).toBeVisible({ timeout: 15000 });
-    await expect(modal.getByRole('link', { name: 'Other' })).toBeVisible();
-  });
-
   test('shows images', async ({ page, worker }) => {
     const href = 'https://stac.example/preview.png';
     const modal = await openViewer(page, worker, { href, type: 'image/png' }, serveFile(href, PNG, { headers: { 'Content-Type': 'image/png' } }).handler, 'Show image');
@@ -219,47 +175,6 @@ test.describe('File viewers', () => {
     await expect(modal.locator('.file-viewer-zoom-button')).toBeDisabled();
   });
 
-  test('thumbnails are listed as assets with the image viewer, graphics can\'t be shown on the map', async ({ page, worker }) => {
-    await configureBrowser(page, { catalogUrl: ROOT_URL });
-    const catalog = new StaticCatalog({ url: ROOT_URL });
-    const item = catalog.addItem({ url: ITEM_URL });
-    item.data.assets.thumbnail = { href: 'https://stac.example/thumbnail.png', type: 'image/png', title: 'Thumbnail', roles: ['thumbnail'] };
-    item.data.assets.chart = { href: 'https://stac.example/chart.png', type: 'image/png', title: 'Chart', roles: ['graphic'] };
-    await catalog.createServer(worker);
-    await page.goto('/item.json');
-    await waitForBrowserReady(page);
-
-    const actionsOf = async title => {
-      const asset = page.locator('.asset').filter({ has: page.locator('.accordion-button .title', { hasText: title }) });
-      await asset.locator('.accordion-button').click();
-      return asset.locator('.actions');
-    };
-    const thumbnail = await actionsOf(/^Thumbnail$/);
-    await expect(thumbnail.getByRole('button', { name: 'Show image' })).toBeVisible();
-    await expect(thumbnail.getByRole('button', { name: /show thumbnail/i })).toHaveCount(0);
-    // The map may show the thumbnail as preview
-    await expect(thumbnail.getByRole('button', { name: /show on map|hide from map/i })).toHaveCount(1);
-
-    const chart = await actionsOf(/^Chart$/);
-    await expect(chart.getByRole('button', { name: 'Show image' })).toBeVisible();
-    await expect(chart.getByRole('button', { name: /show on map|hide from map/i })).toHaveCount(0);
-  });
-  test('expands the only asset of an Item apart from its thumbnails', async ({ page, worker }) => {
-    await configureBrowser(page, { catalogUrl: ROOT_URL });
-    const catalog = new StaticCatalog({ url: ROOT_URL });
-    const item = catalog.addItem({ url: ITEM_URL });
-    item.data.assets = {
-      thumbnail: { href: 'https://stac.example/thumbnail.png', type: 'image/png', title: 'Thumbnail', roles: ['thumbnail'] },
-      data: { href: 'https://stac.example/data.tif', type: 'image/tiff; application=geotiff', title: 'Data file', roles: ['data'] }
-    };
-    await catalog.createServer(worker);
-    await page.goto('/item.json');
-    await waitForBrowserReady(page);
-
-    const header = title => page.locator('.asset .accordion-button').filter({ has: page.locator('.title', { hasText: title }) });
-    await expect(header(/^Data file$/)).toHaveAttribute('aria-expanded', 'true');
-    await expect(header(/^Thumbnail$/)).toHaveAttribute('aria-expanded', 'false');
-  });
   test('opens thumbnails in the image viewer', async ({ page, worker }) => {
     const href = 'https://stac.example/thumbnail.png';
     await configureBrowser(page, { catalogUrl: ROOT_URL });
@@ -284,40 +199,12 @@ test.describe('File viewers', () => {
     await expect(footer.getByRole('button', { name: /copy/i })).toHaveText('Copy URL');
     await expect(footer.getByRole('button', { name: /show image|show on map|hide from map/i })).toHaveCount(0);
   });
-  test('shows JSON files formatted', async ({ page, worker }) => {
-    const href = 'https://stac.example/metadata.json';
-    const json = '{"id":"x","values":[1,2],"nested":{"big":12345678901234567890}}';
-    const modal = await openViewer(page, worker, { href, type: 'application/json' }, serveFile(href, new TextEncoder().encode(json)).handler);
-
-    const code = modal.locator('.code-scroll');
-    await expect(code).toContainText('"big": 12345678901234567890', { timeout: 15000 });
-    expect(await code.innerText()).toContain('{\n  "id": "x",\n  "values": [\n    1,');
-    await expect(modal.getByRole('button', { name: 'Load more' })).toHaveCount(0);
-  });
-
   test('shows an error if the file can\'t be loaded', async ({ page, worker }) => {
     const href = 'https://stac.example/missing.txt';
     const modal = await openViewer(page, worker, { href, type: 'text/plain' }, http.all(href, () => new HttpResponse('Not found', { status: 404 })));
 
     await expect(modal.getByRole('alert')).toContainText('does not exist', { timeout: 15000 });
     await expect(modal.locator(`a[href="${href}"]`)).toContainText('Open');
-  });
-
-  test('plain text has no separate open button', async ({ page, worker }) => {
-    const href = 'https://stac.example/notes.txt';
-    const modal = await openViewer(page, worker, { href, type: 'text/plain' }, serveFile(href, new TextEncoder().encode('Hello')).handler);
-
-    await expect(modal.getByText('Hello')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator(`.asset .actions a[href="${href}"]`)).toHaveCount(0);
-  });
-
-  test('offers to copy the URL in the dialog', async ({ page, worker }) => {
-    const href = 'https://stac.example/notes.txt';
-    const modal = await openViewer(page, worker, { href, type: 'text/plain' }, serveFile(href, new TextEncoder().encode('Hello')).handler);
-
-    const copy = modal.locator('.modal-footer').getByRole('button', { name: /copy/i });
-    await expect(copy).toBeVisible();
-    await expect(copy).toHaveText('Copy URL');
   });
 
   test('links that need headers are downloaded with the headers from the dialog', async ({ page, worker }) => {
@@ -355,12 +242,4 @@ test.describe('File viewers', () => {
     await expect.poll(() => page.evaluate(() => window.requestHeaders), { timeout: 15000 }).toEqual(['a', 'a']);
   });
 
-  test('plain text that needs headers keeps the download button', async ({ page, worker }) => {
-    const href = 'https://stac.example/notes.txt';
-    const modal = await openViewer(page, worker, { href, type: 'text/plain', headers: { 'X-Key': 'a' } }, serveFile(href, new TextEncoder().encode('Hello')).handler);
-
-    await expect(modal.getByText('Hello')).toBeVisible({ timeout: 15000 });
-    await modal.getByRole('button', { name: 'Close' }).last().click();
-    await expect(page.locator('.asset .actions').getByRole('button', { name: 'Download' })).toBeVisible();
-  });
 });

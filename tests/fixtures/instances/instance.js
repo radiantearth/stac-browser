@@ -1,12 +1,8 @@
 import { http, HttpResponse } from 'msw';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
 import Catalog from '../builders/catalog.js';
 import Collection from '../builders/collection.js';
 import Item from '../builders/item.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default class Instance {
   constructor(options = {}) {
@@ -22,7 +18,9 @@ export default class Instance {
       type = type.name;
       type = type.charAt(0).toLowerCase() + type.slice(1);
     }
-    const templatePath = path.resolve(__dirname, `../templates/${type}/${name}.json`);
+    // Not new URL(…, import.meta.url), which Vite rewrites to a URL of the dev server,
+    // and not path, which Vite replaces with a browser polyfill
+    const templatePath = `${import.meta.dirname}/../templates/${type}/${name}.json`;
     let template = this.templateCache[templatePath];
     if (!template) {
       template = JSON.parse(fs.readFileSync(templatePath, 'utf-8'));

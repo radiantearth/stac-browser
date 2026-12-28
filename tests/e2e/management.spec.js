@@ -2,10 +2,11 @@
 * Management (CRUD) tests for the STAC Transaction and Collection Transaction
 * extensions.
 *
-* Verifies that the "Manage" dropdown appears only when a server advertises the
-* relevant transaction conformance class, that create/edit/delete issue the
-* correct HTTP requests (POST/PUT/DELETE), that the OPTIONS preflight `Allow`
-* header gates the controls, and that permission errors are surfaced.
+* Verifies the "Manage" dropdown across navigation, that create/edit/delete
+* issue the correct HTTP requests (POST/PUT/DELETE), drafts, the editor
+* validation and that permission errors are surfaced. Which actions are
+* available (conformance classes, form links, config, OPTIONS preflight) is
+* covered by tests/unit/management.test.js.
 *
 * The management UI defaults to requiring login + an OPTIONS preflight; tests
 * relax these via `enableTransactions()` (which injects config before boot)
@@ -16,7 +17,6 @@ import { test, expect } from './fixtures.js';
 import { http, HttpResponse } from 'msw';
 import {
   enableTransactions,
-  configureBrowser,
   mockOptions,
   mockTransaction,
   openManageMenu,
@@ -41,42 +41,7 @@ function createCollectionApi() {
   return { api, collection };
 }
 
-function enablePreflight(page) {
-  return configureBrowser(page, {
-    transactions: 'auto',
-    transactionsRequireLogin: false,
-    transactionsRequirePreflight: true
-  });
-}
-
-test.describe('Management - capability gating', () => {
-  test('no "Manage" control without transaction conformance', async ({ page, worker }) => {
-    const api = API.minimalApi();
-    const collection = api.addCollection('collection').setMetadata({ title: 'Test Collection' });
-    const [item] = api.addManyItems(collection, 1);
-    await api.createServer(worker);
-    await enableTransactions(page);
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    await expect(page.getByRole('heading', { name: new RegExp(item.data.id, 'i') })).toBeVisible();
-
-    await expect(page.getByRole('button', { name: /manage/i })).toHaveCount(0);
-  });
-
-  test('item with transaction conformance shows Edit and Delete', async ({ page, worker }) => {
-    const { api, item } = createItemApi();
-    await api.createServer(worker);
-    await enableTransactions(page);
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    await openManageMenu(page);
-    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
-  });
-
+test.describe('Management - navigation', () => {
   test('Manage stays available when navigating to a management page and back', async ({ page, worker }) => {
     const { api, collection } = createCollectionApi();
     await api.createServer(worker);
@@ -165,7 +130,6 @@ test.describe('Management - capability gating', () => {
 
 test.describe('Management - external forms', () => {
   const EDIT_FORM_URL = 'https://editor.example/edit';
-  const CREATE_FORM_URL = 'https://editor.example/create';
 
   test('an edit-form link replaces the internal Edit action in auto mode', async ({ page, worker }) => {
     const { api, item } = createItemApi();
@@ -184,97 +148,6 @@ test.describe('Management - external forms', () => {
     await expect(page.getByRole('menuitem', { name: 'Edit', exact: true })).toHaveCount(0);
     // Delete has no external counterpart and stays available
     await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
-  });
-
-  test('a create-form link replaces the internal Add actions in auto mode', async ({ page, worker }) => {
-    const api = API.minimalApi().addItemTransactionsExtension().addCollectionTransactionsExtension();
-    api.addCollection('collection').setMetadata({ title: 'Test Collection' });
-    api.root.addLink({ href: CREATE_FORM_URL, rel: 'create-form', title: 'Create externally' });
-    await api.createServer(worker);
-    await enableTransactions(page);
-
-    await page.goto(api.root.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    await openManageMenu(page);
-    await expect(page.getByRole('menuitem', { name: 'Create externally' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'Add Collection' })).toHaveCount(0);
-    await expect(page.getByRole('menuitem', { name: 'Add Item' })).toHaveCount(0);
-  });
-
-  test('external mode shows links without login and hides the internal actions', async ({ page, worker }) => {
-    const { api, item } = createItemApi();
-    item.addLink({ href: EDIT_FORM_URL, rel: 'edit-form', title: 'Edit externally' });
-    await api.createServer(worker);
-    // Login and preflight requirements stay at their defaults (true),
-    // they must not affect external links
-    await configureBrowser(page, { transactions: 'external' });
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    await openManageMenu(page);
-    await expect(page.getByRole('menuitem', { name: 'Edit externally' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'Edit', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('menuitem', { name: 'Delete' })).toHaveCount(0);
-  });
-
-  test('external mode without form links shows no Manage control', async ({ page, worker }) => {
-    const { api, item } = createItemApi();
-    await api.createServer(worker);
-    await configureBrowser(page, { transactions: 'external' });
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    await expect(page.getByRole('heading', { name: new RegExp(item.data.id, 'i') })).toBeVisible();
-
-    await expect(page.getByRole('button', { name: /manage/i })).toHaveCount(0);
-  });
-
-  test('internal mode ignores form links', async ({ page, worker }) => {
-    const { api, item } = createItemApi();
-    item.addLink({ href: EDIT_FORM_URL, rel: 'edit-form', title: 'Edit externally' });
-    await api.createServer(worker);
-    await enableTransactions(page, { transactions: 'internal' });
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    await openManageMenu(page);
-    await expect(page.getByRole('menuitem', { name: 'Edit', exact: true })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'Edit externally' })).toHaveCount(0);
-  });
-
-  test('off disables all management capabilities', async ({ page, worker }) => {
-    const { api, item } = createItemApi();
-    item.addLink({ href: EDIT_FORM_URL, rel: 'edit-form', title: 'Edit externally' });
-    await api.createServer(worker);
-    await enableTransactions(page, { transactions: 'off' });
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    await expect(page.getByRole('heading', { name: new RegExp(item.data.id, 'i') })).toBeVisible();
-
-    await expect(page.getByRole('button', { name: /manage/i })).toHaveCount(0);
-  });
-
-  test('only the first form link with a suitable media type is used', async ({ page, worker }) => {
-    const { api, item } = createItemApi();
-    item.addLink({ href: EDIT_FORM_URL + '.json', rel: 'edit-form', title: 'Machine-readable', type: 'application/json' });
-    item.addLink({ href: EDIT_FORM_URL, rel: 'edit-form', title: 'Edit externally', type: 'text/html' });
-    item.addLink({ href: EDIT_FORM_URL + '/2', rel: 'edit-form', title: 'Second editor' });
-    await api.createServer(worker);
-    await enableTransactions(page);
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    await openManageMenu(page);
-    const external = page.getByRole('menuitem', { name: 'Edit externally' });
-    await expect(external).toBeVisible();
-    await expect(external).toHaveAttribute('href', EDIT_FORM_URL);
-    await expect(page.getByRole('menuitem', { name: 'Machine-readable' })).toHaveCount(0);
-    await expect(page.getByRole('menuitem', { name: 'Second editor' })).toHaveCount(0);
   });
 });
 
@@ -549,105 +422,5 @@ test.describe('Management - editor validation', () => {
 
     await expect(page.locator('.cm-lintRange-error').first()).toBeVisible({ timeout: 20000 });
     await expect(page.locator('.cm-content')).toContainText('{"id": }');
-  });
-});
-
-test.describe('Management - OPTIONS preflight', () => {
-  test('item Edit/Delete appear only when the Allow header permits them', async ({ page, worker }) => {
-    const { api, item } = createItemApi();
-    await api.createServer(worker);
-    // Real servers send Allow as a comma-separated string.
-    await mockOptions(worker, item.getAbsoluteUrl(), ['GET', 'PUT', 'DELETE']);
-    await enablePreflight(page);
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    await openManageMenu(page);
-    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
-  });
-
-  test('item management is hidden when the Allow header omits write methods', async ({ page, worker }) => {
-    const { api, item } = createItemApi();
-    await api.createServer(worker);
-    await mockOptions(worker, item.getAbsoluteUrl(), ['GET']);
-    await enablePreflight(page);
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    await expect(page.getByRole('heading', { name: new RegExp(item.data.id, 'i') })).toBeVisible();
-
-    await expect(page.getByRole('button', { name: /manage/i })).toHaveCount(0);
-  });
-
-  test('the OPTIONS request carries configured query parameters', async ({ page, worker }) => {
-    const { api, item } = createItemApi();
-    await api.createServer(worker);
-    await mockOptions(worker, item.getAbsoluteUrl(), ['GET', 'PUT', 'DELETE']);
-    await enablePreflight(page);
-    // Simulates authentication via query parameters, which the permission
-    // check must send although they are stripped from the permission key
-    await configureBrowser(page, { requestQueryParameters: { token: 'test-token' } });
-
-    const optionsRequest = page.waitForRequest(
-      req => req.method() === 'OPTIONS' && req.url().startsWith(item.getAbsoluteUrl())
-    );
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    const request = await optionsRequest;
-    expect(request.url()).toContain('token=test-token');
-
-    // The permissions are found although they are keyed without the query parameters
-    await openManageMenu(page);
-    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
-  });
-
-  test('permissions are kept when the token is renewed', async ({ page, worker }) => {
-    const { api, item } = createItemApi();
-    await api.createServer(worker);
-    await mockOptions(worker, item.getAbsoluteUrl(), ['GET', 'PUT', 'DELETE']);
-    await enablePreflight(page);
-    await configureBrowser(page, { authConfig: { type: 'apiKey', in: 'header', name: 'X-API-Key' } });
-
-    // Simulates a login and a token renewal (e.g. OIDC silent renew) without a page reload
-    const changeCredentials = token => page.evaluate(credentials => {
-      const store = document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$store;
-      return store.getters['auth/method'].changeListener(true, credentials);
-    }, token);
-
-    await page.goto(api.root.getBrowserPath());
-    await waitForBrowserReady(page);
-    await changeCredentials('token-1');
-    await page.evaluate(path => {
-      document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$router.push(path);
-    }, item.getBrowserPath());
-    await expect(page.getByRole('button', { name: /manage/i })).toBeVisible();
-
-    const optionsRequests = [];
-    page.on('request', req => {
-      if (req.method() === 'OPTIONS' && req.url().startsWith(item.getAbsoluteUrl())) {
-        optionsRequests.push(req.url());
-      }
-    });
-    await changeCredentials('token-2');
-    await openManageMenu(page);
-    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
-    expect(optionsRequests).toEqual([]);
-  });
-
-  test('Add Collection appears only when the Allow header permits POST', async ({ page, worker }) => {
-    const { api } = createCollectionApi();
-    await api.createServer(worker);
-    // The collections listing is preflighted; permissions apply to the clean URL.
-    await mockOptions(worker, api.collections.getAbsoluteUrl(), ['GET', 'POST']);
-    await enablePreflight(page);
-
-    await page.goto(api.root.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    await openManageMenu(page);
-    await expect(page.getByRole('menuitem', { name: 'Add Collection' })).toBeVisible();
   });
 });

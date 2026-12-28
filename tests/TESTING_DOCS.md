@@ -1,5 +1,23 @@
 # Testing
 
+- `npm run test:unit` runs the Vitest unit tests in `tests/unit/` within seconds. Run them after every change.
+- `npm run test:e2e` runs the Playwright tests in `tests/e2e/` against the dev server. Run them before opening a pull request or after changes to the UI.
+
+Test logic (store, URL and request building, code generation, formatting) in unit tests.
+Keep e2e tests for what needs a real browser: the map, layout, clipboard, navigation and the interplay of views.
+
+## Unit tests
+
+`tests/unit/app.js` provides the setup for tests that need the store or a mocked API:
+
+| Function | Purpose |
+|---|---|
+| `createTestStore(config, route)` | The real store with the default config plus `config` and a fake router; returns `{ store, router }` |
+| `fakeRouter(route)` | A router with `currentRoute` and `push`/`replace` spies |
+| `useMockServer()` | An msw/node server for the test file, pass it to `instance.createServer(server)` and the helpers in `tests/helpers/msw.js` |
+
+Tests that use the store need `// @vitest-environment happy-dom`.
+
 ## Fixtures
 
 Test data is built dynamically using **builders**, **instances**, and **templates**. This approach avoids hardcoding JSON fixtures for each edge case.
@@ -84,14 +102,25 @@ Reusable JSON skeletons stored in `tests/fixtures/templates/`. Each builder type
 `minimal.json` templates contain only required fields, while `default.json` templates may include additional common optional fields and example data. 
 Templates are loaded once and cloned for each builder instance.
 
-## Helpers (`helpers.js`)
+## Helpers
 
-HTTP mocking is driven by [playwright-msw](https://github.com/valendres/playwright-msw). Convenience functions build handler arrays from fixtures or inline data.
+HTTP mocking is driven by [playwright-msw](https://github.com/valendres/playwright-msw) in e2e tests and msw/node in unit tests.
+The mocking helpers in `tests/helpers/msw.js` work with both and are re-exported by `tests/e2e/helpers.js`:
 
 | Function | Purpose |
 |---|---|
 | `mockStacResource(worker, url, mockData, options)` | Mock a single URL |
-| `mockStacError(page, url, status)` | Mock an error response |
+| `mockStacError(worker, url, status)` | Mock an error response |
+| `mockOptions(worker, url, methods)` | Mock an OPTIONS response with an `Allow` header |
+| `mockTransaction(worker, method, url, options)` | Mock a PUT/POST/DELETE response |
+| `requireAuth(worker, url, check)` | Respond with 401 unless the request passes `check` |
+| `recordRequestHeaders(worker, url)` | Record the headers of all requests to a URL |
+| `mockImage(worker, url, check)` | Serve a 1x1 PNG and record the requests |
+
+The other helpers in `tests/e2e/helpers.js` drive the Playwright `page`:
+
+| Function | Purpose |
+|---|---|
 | `waitForBrowserReady(page)` | Wait for loading indicators to clear |
 | `waitForMapReady(page)` | Wait for the OpenLayers map to render |
 | `waitForSearchPost(page)` | Capture the next `POST /search` request body |

@@ -4,7 +4,7 @@
  * Verifies that when a user searches collections with free-text or sort filters
  * and then navigates into a specific collection, unsupported filters are
  * tracked and surfaced via a dismissible warning banner inside the item filter panel.
- *
+ * Which filters are carried or dropped is covered by tests/unit/search-store.test.js.
  */
 import { test, expect } from './fixtures.js';
 import API from '../fixtures/instances/api.js';
@@ -119,34 +119,6 @@ test.describe('Dropped filter banner — collection search to collection navigat
       await expect(banner).toBeVisible();
       await expect(banner).toContainText(/Search Terms/i);
       await expect(banner).toContainText(/removed/i);
-    });
-  });
-
-  test('Free-text banner contains all dropped search terms', async ({ page }) => {
-    await goToCollectionSearchTab(page, BROWSER_PATH);
-
-    await test.step('Add multiple free-text terms and submit', async () => {
-      await addFreeTextTerm(page, 'sentinel');
-      await addFreeTextTerm(page, 'radar');
-      await page.getByRole('button', { name: /submit/i }).click();
-      await waitForBrowserReady(page);
-    });
-
-    await test.step('Navigate into a collection', async () => {
-      const collectionLink = page.getByText('Sentinel-2 L2A', { exact: false }).first();
-      await expect(collectionLink).toBeVisible();
-      await collectionLink.click();
-      await waitForBrowserReady(page);
-    });
-
-    await test.step('Open item filter panel', async () => {
-      await openItemFilterPanel(page);
-    });
-
-    await test.step('Verify banner lists all dropped terms', async () => {
-      const banner = page.locator('.alert-warning').first();
-      await expect(banner).toBeVisible();
-      await expect(banner).toContainText(/Search Terms/i);
     });
   });
 
