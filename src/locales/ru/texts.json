@@ -132,6 +132,7 @@
     "title": "Объект | Объекты"
   },
   "fileViewer": {
+    "archive": {},
     "table": {
       "options": {
         "delimiter": {}

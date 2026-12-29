@@ -149,6 +149,7 @@
     "noProperties": "Nu au fost furnizate proprietăți."
   },
   "fileViewer": {
+    "archive": {},
     "table": {
       "options": {
         "delimiter": {}

@@ -152,6 +152,7 @@
     "title": "Feição | Feições"
   },
   "fileViewer": {
+    "archive": {},
     "table": {
       "options": {
         "delimiter": {}

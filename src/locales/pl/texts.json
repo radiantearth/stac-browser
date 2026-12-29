@@ -151,6 +151,7 @@
     "title": "Obiekt | Obiekty"
   },
   "fileViewer": {
+    "archive": {},
     "table": {
       "options": {
         "delimiter": {}

@@ -150,6 +150,7 @@
     "title": "Funcionalidade | Funcionalidades"
   },
   "fileViewer": {
+    "archive": {},
     "table": {
       "options": {
         "delimiter": {}

@@ -151,6 +151,7 @@
     "title": "機能 | 機能"
   },
   "fileViewer": {
+    "archive": {},
     "table": {
       "options": {
         "delimiter": {}

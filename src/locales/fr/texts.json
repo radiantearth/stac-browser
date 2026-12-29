@@ -72,6 +72,7 @@
     "true": "Oui"
   },
   "close": "Fermer",
+  "compressed": "Comprimé",
   "copy": "Copier",
   "copyErrors": {
     "permission": "Copie impossible. Veuillez vérifier les permissions du navigateur.",
@@ -91,6 +92,8 @@
     "warning": "Veuillez noter que ce {type} est déprécié et peut être supprimé à tout moment. Son usage devrait être abandonné dès que possible. Évitez de l'utiliser dans les nouveaux projets."
   },
   "description": "Description",
+  "downloading": "Téléchargement de {file} :",
+  "encrypted": "Chiffré",
   "errors": {
     "apiListRequested": "La requête n'est pas valide. Les requêtes directes vers /collections et .../items ne sont actuellement pas prises en charge.",
     "authFailed": "La requête a échoué, les informations d'authentification fournies peuvent être incorrectes.",
@@ -99,7 +102,9 @@
     "default": "La page demandée n'a pas pu être chargée.",
     "file": {
       "invalid": "Le fichier est endommagé ou invalide.",
-      "tooLarge": "Le fichier est trop volumineux."
+      "rangesUnsupported": "Le serveur n'autorise pas le chargement de parties du fichier, ce qui est nécessaire pour l'afficher.",
+      "tooLarge": "Le fichier est trop volumineux.",
+      "unsupported": "Le fichier n'est pas pris en charge."
     },
     "forbidden": "Les informations d'authentification spécifiées pour cette requête ne sont pas valides, par exemple un jeton d'API expiré ou est non valide. Veuillez fournir d'autres informations d'authentification et réessayer",
     "invalidJsonObject": "La réponse n'est pas un objet JSON valide.",
@@ -156,9 +161,18 @@
     "title": "Entité | Entités"
   },
   "fileViewer": {
+    "archive": {
+      "downloadSelectedFile": "Télécharger le fichier sélectionné",
+      "downloadSelectedBundle": "Télécharger les fichiers sélectionnés en {format} | Télécharger le fichier sélectionné {count} en {format} | Télécharger les fichiers sélectionnés {count} en {format}",
+      "insecureContext": "Le téléchargement de fichiers à partir de l'archive nécessite une connexion sécurisée (HTTPS).",
+      "selectFiles": "Sélectionnez les fichiers à télécharger",
+      "summary": "Fichier {count} , {size} | Fichiers {count} , {size}"
+    },
+    "downloadWhole": "Télécharger le fichier complet",
     "empty": "Le fichier est vide.",
     "error": "Le fichier ne peut pas être affiché : {message}",
     "fallback": "Vous pouvez toujours ouvrir ou télécharger le fichier avec le bouton ci-dessous.",
+    "imageError": "L'image ne peut pas être affichée.",
     "table": {
       "filterLoaded": "Seules les lignes chargées jusqu'à présent sont filtrées.",
       "emptySheet": "La feuille est vide.",
@@ -180,7 +194,8 @@
     "truncated": "Seuls les premiers {size} du fichier sont affichés.",
     "truncatedEnd": "(Texte tronqué en raison de sa longueur)",
     "truncatedOf": "Seuls les premiers {size} de {total} sont affichés.",
-    "view": "Afficher le contenu"
+    "view": "Afficher le contenu",
+    "viewImage": "Afficher l'image"
   },
   "filter": "Filtrer",
   "fullscreen": {
@@ -235,10 +250,12 @@
     "draftRestored": "Les modifications non enregistrées d'une session précédente ont été restaurées.",
     "edit": "Modifier",
     "leave": "Quitter",
+    "stay": "Rester",
     "save": "Sauvegarder",
     "noUndo": "Cette action ne peut être annulée.",
     "unsavedChanges": "Vous avez des modifications non enregistrées.",
     "confirmLeavePage": "Voulez-vous vraiment quitter cette page ?",
+    "confirmLeaveDialog": "Voulez-vous vraiment quitter cette boîte de dialogue ?",
     "unsavedChangesTitle": "Modifications non enregistrées",
     "validate": "Valider"
   },
@@ -278,7 +295,8 @@
       "moveDown": "Vers le bas",
       "moveUp": "Vers le haut",
       "title": "Couches",
-      "unnamed": "#{id} non nommé"
+      "unnamed": "#{id} non nommé",
+      "withStyle": "{title}, style: {style}"
     },
     "location": {
       "description": "Aller à votre position"
@@ -311,6 +329,7 @@
     "selectedLabel": "Sélectionné(e)"
   },
   "open": "Ouvrir",
+  "openInNewTab": "Ouvrir dans un nouvel onglet",
   "pagination": {
     "first": "« Premier",
     "last": "Dernier »",
@@ -427,6 +446,7 @@
     "title": "Rechercher",
     "useInItemSearch": "Ouvrir la collection dans la recherche d'élément | Ouvrir les collections {count} dans la recherche d'élément"
   },
+  "selectAll": "Tout sélectionner",
   "showMore": "Montrer plus...",
   "sidebar": {
     "switchCatalog": "Changer de catalogue"

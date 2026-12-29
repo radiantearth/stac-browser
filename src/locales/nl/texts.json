@@ -153,6 +153,7 @@
     "title": "Feature | Features"
   },
   "fileViewer": {
+    "archive": {},
     "table": {
       "options": {
         "delimiter": {}

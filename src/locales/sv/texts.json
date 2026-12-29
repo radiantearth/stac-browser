@@ -137,6 +137,7 @@
     "title": "Funktion | Funktioner"
   },
   "fileViewer": {
+    "archive": {},
     "table": {
       "options": {
         "delimiter": {}

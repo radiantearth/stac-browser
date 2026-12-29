@@ -122,6 +122,7 @@
   "featureExperimental": "Fitur ini masih eksperimental dan mungkin memberikan hasil yang tidak terduga!",
   "features": {},
   "fileViewer": {
+    "archive": {},
     "table": {
       "options": {
         "delimiter": {}

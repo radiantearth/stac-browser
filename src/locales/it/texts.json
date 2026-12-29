@@ -72,6 +72,7 @@
     "true": "Si"
   },
   "close": "Chiudi",
+  "compressed": "Compresso",
   "copy": "Copia",
   "copyErrors": {
     "permission": "Impossibile copiare. Controllare i permessi del browser.",
@@ -91,6 +92,8 @@
     "warning": "Questo {type} è obsoleto e potrebbe essere rimosso in qualsiasi momento. Evita di utilizzarlo nei nuovi progetti."
   },
   "description": "Descrizione",
+  "downloading": "Scaricamento {file}:",
+  "encrypted": "Criptato",
   "errors": {
     "apiListRequested": "La richiesta non è valida. Le richieste dirette agli endpoint /collections e .../items non sono attualmente supportate.",
     "authFailed": "La richiesta ha restituito un errore. I dati di accesso forniti potrebbero essere errati.",
@@ -99,7 +102,9 @@
     "default": "Non è stato possibile caricare la pagina richiesta.",
     "file": {
       "invalid": "Il file è danneggiato o non valido.",
-      "tooLarge": "Il file è troppo grande."
+      "rangesUnsupported": "Il server non consente il caricamento di parti del file, che è necessario per visualizzarlo.",
+      "tooLarge": "Il file è troppo grande.",
+      "unsupported": "Il file non è supportato."
     },
     "forbidden": "Le credenziali specificate per questa richiesta non sono valide, ad esempio un token API scaduto o non valido. Fornisci altre credenziali e riprova.",
     "invalidJsonObject": "La risposta non è un oggetto JSON valido.",
@@ -156,9 +161,18 @@
     "title": "Feature | Features"
   },
   "fileViewer": {
+    "archive": {
+      "downloadSelectedFile": "Scarica file selezionato",
+      "downloadSelectedBundle": "Scarica i file selezionati come {format} | Scarica {count} file selezionato come {format} | Scarica {count} file selezionati come {format}",
+      "insecureContext": "Il download dei file dall'archivio richiede una connessione sicura (HTTPS).",
+      "selectFiles": "Seleziona file da scaricare",
+      "summary": "{count} file, {size} | {count} file, {size}"
+    },
+    "downloadWhole": "Scarica il file intero",
     "empty": "Il file è vuoto.",
     "error": "Il file non può essere visualizzato: {message}",
     "fallback": "È possibile aprire o scaricare il file con il pulsante qui sotto.",
+    "imageError": "L'immagine non può essere visualizzata.",
     "table": {
       "filterLoaded": "Solo le righe caricate finora sono filtrate.",
       "emptySheet": "Il foglio è vuoto.",
@@ -180,7 +194,8 @@
     "truncated": "Vengono mostrati solo i primi {size} del file.",
     "truncatedEnd": "(Testo troncato a causa della sua lunghezza)",
     "truncatedOf": "Sono mostrati solo i primi {size} di {total}.",
-    "view": "Mostra il contenuto"
+    "view": "Mostra il contenuto",
+    "viewImage": "Mostra immagine"
   },
   "filter": "Filtro",
   "fullscreen": {
@@ -235,10 +250,12 @@
     "draftRestored": "Sono state ripristinate modifiche non salvate da una sessione precedente.",
     "edit": "Modifica",
     "leave": "Abbandona",
+    "stay": "Rimani",
     "save": "Salvare",
     "noUndo": "Questa azione non può essere annullata.",
     "unsavedChanges": "Ci sono modifiche non salvate.",
     "confirmLeavePage": "Vuoi davvero uscire da questa pagina?",
+    "confirmLeaveDialog": "Vuoi davvero lasciare questa finestra di dialogo?",
     "unsavedChangesTitle": "Modifiche non salvate",
     "validate": "Convalida"
   },
@@ -311,6 +328,7 @@
     "selectedLabel": "Selezionato"
   },
   "open": "Apri",
+  "openInNewTab": "Apri in una nuova scheda",
   "pagination": {
     "first": "« Primo",
     "last": "Ultimo »",
@@ -427,6 +445,7 @@
     "title": "Ricerca",
     "useInItemSearch": "Apri la Collezione nella Ricerca Elemento. Apri {count} Collezioni nella Ricerca Elemento"
   },
+  "selectAll": "Seleziona tutto",
   "showMore": "Mostra di più...",
   "sidebar": {
     "switchCatalog": "Cambia Catalogo"
