@@ -143,6 +143,25 @@ test.describe('Authenticated media', () => {
     return page.locator('.previews img.thumbnail').first();
   }
 
+  test('thumbnails carry the private query parameter without object URLs', async ({ page, worker }) => {
+    await configureBrowser(page, {
+      authConfig: { type: 'apiKey', in: 'query', name: 'API_KEY' },
+    });
+    const { catalog, item } = createCatalogWithItem();
+    await catalog.createServer(worker);
+    await mockImage(worker, THUMB_URL, hasQuery('API_KEY', 'secret'));
+    await requireAuth(worker, ROOT_URL, hasQuery('API_KEY', 'secret'));
+
+    await page.goto(item.getBrowserPath());
+    await expectLoginModal(page);
+    await submitApiKey(page, 'secret');
+    await waitForBrowserReady(page);
+
+    const img = await openThumbnailsTab(page);
+    await expect.poll(() => img.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+    await expect(img).toHaveAttribute('src', /API_KEY=secret/);
+  });
+
   test('failed thumbnails are hidden on cards, but kept in the thumbnails tab', async ({ page, worker }) => {
     const { catalog, item } = createCatalogWithItem();
     await catalog.createServer(worker);
