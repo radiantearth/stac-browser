@@ -5,6 +5,7 @@ import { h } from 'vue';
 import { createTestStore, mountWithStore, useMockServer } from './app.js';
 import { mockStacResource } from '../helpers/msw.js';
 import CONFIG from '../../config.js';
+import i18n, { loadMessages } from '../../src/i18n.js';
 import SelectDataSource from '../../src/views/SelectDataSource.vue';
 import LanguageChooser from '../../src/components/LanguageChooser.vue';
 
@@ -77,7 +78,8 @@ describe('Language chooser', () => {
   }
 
   async function mountChooser(props) {
-    const { store } = createTestStore();
+    // The page of the data, otherwise the store resolves the path / without a catalog
+    const { store } = createTestStore({}, props.data ? { path: props.data.url.replace('https://', '/external/') } : {});
     let data = null;
     if (props.data) {
       await mockStacResource(server, props.data.url, props.data.data);
@@ -105,6 +107,24 @@ describe('Language chooser', () => {
     const { label, checked } = await mountChooser({ data: catalog() });
     expect(label).toBe('Language: English + Dansk');
     expect(checked).toEqual([]);
+  });
+
+  test('shows only the UI language if the data is in a regional variant of it', async () => {
+    const url = 'https://lang.example/be/fr/catalog.json';
+    const data = {
+      type: 'Catalog', stac_version: '1.1.0', stac_extensions: [LANGUAGE_EXT], id: 'language-test', description: 'Test',
+      language: { code: 'fr-BE', name: 'Français (Belgique)' },
+      languages: [{ code: 'da', name: 'Dansk' }],
+      links: [{ rel: 'alternate', href: 'https://lang.example/be/catalog.json', hreflang: 'da' }]
+    };
+    await loadMessages('fr');
+    i18n.global.locale = 'fr';
+    try {
+      const { label } = await mountChooser({ data: { url, data }, currentLocale: 'fr', uiLanguage: 'fr' });
+      expect(label).toBe('Langue: Français');
+    } finally {
+      i18n.global.locale = 'en';
+    }
   });
 
   test('shows only the UI language if the data is not available in other languages', async () => {

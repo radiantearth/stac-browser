@@ -16,6 +16,7 @@ const danish = { code: 'da', name: 'Dansk', alternate: 'Danish' };
 const english = { code: 'en', name: 'English' };
 const filipino = { code: 'fil-PH', name: 'Filipino' };
 const finnish = { code: 'fi', name: 'Suomi' };
+const belgianFrench = { code: 'fr-BE', name: 'Français (Belgique)' };
 
 const path = url => url.replace('https://', '/external/');
 
@@ -126,11 +127,18 @@ describe('with a German browser', () => {
     expect(await open(store, router, enUrl)).toBeNull();
   });
 
-  test('a regional variant of a supported language switches the UI to that language', async () => {
-    const { store, router } = createTestStore({}, { path: path(DA_URL) });
-    await open(store, router, DA_ONLY_URL);
+  test('a regional variant of a supported language switches the UI to that language and the data to the variant', async () => {
+    const daUrl = 'https://lang.example/be/catalog.json';
+    const frUrl = 'https://lang.example/be/fr/catalog.json';
+    await mockStacResource(server, daUrl, createCatalog(daUrl, danish, [{ url: frUrl, language: belgianFrench }]));
+
+    const { store, router } = createTestStore({}, { path: path(daUrl) });
+    expect(await open(store, router, daUrl)).toBeNull();
     await store.dispatch('switchLocale', { locale: 'fr-BE', userSelected: true });
     expect(store.state.locale).toBe('fr');
     expect(store.state.selectedLanguage).toBe('fr-BE');
+    // The page switches to the alternate of the data language (StacBrowser.vue)
+    expect(store.state.dataLanguage).toBe('fr-BE');
+    expect(store.state.data.getLocaleLink(store.state.dataLanguage).href).toBe(frUrl);
   });
 });

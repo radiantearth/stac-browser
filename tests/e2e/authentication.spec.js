@@ -104,6 +104,25 @@ test.describe('Global authConfig (legacy single scheme)', () => {
     await page.mouse.click(5, 400);
     await expectDismissed(page);
   });
+
+  test('the login dialog asks before discarding entered values on Escape or a click outside', async ({ page, worker }) => {
+    const { dialog, field } = await openLoginDialog(page, worker);
+    const confirm = page.getByRole('dialog', { name: 'Unsaved Changes' });
+    await field.fill('typed');
+
+    await page.mouse.click(5, 400);
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Stay' }).click();
+    await expect(confirm).not.toBeVisible();
+    await expect(dialog).toBeVisible();
+    await expect(field).toHaveValue('typed');
+
+    await field.focus();
+    await page.keyboard.press('Escape');
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Leave', exact: true }).click();
+    await expectDismissed(page);
+  });
 });
 
 test.describe('Authenticated media', () => {

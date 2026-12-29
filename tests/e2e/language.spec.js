@@ -107,6 +107,8 @@ test.describe('Data language with a German browser', () => {
   test('switches the UI to the fallback language when choosing a language that is only available for the data', async ({ page }) => {
     await page.goto('/external/lang.example/catalog.json');
     await expect(page.getByRole('heading', { name: 'Test catalog' })).toBeVisible();
+    // The UI follows the language of the browser, the data falls back to English
+    await expect(languageButton(page)).toContainText(/sprache:\s*deutsch \+ english/i);
 
     await languageButton(page).click();
     await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Dansk' }).click();

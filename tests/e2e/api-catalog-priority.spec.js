@@ -14,6 +14,21 @@ test.describe('apiCatalogPriority', () => {
     return { api };
   }
 
+  test('childs hides API collections in the tree', async ({ page, worker }) => {
+    const { api } = createApi();
+    await api.createServer(worker);
+    await configureBrowser(page, { apiCatalogPriority: 'childs' });
+
+    await page.goto(api.root.getBrowserPath());
+    await waitForBrowserReady(page);
+
+    await page.getByRole('button', { name: /browse/i }).click();
+    const sidebar = page.locator('#sidebar');
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar.getByText('Static Catalog')).toBeVisible();
+    await expect(sidebar.getByText('API Collection')).not.toBeVisible();
+  });
+
   test('childs does not hide collection items in the tree (#990)', async ({ page, worker }) => {
     const { api } = createApi();
     const collection = api.addCollection('items-collection').setMetadata({ title: 'Items Collection' });
