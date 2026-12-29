@@ -1,7 +1,7 @@
 /**
 * Viewers for assets (ZIP, CSV, Markdown, ...) that are shown in a modal.
 * The viewers are covered by the tests in tests/unit, the buttons of the assets
-* by tests/unit/href-actions.test.js.
+* by tests/unit/href-actions.test.js. XLSX keeps a test for the real worker.
 */
 import { readFileSync } from 'node:fs';
 import { http, HttpResponse } from 'msw';
@@ -12,6 +12,7 @@ import StaticCatalog from '../fixtures/instances/static.js';
 const ROOT_URL = 'https://stac.example/catalog.json';
 const ITEM_URL = 'https://stac.example/item.json';
 const ZIP = new Uint8Array(readFileSync(new URL('../fixtures/files/basic.zip', import.meta.url)));
+const XLSX = new Uint8Array(readFileSync(new URL('../fixtures/files/basic.xlsx', import.meta.url)));
 // 1×1 pixel PNG
 const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
 
@@ -111,6 +112,25 @@ test.describe('File viewers', () => {
     for (const name of names) {
       await expect(grid.getByRole('columnheader', { name, exact: true })).toBeVisible();
     }
+  });
+
+  test('shows XLSX spreadsheets as table, one sheet at a time', async ({ page, worker }) => {
+    const href = 'https://stac.example/data.xlsx';
+    const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const file = serveFile(href, XLSX, { headers: { 'Content-Type': type } });
+    const modal = await openViewer(page, worker, { href, type, 'file:size': XLSX.length }, file.handler);
+
+    const grid = modal.getByRole('grid');
+    await expect(grid).toBeVisible({ timeout: 15000 });
+    await expect(grid.getByRole('columnheader', { name: 'date' })).toBeVisible();
+    await expect(grid.getByRole('gridcell', { name: '<b>bold</b>' })).toBeVisible();
+    await expect(grid.getByRole('gridcell', { name: '2024-01-01 18:00:00' })).toBeVisible();
+    await expect(modal).toContainText('3 rows');
+
+    await modal.getByRole('combobox', { name: 'Sheet' }).selectOption('Notes');
+    await expect(grid.getByRole('columnheader', { name: 'Note' })).toBeVisible();
+    await expect(grid.getByRole('gridcell', { name: 'Formulas show the stored values' })).toBeVisible();
+    expect(file.requests).toEqual([{ method: 'GET', range: null }]);
   });
 
   test('shows images', async ({ page, worker }) => {

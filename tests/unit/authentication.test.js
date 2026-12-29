@@ -125,7 +125,7 @@ describe('Authenticated media', () => {
       : new HttpResponse(null, { status: 401 })));
 
     // A data URL has an opaque origin, unlike an object URL
-    expect(await acquire(store, THUMB_URL)).toMatch(/^data:image\/svg\+xml/);
+    expect(await acquire(store, THUMB_URL)).toBe(`data:image/svg+xml;base64,${btoa(svg)}`);
     release(store, THUMB_URL);
   });
 

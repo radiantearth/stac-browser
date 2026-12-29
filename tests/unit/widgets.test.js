@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, test, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, reactive } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { WIDGET_TEST_HOST } from '../e2e/widgets.config.js';
 
@@ -12,17 +12,21 @@ const { default: WidgetHook } = await import('../../src/plugins/WidgetHook.vue')
 const CATALOG = { isCollection: false };
 const COLLECTION = { isCollection: true };
 
-async function mountHooks(ids, { url = `${WIDGET_TEST_HOST}catalog.json`, data = CATALOG, context = {} } = {}) {
-  const store = { state: { url, data }, getters: {} };
+// Pre-defined widgets are loaded asynchronously
+async function settle() {
+  await flushPromises();
+  await vi.dynamicImportSettled();
+  await flushPromises();
+}
+
+async function mountHooks(ids, { url = `${WIDGET_TEST_HOST}catalog.json`, data = CATALOG, context = {}, state = reactive({ url, data }) } = {}) {
+  const store = { state, getters: {} };
   const Hooks = defineComponent({
     name: 'Hooks',
     render: () => ids.map(id => h(WidgetHook, { id, context }))
   });
   const wrapper = mount(Hooks, { global: { mocks: { $store: store, $t: key => key } } });
-  // Pre-defined widgets are loaded asynchronously
-  await flushPromises();
-  await vi.dynamicImportSettled();
-  await flushPromises();
+  await settle();
   return wrapper;
 }
 
@@ -41,8 +45,16 @@ test('shows widgets only if their condition is met', async () => {
   expect((await mountHooks(['view-catalog-meta-end'], { data: COLLECTION })).text()).toContain('Collections only');
 });
 
-test('widgets in different hooks do not replace each other', async () => {
-  const wrapper = await mountHooks(['root-start', 'view-catalog-meta-start', 'view-catalog-meta-end'], { data: COLLECTION });
+test('widgets in different hooks do not replace each other when they render again', async () => {
+  const state = reactive({ url: `${WIDGET_TEST_HOST}catalog.json`, data: CATALOG });
+  const wrapper = await mountHooks(['root-start', 'view-catalog-meta-start', 'view-catalog-meta-end'], { state });
+  expect(widgets(wrapper, 'A')).toHaveLength(1);
+  expect(widgets(wrapper, 'B')).toHaveLength(1);
+  expect(wrapper.text()).not.toContain('Collections only');
+
+  // Navigating from the catalog to a collection renders the hooks again
+  state.data = COLLECTION;
+  await settle();
   expect(widgets(wrapper, 'A')).toHaveLength(1);
   expect(widgets(wrapper, 'B')).toHaveLength(1);
   expect(wrapper.text()).toContain('Collections only');
