@@ -73,8 +73,10 @@ test('the collection list of an API is restored when returning to the page', asy
   await open(store, api.root.getAbsoluteUrl());
   expect(store.state.apiCollections.map(c => c.id)).toEqual(['my-collection']);
 
-  // Visit another page and return
+  // Visit another page, which replaces the shown list but keeps the loaded children, and return
   store.commit('resetPage');
+  store.commit('resetApiCollections');
+  expect(store.state.apiCollections).toEqual([]);
   await open(store, api.root.getAbsoluteUrl());
 
   expect(store.state.apiCollections.map(c => c.id)).toEqual(['my-collection']);

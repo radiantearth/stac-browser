@@ -41,6 +41,8 @@ async function importFile(store, content, name = 'favorites.json') {
   const event = { target: { files: [new File([content], name)], value: name } };
   await Favorites.methods.importFavorites.call(page, event);
   expect(page.importError).toBeNull();
+  // Reset so that selecting the same file again triggers the change event
+  expect(event.target.value).toBe('');
   return page.importedCount;
 }
 
