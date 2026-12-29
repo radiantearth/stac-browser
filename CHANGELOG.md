@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Styles are applied to the PMTiles and TileJSON links and GeoJSON assets on the map that they reference
   - Style assets can be shown on the map to switch the data that they reference to that style, the layer switcher names the style
   - Option `styleWebfonts` to load the web fonts that labels in styles use
+- Asset action `SuperSplat` to open 3D Gaussian splats in SuperSplat, enabled by default
 
 ### Changed
 
@@ -43,6 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The CommonMark library is only included once, which reduces the initial download by about 33 KiB (gzip)
 - `getMapSourceOptions` receives tile URL templates without the configured query parameters, which are added to each tile URL instead
 - Updated dependencies and translations
+- Asset action `F3D` doesn't offer glTF files anymore, as it can't load their separate `.bin` files, and opens STL files
+- Asset action `ThreePipe` opens DRC, 3DM and 3MF files, and files whose URL has no file extension
+- `Cesium` asset and link actions open the tileset without world terrain, so tilesets aren't hidden under the terrain, and frame it once loaded
 
 ### Removed
 
