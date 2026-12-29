@@ -6,6 +6,7 @@ import { createSTAC } from '../../src/models/stac.js';
 import AuthUtils from '../../src/components/auth/utils.js';
 import HrefActions from '../../src/components/HrefActions.vue';
 import Assets from '../../src/components/Assets.vue';
+import ShowAssetLinkMixin from '../../src/components/ShowAssetLinkMixin.js';
 
 // The buttons for assets and links
 
@@ -160,11 +161,15 @@ describe('Images', () => {
       data: { href: 'https://stac.example/data.tif', type: 'image/tiff; application=geotiff', title: 'Data file', roles: ['data'] }
     };
     const stac = createSTAC(item.build(), ITEM_URL);
-    const assets = [stac.getAsset('thumbnail'), stac.getAsset('data')];
+    // The assets and the thumbnails of the Item page (ShowAssetLinkMixin)
+    const { assets, thumbnails } = ShowAssetLinkMixin.computed;
+    const page = { data: stac, isReferenceEqual: ShowAssetLinkMixin.methods.isReferenceEqual };
+    page.thumbnails = thumbnails.call(page);
+    const isThumbnail = asset => ShowAssetLinkMixin.methods.isThumbnail.call(page, asset);
     const wrapper = await mountWithStore(Assets, {
       store: await setup(),
-      props: { assets, autoExpand: true },
-      provide: { mapSelection: { ...mapSelection, isThumbnail: asset => asset.getKey() === 'thumbnail' } },
+      props: { assets: assets.call(page), autoExpand: true },
+      provide: { mapSelection: { ...mapSelection, isThumbnail } },
       stubs: { Asset: { name: 'AssetStub', props: ['asset', 'expand', 'definition'], render: () => null } }
     });
     const expanded = wrapper.findAllComponents({ name: 'AssetStub' }).map(asset => [asset.props('asset').getKey(), asset.props('expand')]);

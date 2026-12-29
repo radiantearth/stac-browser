@@ -41,9 +41,10 @@ async function serve(api, { entered = true } = {}) {
   return requests;
 }
 
-async function open(url, route) {
+// Loads the URL like the view of the route does
+async function open(url, route, show = true) {
   const { store, router } = createTestStore({}, route);
-  await store.dispatch('load', { url, show: true });
+  await store.dispatch('load', { url, show });
   return { store, router };
 }
 
@@ -70,12 +71,13 @@ test('does not correct the URL if there is no self link', async () => {
   expect(store.getters.supportsConformance(TYPES.Collections.FreeText, ENTERED)).toBe(true);
 });
 
+// The search page loads the catalog without showing it as page (ApiSearch.vue), the validation page shows it (BrowseMixin)
 test.each([
-  ['search', '/search'],
-  ['validation', '/validation']
-])('corrects the URL on the %s page', async (name, prefix) => {
+  ['search', '/search', false],
+  ['validation', '/validation', true]
+])('corrects the URL on the %s page', async (name, prefix, show) => {
   await serve(createApi());
-  const { router } = await open(ENTERED, { name, path: `${prefix}${ENTERED_PATH}`, query: { a: 'b' } });
+  const { router } = await open(ENTERED, { name, path: `${prefix}${ENTERED_PATH}`, query: { a: 'b' } }, show);
 
   expect(router.replace).toHaveBeenCalledOnce();
   expect(router.replace.mock.calls[0][0]).toMatchObject({ path: `${prefix}${CANONICAL_PATH}`, query: { a: 'b' } });

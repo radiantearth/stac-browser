@@ -38,13 +38,20 @@ describe('Reserved browser paths', () => {
     expect(paths).toEqual(CHILDREN.map(child => child.path));
   });
 
-  test.each(CHILDREN)('opens $path in the browse view', ({ url, path }) => {
+  // The URL that the browse view loads for the browser path (props of the route and BrowseMixin.browse)
+  function openedUrl(path) {
     const router = createRouter({ history: createMemoryHistory(), routes: getRoutes(config) });
-    expect(router.resolve(path).name).toBe('browse');
-    expect(store.getters.fromBrowserPath(path)).toBe(url);
+    const route = router.resolve(path);
+    expect(route.name).toBe('browse');
+    const props = route.matched[0].props.default(route);
+    return store.getters.fromBrowserPath(props.path || '/');
+  }
+
+  test.each(CHILDREN)('opens $path in the browse view', ({ url, path }) => {
+    expect(openedUrl(path)).toBe(url);
   });
 
   test('opens /browse/ as the root catalog', () => {
-    expect(store.getters.fromBrowserPath('/browse/')).toBe(MAIN_URL);
+    expect(openedUrl('/browse/')).toBe(MAIN_URL);
   });
 });

@@ -5,11 +5,11 @@ import API from '../fixtures/instances/api.js';
 import JavaScriptGenerator from '../../src/codegen/JavaScriptGenerator.js';
 import PythonGenerator from '../../src/codegen/PythonGenerator.js';
 import RustGenerator from '../../src/codegen/RustGenerator.js';
-import Cql, { isCompleteFilter } from '../../src/models/cql2/cql.js';
-import CqlLogicalOperator, { CqlNot } from '../../src/models/cql2/operators/logical.js';
 import { CqlIn } from '../../src/models/cql2/operators/array.js';
 import Queryable from '../../src/models/cql2/queryable.js';
 import CqlValue from '../../src/models/cql2/value.js';
+import SearchFilter from '../../src/components/SearchFilter.vue';
+import QueryableInput from '../../src/components/QueryableInput.vue';
 
 // The generated example code
 
@@ -39,23 +39,19 @@ async function searchLink(method) {
   return { catalogUrl, link: store.state.data.getSearchLink() };
 }
 
-// A filter row as the search form creates it, with the first operator of the queryable
-const row = (queryable, value, { operator = null, negate = false, mode = TEXT_MODE } = {}) => ({
+// A filter row as the search form creates it from the text typed into the input,
+// with the first operator of the queryable
+const row = (queryable, input, { negate = false, mode = TEXT_MODE } = {}) => ({
   queryable,
-  operator: operator || queryable.getOperators(mode)[0],
-  value: CqlValue.create(value),
+  operator: queryable.getOperators(mode)[0],
+  value: CqlValue.create(QueryableInput.methods.castValue.call({ queryable }, input)),
   negate
 });
 
-// Builds the filter like SearchFilter.buildFilter
-function buildFilter(rows, mode = TEXT_MODE) {
-  const complete = rows.filter(isCompleteFilter);
-  const args = complete.map(f => {
-    const filter = new f.operator(f.queryable, f.value);
-    return f.negate ? new CqlNot(filter) : filter;
-  });
-  return new Cql(CqlLogicalOperator.create('and', args), mode);
-}
+// A row switched to another operator, which gets the default value of the operator
+const rowWithOperator = (queryable, operator) => ({ queryable, operator, value: operator.getDefaultValue(queryable), negate: false });
+
+const buildFilter = (rows, mode = TEXT_MODE) => SearchFilter.methods.buildFilter.call({ filters: rows, filtersAndOr: 'and', filtersNegate: false, cql: mode });
 
 async function generate(rows, { method = 'POST', mode = TEXT_MODE } = {}) {
   const { catalogUrl, link } = await searchLink(method);
@@ -85,8 +81,8 @@ test('writes backslashes, unusual property names and incomplete filters as the C
     row(new Queryable('my-prop', { type: 'string', title: 'Hyphenated' }), 'a'),
     row(new Queryable('date', { type: 'string', title: 'Keyword' }), 'b'),
     // Empty inputs and lists are incomplete and left out
-    row(new Queryable('gsd', { type: 'number', title: 'Resolution' }), null),
-    row(ID, [], { operator: CqlIn })
+    row(new Queryable('gsd', { type: 'number', title: 'Resolution' }), ''),
+    rowWithOperator(ID, CqlIn)
   ]);
   const filter = JSON.parse(code.match(/"filter": (".*")/)[1]);
   expect(filter).toBe(`id = 'C:\\\\new' AND "my-prop" = 'a' AND "date" = 'b'`);

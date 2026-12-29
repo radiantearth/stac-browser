@@ -123,8 +123,6 @@ test.describe('Collection Metadata', () => {
     await expect(page.locator('.providers')).toBeVisible();
     await expect(page.locator('.assets').first()).toBeVisible();
   });
-
-  // Regression test for https://github.com/radiantearth/stac-browser/issues/1074
 });
 
 test.describe('Collection - toolBar', () => {
