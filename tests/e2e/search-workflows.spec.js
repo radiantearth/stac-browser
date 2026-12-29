@@ -1,8 +1,8 @@
 /**
  * End-to-end user workflows for the search filter carry-over.
  *
- * Each test drives a complete user flow through the UI and verifies both the
- * visible behavior and (where the UI can't show it) the resulting store state:
+ * Each test drives a complete user flow through the UI and verifies the visible
+ * behavior and the requests. The store logic is covered by tests/unit/search-store.test.js.
  *
  * - CQL filters composed in the collection search are rebuilt with their real
  *   operator classes when carried into a collection that supports them.
@@ -17,7 +17,6 @@
  */
 import { test, expect } from './fixtures.js';
 import API from '../fixtures/instances/api.js';
-import { getSearchState } from '../helpers/store.js';
 import { waitForBrowserReady } from './helpers.js';
 
 const addFreeTextTerm = async (page, term) => {
@@ -60,6 +59,17 @@ const navigateIntoCollection = async (page, title) => {
   await expect(link).toBeVisible();
   await link.click();
   await waitForBrowserReady(page);
+};
+
+// The query of the next request to the given URL, for GET and POST requests
+const nextSearchQuery = async (page, urlPart, submit) => {
+  const request = page.waitForRequest(r => r.url().includes(urlPart));
+  await submit();
+  const req = await request;
+  if (req.method() === 'POST') {
+    return JSON.parse(req.postData() || '{}');
+  }
+  return Object.fromEntries(new URL(req.url()).searchParams);
 };
 
 // Add a CQL filter row for the "Identifier" queryable in the visible filter form
@@ -125,28 +135,23 @@ test.describe('Search filter carry-over workflows', () => {
       await expect(page.getByRole('button', { name: /hide filters/i })).toBeVisible();
     });
 
-    await test.step('The CQL filter was carried over and rebuilt', async () => {
-      const state = await getSearchState(page);
-      expect(state.itemFilters.rawFilters).toHaveLength(1);
-      expect(state.itemFilters.rawFilters[0].queryable.id).toBe('id');
-      expect(state.itemFilters.rawFilters[0].hasOperator).toBe(true);
-      expect(state.itemFilters.filters).not.toBeNull();
-      expect(state.droppedFilters.Items.filter(f => f.type === 'cql2')).toHaveLength(0);
-      // Non-destructive: the collection search keeps the filter
-      expect(state.collectionFilters.rawFilters).toHaveLength(1);
+    await test.step('The carried filter is shown in the item filter form and nothing is reported as dropped', async () => {
+      await expect(page.locator('#itemFilter .additional-filters .queryable-group')).toHaveCount(1);
+      await expect(page.locator('.alert-warning')).toHaveCount(0);
     });
 
-    await test.step('The carried filter is shown in the item filter form', async () => {
-      await expect(page.locator('.additional-filters .queryable-group').first()).toBeVisible();
+    await test.step('Submitting the item search sends the carried filter', async () => {
+      const query = await nextSearchQuery(page, '/collections/alpha/items', () => page.getByRole('button', { name: /submit/i }).click());
+      expect(query['filter-lang']).toBe('cql2-text');
+      expect(query.filter).toMatch(/^id /);
     });
 
-    await test.step('Submitting the item search keeps the carried filter', async () => {
-      await page.getByRole('button', { name: /submit/i }).click();
+    await test.step('The collection search keeps its filter', async () => {
+      await page.getByRole('button', { name: /^search$/i }).click();
       await waitForBrowserReady(page);
-      const state = await getSearchState(page);
-      expect(state.itemFilters.rawFilters).toHaveLength(1);
-      expect(state.itemFilters.rawFilters[0].hasOperator).toBe(true);
-      expect(state.itemFilters.filters).not.toBeNull();
+      await page.getByRole('tab', { name: /search for collections/i }).click();
+      const collectionsTab = page.getByRole('tabpanel', { name: /search for collections/i });
+      await expect(collectionsTab.locator('.additional-filters .queryable-group')).toHaveCount(1);
     });
   });
 
@@ -162,21 +167,18 @@ test.describe('Search filter carry-over workflows', () => {
       await sortInput.press('Enter');
     });
 
-    await test.step('Switch to the Items tab — the sort is translated and shown in the form', async () => {
+    await test.step('Switch to the Items tab — the sort is shown in the form', async () => {
       await page.getByRole('tab', { name: /search for items/i }).click();
       await waitForBrowserReady(page);
-      const state = await getSearchState(page);
-      // Collections sort by `created`, items by `properties.created`
-      expect(state.itemFilters.sortby).toBe('properties.created');
       const itemsTab = page.getByRole('tabpanel', { name: /search for items/i });
       await expect(itemsTab.locator('.sort .multiselect__single').first()).toContainText(/created/i);
     });
 
-    await test.step('Submitting the item search keeps the carried sort', async () => {
-      await page.getByRole('tabpanel', { name: /search for items/i }).getByRole('button', { name: /submit/i }).click();
-      await waitForBrowserReady(page);
-      const state = await getSearchState(page);
-      expect(state.itemFilters.sortby).toBe('properties.created');
+    await test.step('Submitting the item search sends the sort translated to the item property', async () => {
+      const itemsTab = page.getByRole('tabpanel', { name: /search for items/i });
+      const query = await nextSearchQuery(page, '/search', () => itemsTab.getByRole('button', { name: /submit/i }).click());
+      // Collections sort by `created`, items by `properties.created`
+      expect(JSON.stringify(query.sortby)).toContain('properties.created');
     });
   });
 
@@ -197,9 +199,7 @@ test.describe('Search filter carry-over workflows', () => {
       const banner = page.locator('.alert-warning').first();
       await expect(banner).toBeVisible();
       await expect(banner).toContainText(/identifier/i);
-      const state = await getSearchState(page);
-      expect(state.itemFilters.rawFilters).toHaveLength(0);
-      expect(state.itemFilters.filters).toBeNull();
+      await expect(page.locator('#itemFilter .additional-filters .queryable-group')).toHaveCount(0);
     });
 
     await test.step('Return to the still-shown search results and open the other collection', async () => {
@@ -210,11 +210,10 @@ test.describe('Search filter carry-over workflows', () => {
     });
 
     await test.step('The filter is carried over again — it was not destroyed at the first collection', async () => {
-      const state = await getSearchState(page);
-      expect(state.itemFilters.rawFilters).toHaveLength(1);
-      expect(state.itemFilters.rawFilters[0].hasOperator).toBe(true);
-      expect(state.itemFilters.filters).not.toBeNull();
-      expect(state.droppedFilters.Items.filter(f => f.type === 'cql2')).toHaveLength(0);
+      await expect(page.locator('#itemFilter .additional-filters .queryable-group')).toHaveCount(1);
+      await expect(page.locator('.alert-warning')).toHaveCount(0);
+      const query = await nextSearchQuery(page, '/collections/alpha/items', () => page.getByRole('button', { name: /submit/i }).click());
+      expect(query.filter).toMatch(/^id /);
     });
   });
 
@@ -285,9 +284,13 @@ test.describe('Search filter carry-over workflows', () => {
     await test.step('No carry-over: no banner, filter panel stays closed', async () => {
       await expect(page.getByRole('button', { name: /show filters/i })).toBeVisible();
       await expect(page.locator('.alert-warning')).toHaveCount(0);
-      const state = await getSearchState(page);
-      // The user's item search is untouched
-      expect(state.itemFilters.ids).toEqual(['example-item-1']);
+    });
+
+    await test.step('The item search is untouched', async () => {
+      await page.getByRole('button', { name: /^search$/i }).click();
+      await waitForBrowserReady(page);
+      await page.getByRole('tab', { name: /search for items/i }).click();
+      await expect(page.locator('.filter-item-id .multiselect__tag').filter({ hasText: 'example-item-1' })).toBeVisible();
     });
   });
 
@@ -370,8 +373,8 @@ test.describe('Search filter carry-over workflows', () => {
 
       // No new carry-over ran and no stale banner is shown
       await expect(page.locator('.alert-warning')).toHaveCount(0);
-      const state = await getSearchState(page);
-      expect(state.itemFilters.limit).toBe(7);
+      await page.getByRole('button', { name: /show filters/i }).click();
+      await expect(page.locator('#itemFilter .limit input')).toHaveValue('7');
     });
   });
 
@@ -413,8 +416,6 @@ test.describe('Search filter carry-over workflows', () => {
       await waitForBrowserReady(page);
       const itemsTab = page.getByRole('tabpanel', { name: /search for items/i });
       await expect(itemsTab.locator('.filter-freetext .multiselect__tag').filter({ hasText: 'sentinel' })).toBeVisible();
-      const state = await getSearchState(page);
-      expect(state.itemFilters.q).toEqual(['sentinel']);
     });
   });
 
@@ -430,8 +431,8 @@ test.describe('Search filter carry-over workflows', () => {
     await test.step('Reset the collection search', async () => {
       await page.getByRole('button', { name: /reset/i }).first().click();
       await waitForBrowserReady(page);
-      const state = await getSearchState(page);
-      expect(state.collectionFilters.q).toEqual([]);
+      const collectionsTab = page.getByRole('tabpanel', { name: /search for collections/i });
+      await expect(collectionsTab.locator('.filter-freetext .multiselect__tag')).toHaveCount(0);
     });
 
     await test.step('Navigate into a collection — nothing is carried over', async () => {

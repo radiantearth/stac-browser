@@ -34,13 +34,6 @@ async function openDownload(page, worker, asset, config = {}) {
   return download;
 }
 
-function getDownloads(page) {
-  return page.evaluate(() => {
-    const store = document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$store;
-    return Object.keys(store.state.downloads);
-  });
-}
-
 test.describe('Downloads', () => {
   test('a POST download sends the body as JSON and the headers of the asset', async ({ page, worker }) => {
     const download = await openDownload(page, worker, { method: 'POST', body: { foo: 'bar' }, headers: { 'X-Asset': 'a' } });
@@ -79,8 +72,7 @@ test.describe('Downloads', () => {
     const saved = page.waitForEvent('download');
     await download.click();
 
-    // While running, the download is tracked and its button shows a spinner
-    await expect.poll(() => getDownloads(page)).toEqual([HREF]);
+    // While running, the button of the download shows a spinner
     await expect(download.locator('.spinner-border')).toBeVisible();
 
     // path() resolves once the file has been downloaded completely
@@ -88,8 +80,7 @@ test.describe('Downloads', () => {
     expect(file.suggestedFilename()).toBe('result.nc');
     expect(readFileSync(await file.path(), 'utf-8')).toBe('data');
 
-    // Afterwards neither the store nor the button show it as running
-    await expect.poll(() => getDownloads(page)).toEqual([]);
+    // Afterwards the button doesn't show it as running
     await expect(download.locator('.spinner-border')).toHaveCount(0);
     await expect(page.locator('.global-error')).toHaveCount(0);
   });
