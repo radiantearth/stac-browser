@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { h } from 'vue';
 import { createTestStore, mountWithStore } from './app.js';
 import StaticCatalog from '../fixtures/instances/static.js';
 import { createSTAC } from '../../src/models/stac.js';
@@ -7,6 +8,7 @@ import AuthUtils from '../../src/components/auth/utils.js';
 import HrefActions from '../../src/components/HrefActions.vue';
 import Assets from '../../src/components/Assets.vue';
 import ShowAssetLinkMixin from '../../src/components/ShowAssetLinkMixin.js';
+import FileViewerModal from '../../src/components/viewers/FileViewerModal.vue';
 
 // The buttons for assets and links
 
@@ -49,6 +51,14 @@ async function mountActions(store, asset, { props = {}, provide = {} } = {}) {
   const buttons = () => wrapper.findAll('.href-actions > *');
   const button = text => buttons().find(b => b.text().includes(text));
   return { wrapper, buttons, button };
+}
+
+// The buttons in the footer of the dialog of the viewers
+async function mountFooter(store, asset) {
+  const ModalStub = { setup: (props, { slots }) => () => h('div', slots.footer?.({ close() {} })) };
+  const wrapper = await mountWithStore(FileViewerModal, { store, props: { data: asset, title: 'File', modelValue: true }, stubs: { BModal: ModalStub } });
+  const button = text => wrapper.findAll('.href-actions > *').find(b => b.text().includes(text));
+  return { wrapper, button };
 }
 
 describe('External viewer actions', () => {
@@ -127,9 +137,7 @@ describe('Files with a viewer', () => {
   });
 
   test('the dialog of the viewer offers to copy the URL', async () => {
-    // The props of the actions in the footer of FileViewerModal
-    const props = { hideViewer: true, hideMapButtons: true, hideActions: true, fileButtonsForLinks: true };
-    const { button } = await mountActions(await setup(), createAsset(text), { props });
+    const { button } = await mountFooter(await setup(), createAsset(text));
     expect(button('Copy URL')).toBeDefined();
     expect(button('Show content')).toBeUndefined();
   });
@@ -180,11 +188,12 @@ describe('Images', () => {
 describe('Downloads and opening files', () => {
   // Assets are only offered for download if browsers download them: they ignore the
   // download attribute for files of other origins and show the files they can display
-  async function buttonsOf(asset, props = {}) {
-    const { button } = await mountActions(await setup(), createAsset({ roles: ['metadata'], ...asset }), { props });
+  async function buttonsOf(asset, { inDialog = false } = {}) {
+    const store = await setup();
+    const data = createAsset({ roles: ['metadata'], ...asset });
+    const { button } = inDialog ? await mountFooter(store, data) : await mountActions(store, data);
     return { download: button('Download'), open: button('Open in new tab'), viewer: button('Show image') };
   }
-  const dialog = { hideViewer: true, hideMapButtons: true, hideActions: true, fileButtonsForLinks: true };
 
   test('SVG files of the origin of STAC Browser are downloaded, but never opened', async () => {
     const local = { href: `${window.location.origin}/legend.svg`, type: 'image/svg+xml' };
@@ -192,7 +201,7 @@ describe('Downloads and opening files', () => {
     expect(actions.download.attributes('download')).toBeDefined();
     expect(actions.open).toBeUndefined();
     // They could run scripts with access to the storage of STAC Browser
-    const footer = await buttonsOf(local, dialog);
+    const footer = await buttonsOf(local, { inDialog: true });
     expect(footer.download).toBeDefined();
     expect(footer.open).toBeUndefined();
   });
@@ -202,7 +211,7 @@ describe('Downloads and opening files', () => {
     const actions = await buttonsOf(legend);
     expect(actions.download).toBeUndefined();
     expect(actions.viewer).toBeDefined();
-    const footer = await buttonsOf(legend, dialog);
+    const footer = await buttonsOf(legend, { inDialog: true });
     expect(footer.open).toBeDefined();
     expect(footer.download).toBeUndefined();
   });

@@ -2,7 +2,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createTestStore, useMockServer } from './app.js';
 import StaticCatalog from '../fixtures/instances/static.js';
-import { parseImport } from '../../src/store/favorites.js';
 import Favorite from '../../src/actions/stac/Favorite.js';
 import Favorites from '../../src/views/Favorites.vue';
 import getRoutes from '../../src/router/index.js';
@@ -36,7 +35,14 @@ function exportAs(favorites, format) {
   return { content, filename, mimeType };
 }
 
-const importText = (store, text) => store.dispatch('favorites/import', parseImport(text));
+// Imports the file like the file input of the Favorites page and returns the number of imported favorites
+async function importFile(store, content, name = 'favorites.json') {
+  const page = { $store: store, $t: key => key, importError: null, importedCount: null };
+  const event = { target: { files: [new File([content], name)], value: name } };
+  await Favorites.methods.importFavorites.call(page, event);
+  expect(page.importError).toBeNull();
+  return page.importedCount;
+}
 
 beforeEach(() => {
   localStorage.clear();
@@ -73,10 +79,10 @@ describe('Favorites', () => {
     expect(mimeType).toBe('application/json');
     expect(JSON.parse(content)).toEqual([COLLECTION]);
 
-    expect(await importText(store, content)).toBe(1);
+    expect(await importFile(store, content)).toBe(1);
     expect(store.state.favorites.favorites).toEqual([COLLECTION]);
     // Importing the same file again does not add duplicates
-    expect(await importText(store, content)).toBe(0);
+    expect(await importFile(store, content)).toBe(0);
     expect(store.state.favorites.favorites).toEqual([COLLECTION]);
   });
 
@@ -87,7 +93,7 @@ describe('Favorites', () => {
     expect(mimeType).toBe('text/csv');
     expect(content).toBe(`href,title,type\r\n${COLLECTION_URL},Example Collection,Collection`);
 
-    expect(await importText(store, content)).toBe(1);
+    expect(await importFile(store, content)).toBe(1);
     expect(store.state.favorites.favorites).toEqual([COLLECTION]);
   });
 
@@ -100,7 +106,7 @@ describe('Favorites', () => {
     expect(content.charCodeAt(0)).toBe(0xFEFF);
     expect(content.slice(1)).toBe(`href;title;type\r\n${special.href};"Special; Title with ""quotes""";Collection`);
 
-    expect(await importText(store, content)).toBe(1);
+    expect(await importFile(store, content)).toBe(1);
     expect(store.state.favorites.favorites).toEqual([special]);
   });
 
@@ -129,7 +135,7 @@ describe('Favorites', () => {
     }]);
 
     // The type survives the round trip through stac_type
-    expect(await importText(store, content)).toBe(1);
+    expect(await importFile(store, content)).toBe(1);
     expect(store.state.favorites.favorites).toEqual([COLLECTION]);
   });
 
