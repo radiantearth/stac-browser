@@ -295,7 +295,8 @@
       "moveDown": "Vers le bas",
       "moveUp": "Vers le haut",
       "title": "Couches",
-      "unnamed": "#{id} non nommé"
+      "unnamed": "#{id} non nommé",
+      "withStyle": "{title}, style: {style}"
     },
     "location": {
       "description": "Aller à votre position"
