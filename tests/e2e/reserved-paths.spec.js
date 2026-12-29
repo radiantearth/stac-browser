@@ -1,7 +1,7 @@
 /**
  * Browser paths of a configured catalog that start with a reserved route
  * (e.g. validation or external) get the /browse prefix so that they don't
- * open the wrong view.
+ * open the wrong view. The paths are covered by tests/unit/reserved-paths.test.js.
  */
 import { test, expect } from './fixtures.js';
 import { configureBrowser, waitForBrowserReady } from './helpers.js';
@@ -27,25 +27,6 @@ async function setup(page, worker) {
 }
 
 test.describe('Reserved browser paths', () => {
-  test('links to children in reserved folders get the /browse prefix', async ({ page, worker }) => {
-    await setup(page, worker);
-    await page.goto('/');
-    await waitForBrowserReady(page);
-
-    await Promise.all(CHILDREN.map(child => expect(page.locator(`a[href="${child.path}"]`).first()).toBeVisible()));
-  });
-
-  for (const child of CHILDREN) {
-    test(`opens ${child.path} in the browse view`, async ({ page, worker }) => {
-      await setup(page, worker);
-      await page.goto(child.path);
-      await waitForBrowserReady(page);
-
-      await expect(page.getByRole('heading', { name: child.title })).toBeVisible();
-      await expect(page).toHaveURL(url => url.pathname === child.path);
-    });
-  }
-
   test('navigates from the root to an escaped child and back', async ({ page, worker }) => {
     await setup(page, worker);
     await page.goto('/');
@@ -56,14 +37,6 @@ test.describe('Reserved browser paths', () => {
     await expect(page.getByRole('heading', { name: 'Validation Folder' })).toBeVisible();
 
     await page.goBack();
-    await expect(page.getByRole('heading', { name: 'Main Catalog' })).toBeVisible();
-  });
-
-  test('opens /browse/ as the root catalog', async ({ page, worker }) => {
-    await setup(page, worker);
-    await page.goto('/browse/');
-    await waitForBrowserReady(page);
-
     await expect(page.getByRole('heading', { name: 'Main Catalog' })).toBeVisible();
   });
 });

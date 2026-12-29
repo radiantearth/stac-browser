@@ -2,12 +2,12 @@
  * Collection metadata & assets tests.
  *
  * Verifies rendering a STAC collection: metadata fields, spatial extent map,
- * item listing, and detail controls.
+ * item listing, and detail controls. The formatting of temporal extents is
+ * covered by tests/unit/collection-metadata.test.js.
  */
 import { http, HttpResponse } from 'msw';
 import { test, expect } from './fixtures.js';
 import { clearClipboard, configureBrowser, readClipboard, waitForBrowserReady } from './helpers.js';
-import { commitToStore } from '../helpers/store.js';
 import StaticCatalog from '../fixtures/instances/static.js';
 import API from '../fixtures/instances/api.js';
 import Queryables from '../fixtures/builders/queryables.js';
@@ -56,84 +56,8 @@ test.describe('Collection Metadata', () => {
     await expect(page.getByText(new RegExp(start))).toBeVisible();
   });
 
-  test('API - sortables and queryables links are not listed as additional resources', async ({ page, worker }) => {
-    const { api, collection } = createAPI();
-    collection.addLink({ rel: 'http://www.opengis.net/def/rel/ogc/1.0/sortables', href: `${collection.getAbsoluteUrl()}/sortables`, type: 'application/schema+json' });
-    collection.addLink({ rel: 'http://www.opengis.net/def/rel/ogc/1.0/queryables', href: `${collection.getAbsoluteUrl()}/queryables`, type: 'application/schema+json' });
-    collection.addLink({ rel: 'describedby', href: 'https://stac.example/docs.html', type: 'text/html', title: 'Documentation' });
-    await api.createServer(worker);
-
-    await page.goto(collection.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    await expect(page.getByRole('link', { name: /Documentation/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: /sortables/i })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /queryables/i })).toHaveCount(0);
-  });
-
-  // Regression test for https://github.com/radiantearth/stac-browser/issues/954
-  // An open-ended temporal extent ("{0} until present") dropped its start date in
-  // non-English languages because interpolation values were passed to vue-i18n as
-  // options instead of values, resolving {0} to an empty string.
-  test('Catalog - open-ended temporal extent keeps its start date in non-English languages', async ({ page, worker }) => {
-    const { catalog, collection } = createStaticCatalog();
-    await catalog.createServer(worker);
-
-    await page.goto(`${collection.getBrowserPath()}?.language=de`);
-    await waitForBrowserReady(page);
-
-    // Default collection fixture has an open-ended interval, e.g. ["2020-01-01T00:00:00Z", null].
-    const year = collection.getMetadata().extent.temporal.interval[0][0].slice(0, 4);
-    const temporalValue = page.locator('section.metadata .row', { hasText: 'Zeitliche Ausdehnung' }).locator('.value');
-    // The start date must be present alongside the German "until present" marker,
-    // not just "bis jetzt" on its own.
-    await expect(temporalValue).toContainText(year);
-    await expect(temporalValue).toContainText('bis jetzt');
-  });
-
   test.describe('Temporal extents', () => {
     test.use({ timezoneId: 'America/New_York' });
-
-    test('Catalog - optionally omits midnight from temporal extents', async ({ page, worker }) => {
-      const { catalog, collection } = createStaticCatalog();
-      await configureBrowser(page, { omitTimeForMidnight: true });
-      await catalog.createServer(worker);
-
-      await page.goto(collection.getBrowserPath());
-      await waitForBrowserReady(page);
-
-      const temporalValue = page.locator('section.metadata .row', { hasText: /temporal extent/i }).locator('.value');
-      await expect(temporalValue).toHaveText('2020-01-01 until present');
-    });
-
-    test('Catalog - keeps midnight time by default', async ({ page, worker }) => {
-      const { catalog, collection } = createStaticCatalog();
-      await catalog.createServer(worker);
-
-      await page.goto(collection.getBrowserPath());
-      await waitForBrowserReady(page);
-
-      const temporalValue = page.locator('section.metadata .row', { hasText: /temporal extent/i }).locator('.value');
-      await expect(temporalValue).toHaveText('2020-01-01 0:00:00 UTC until present');
-    });
-
-    test('Catalog - keeps meaningful times when midnight omission is enabled', async ({ page, worker }) => {
-      const { catalog, collection } = createStaticCatalog();
-      collection.setMetadata({
-        extent: {
-          spatial: collection.getMetadata().extent.spatial,
-          temporal: { interval: [['2020-01-01T12:34:56Z', null]] }
-        }
-      });
-      await configureBrowser(page, { omitTimeForMidnight: true });
-      await catalog.createServer(worker);
-
-      await page.goto(collection.getBrowserPath());
-      await waitForBrowserReady(page);
-
-      const temporalValue = page.locator('section.metadata .row', { hasText: /temporal extent/i }).locator('.value');
-      await expect(temporalValue).toHaveText('2020-01-01 12:34:56 UTC until present');
-    });
 
     test('Catalog card - optionally omits midnight from temporal extents', async ({ page, worker }) => {
       const { catalog } = createStaticCatalog();
@@ -146,86 +70,6 @@ test.describe('Collection Metadata', () => {
       const temporalValue = page.locator('.catalog-card .datetime');
       await expect(temporalValue).toHaveText('2020-01-01 until present');
     });
-
-    test('Catalog card - keeps midnight time by default', async ({ page, worker }) => {
-      const { catalog } = createStaticCatalog();
-      await catalog.createServer(worker);
-
-      await page.goto(catalog.root.getBrowserPath());
-      await waitForBrowserReady(page);
-
-      await expect(page.locator('.catalog-card .datetime')).toHaveText('2020-01-01 0:00:00 UTC until present');
-    });
-
-    test('Catalog card - keeps meaningful times when midnight omission is enabled', async ({ page, worker }) => {
-      const { catalog, collection } = createStaticCatalog();
-      collection.setMetadata({
-        extent: {
-          spatial: collection.getMetadata().extent.spatial,
-          temporal: { interval: [['2020-01-01T12:34:56Z', null]] }
-        }
-      });
-      await configureBrowser(page, { omitTimeForMidnight: true });
-      await catalog.createServer(worker);
-
-      await page.goto(catalog.root.getBrowserPath());
-      await waitForBrowserReady(page);
-
-      await expect(page.locator('.catalog-card .datetime')).toHaveText('2020-01-01 12:34:56 UTC until present');
-    });
-
-    for (const isCard of [false, true]) {
-      const name = isCard ? 'Catalog card' : 'Catalog';
-      const selector = isCard ? '.catalog-card .datetime' : 'section.metadata .row:has-text("Temporal extent") .value';
-
-      test(`${name} - keeps both midnight dates in a closed interval`, async ({ page, worker }) => {
-        const { catalog, collection } = createStaticCatalog();
-        collection.setMetadata({
-          extent: {
-            spatial: collection.getMetadata().extent.spatial,
-            temporal: { interval: [['2020-01-01T00:00:00Z', '2020-12-31T00:00:00Z']] }
-          }
-        });
-        await configureBrowser(page, { omitTimeForMidnight: true });
-        await catalog.createServer(worker);
-
-        await page.goto((isCard ? catalog.root : collection).getBrowserPath());
-        await waitForBrowserReady(page);
-
-        await expect(page.locator(selector)).toHaveText('2020-01-01–12-31');
-      });
-
-      test(`${name} - keeps times when a later interval is not midnight`, async ({ page, worker }) => {
-        const { catalog, collection } = createStaticCatalog();
-        collection.setMetadata({
-          extent: {
-            spatial: collection.getMetadata().extent.spatial,
-            temporal: {
-              interval: [
-                ['2020-01-01T00:00:00Z', null],
-                ['2020-01-01T00:00:00Z', '2020-01-02T00:00:00Z'],
-                ['2020-06-01T12:34:56Z', null]
-              ]
-            }
-          }
-        });
-        await configureBrowser(page, { omitTimeForMidnight: true });
-        await catalog.createServer(worker);
-
-        await page.goto((isCard ? catalog.root : collection).getBrowserPath());
-        await waitForBrowserReady(page);
-
-        if (isCard) {
-          await expect(page.locator(selector)).toHaveText('2020-01-01 0:00:00 UTC until present');
-        }
-        else {
-          await expect(page.locator(selector).locator('li')).toHaveText([
-            '2020-01-01 00:00:00 UTC–2020-01-02 00:00:00 UTC',
-            '2020-06-01 12:34:56 UTC until present'
-          ]);
-        }
-      });
-    }
   });
 
   test('API - should load and display collection metadata', async ({ page, worker }) => {
@@ -278,51 +122,6 @@ test.describe('Collection Metadata', () => {
     await expect(page.locator('.providers')).toBeVisible();
     await expect(page.locator('.assets').first()).toBeVisible();
   });
-
-  // Regression test for https://github.com/radiantearth/stac-browser/issues/1074
-  test('Catalog - item asset definitions show their key', async ({ page, worker }) => {
-    const { catalog, collection } = createStaticCatalog();
-    collection.setMetadata({
-      item_assets: {
-        model: { title: 'Model', roles: ['model'] }
-      }
-    });
-    await catalog.createServer(worker);
-
-    await page.goto(collection.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    const definition = page.locator('.assets', { has: page.getByRole('heading', { name: 'Asset in Items' }) }).locator('.asset').first();
-    await definition.getByRole('button', { name: /Model/ }).click();
-    await expect(definition.locator('.asset-alternative')).toContainText('Items provide this asset with the key model.');
-    await expect(definition.locator('.asset-alternative code')).toHaveText('model');
-  });
-
-  test('Catalog - alternates of item asset definitions show the key of the main asset', async ({ page, worker }) => {
-    const { catalog, collection } = createStaticCatalog();
-    collection.setMetadata({
-      item_assets: {
-        model: {
-          title: 'Model',
-          roles: ['model'],
-          alternate: {
-            s3: { 'alternate:name': 'S3' }
-          }
-        }
-      }
-    });
-    await catalog.createServer(worker);
-
-    await page.goto(collection.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    const definition = page.locator('.assets', { has: page.getByRole('heading', { name: 'Asset in Items' }) }).locator('.asset').first();
-    await definition.getByRole('button', { name: /Model/ }).click();
-    await definition.getByRole('tab', { name: 'S3' }).click();
-    const alternative = definition.locator('.tab-pane.active .asset-alternative');
-    await expect(alternative).toContainText('Items provide this asset with the key model.');
-    await expect(alternative.locator('code')).toHaveText('model');
-  });
 });
 
 test.describe('Collection - toolBar', () => {
@@ -331,50 +130,6 @@ test.describe('Collection - toolBar', () => {
     const collection = catalog.addCollection({ url: 'https://stac.example/collection.json' });
     return { catalog, collection };
   }
-  
-  test('should have a working source view button, show STAC Version', async ({ page, worker }) => {
-    const { catalog, collection } = createStaticCatalog();
-    await catalog.createServer(worker);
-    
-    await page.goto(collection.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    const sourceButton = page.getByRole('button', { name: /source/i });
-    await expect(sourceButton).toBeVisible();
-    await sourceButton.click();
-    
-    // Confirm the source popover shows the STAC version label and value
-    await expect(page.getByText(/STAC Version/i)).toBeVisible();
-    await expect(page.getByText(/1\.1\.0/)).toBeVisible();
-  });
-  
-  test('source view closes on outside click', async ({ page, worker }) => {
-    const { catalog, collection } = createStaticCatalog();
-    await catalog.createServer(worker);
-    
-    await page.goto(collection.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    const sourceButton = page.getByRole('button', { name: /source/i });
-    await expect(sourceButton).toBeVisible();
-    await sourceButton.click();
-    
-    await expect(page.getByText(/STAC Version/i)).toBeVisible();
-    // Click outside the popover to close it
-    await page.locator('body').click({ position: { x: 0, y: 0 } });
-    await expect(page.getByText(/STAC Version/i)).not.toBeVisible();
-  });
-  
-  test('share button is visible', async ({ page, worker }) => {
-    const { catalog, collection } = createStaticCatalog();
-    await catalog.createServer(worker);
-    
-    await page.goto(collection.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    const shareButton = page.locator('#popover-share-btn');
-    await expect(shareButton).toBeVisible();
-  });
   
   test('share button copies collection\'s URL to clipboard', async ({ page, worker, context }) => {
     const { catalog, collection } = createStaticCatalog();
@@ -669,12 +424,8 @@ test.describe('STAC Collection item search', () => {
     const { api, collection } = createAPIWithSearch();
     api.root.addConformsTo('https://api.stacspec.org/v1.0.0/ogcapi-features#sort');
     await api.createServer(worker);
-    await page.goto(api.root.getBrowserPath());
-    await commitToStore(page, 'config', { defaultItemSort: '-properties.datetime' });
-    // Navigate within the app so that the configured default sort is kept
-    await page.evaluate((path) => {
-      document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$router.push(path);
-    }, collection.getBrowserPath());
+    await configureBrowser(page, { defaultItemSort: '-properties.datetime' });
+    await page.goto(collection.getBrowserPath());
     await expect(page.getByRole('heading', { name: collection.getMetadata().title })).toBeVisible();
 
     await page.getByRole('button', { name: /show filters/i }).click();
@@ -711,11 +462,8 @@ test.describe('STAC Collection item search', () => {
       type: 'application/schema+json'
     });
     await api.createServer(worker);
-    await page.goto(api.root.getBrowserPath());
-    await commitToStore(page, 'config', { defaultItemSort: '-properties.datetime' });
-    await page.evaluate((path) => {
-      document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$router.push(path);
-    }, collection.getBrowserPath());
+    await configureBrowser(page, { defaultItemSort: '-properties.datetime' });
+    await page.goto(collection.getBrowserPath());
     await expect(page.getByRole('heading', { name: collection.getMetadata().title })).toBeVisible();
 
     await page.getByRole('button', { name: /show filters/i }).click();
@@ -726,9 +474,8 @@ test.describe('STAC Collection item search', () => {
     await selectSortField(page, 'Cloud Cover');
     await expect(sortSelect.locator('.multiselect__single')).toHaveText('Cloud Cover');
 
-    await page.evaluate(() => {
-      document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$store.dispatch('switchLocale', { locale: 'de' });
-    });
+    await page.getByRole('button', { name: /language/i }).click();
+    await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Deutsch' }).click();
     // Both the selected option and the list of options are translated
     await expect(sortSelect.locator('.multiselect__single')).toHaveText('Wolkenbedeckung');
     await sortSelect.locator('.multiselect__select').click();

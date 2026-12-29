@@ -3,6 +3,8 @@
  *
  * Exercises viewing an item in a STAC catalog.
  * Verifies metadata rendering, geometry display, asset listing, and breadcrumb navigation.
+ * The metadata components and the buttons of assets are covered by
+ * tests/unit/metadata.test.js and tests/unit/href-actions.test.js.
  */
 import { test, expect } from './fixtures.js';
 import { waitForBrowserReady } from './helpers.js';
@@ -48,39 +50,6 @@ test.describe('Item view - Metadata', () => {
     await expect(itemTitle).toBeVisible();
   });
 
-  test('should escape proj:wkt2 instead of rendering it as HTML', async ({ page, worker }) => {
-    const { catalog, item } = createCatalog();
-    item.setMetadata({ 'proj:wkt2': 'PROJCRS["x</pre><img src=x onerror="window.__xss=true">"]' });
-    await catalog.createServer(worker);
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    const wkt = page.locator('pre', { hasText: 'PROJCRS' });
-    await expect(wkt).toBeVisible();
-    await expect(wkt).toContainText('<img src=x onerror=');
-    await expect(page.locator('img[src="x"]')).toHaveCount(0);
-    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
-  });
-
-  test('should escape other formatted properties instead of rendering them as HTML', async ({ page, worker }) => {
-    const { catalog, item } = createCatalog();
-    const payload = '<img src=x onerror="window.__xss=true">';
-    item.setMetadata({
-      'grid:code': `FOO-${payload}`,
-      'processing:software': { [payload]: payload }
-    });
-    await catalog.createServer(worker);
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    await expect(page.getByText(`FOO-${payload}`)).toBeVisible();
-    await expect(page.getByText(`${payload} (${payload})`)).toBeVisible();
-    await expect(page.locator('img[src="x"]')).toHaveCount(0);
-    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
-  });
-
   test('should display rich item properties from EO collection', async ({ page, worker }) => {
     const { api, items } = createAPI();
     await api.createServer(worker);
@@ -108,54 +77,6 @@ test.describe('Item view - Metadata', () => {
     await expect(page.locator('.row:has-text("Bands")').getByText(/B3/i)).toBeVisible();
   });
 
-  test('API - should display item metadata', async ({ page, worker }) => {
-    const { api, items } = createAPI();
-    await api.createServer(worker);
-    
-    const item = items[0];
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    // check heading shows item id
-    await expect(page.getByRole('heading', { name: new RegExp(item.data.id, 'i') })).toBeVisible();
-    
-    await expect(page.getByText(/cloud cover/i)).toBeVisible();
-    await expect(page.getByText(/constellation/i)).toBeVisible();
-    await expect(page.getByText(/time of data begins/i)).toBeVisible();
-    
-    //expand and view metadata, JSON from other servers opens in the viewer instead of being downloaded
-    await page.getByRole('button', { name: /metadata/i }).click();
-    await expect(page.getByRole('button', { name: 'Show content' })).toBeVisible();
-    
-    //expand and view measurements
-    await page.getByRole('button', { name: /measurements/i }).click();
-    // bands are listed
-    await expect(page.locator('.row:has-text("Bands")').getByText(/B1/i)).toBeVisible();
-    await expect(page.locator('.row:has-text("Bands")').getByText(/B2/i)).toBeVisible();
-    await expect(page.locator('.row:has-text("Bands")').getByText(/B3/i)).toBeVisible();
-  });
-
-  test('map & thumbnails behave correctly', async ({ page, worker }) => {
-    const { api, items } = createAPI();
-    await api.createServer(worker);
-    const item = items[0];
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    await expect(page.locator('.maps-preview')).toBeVisible();
-    const thumbTab = page.getByRole('tab', { name: /thumbnails/i });
-    await thumbTab.click();
-    await expect(page.getByRole('tabpanel', { name: /thumbnails/i })).toBeVisible();
-    const mapTab = page.getByRole('tab', { name: /map/i });
-    await mapTab.click();
-    const zoomIn = page.locator('.maps-preview button', { hasText: '+' }).first();
-    const zoomOut = page.locator('.maps-preview button').filter({ hasText: /[-\u2013\u2212]/ }).first();
-    const fullscreen = page.locator('.maps-preview button', { hasText: /\u26F6|fullscreen/i }).first();
-    await expect(zoomIn).toBeEnabled();
-    await expect(zoomOut).toHaveCount(1);
-    await expect(fullscreen).toBeEnabled();
-  });
-
   test('additional resources links are shown', async ({ page, worker }) => {
     const { api, items } = createAPI();
     await api.createServer(worker);
@@ -177,26 +98,6 @@ test.describe('Item view - Assets', () => {
     return { catalog, collection, item };
   }
 
-  function createAPI() {
-    const api = API.minimalApi();
-    const collection = api.addCollection('collection', {})
-      .setMetadata({ title: "Example EO Collection", description: "An example STAC Collection with EO extension." });
-    const items = api.addManyItems(collection, 3);
-    const item = items[0];
-    return { api, collection, item };
-  }
-
-  // Catalog tests
-  test('Catalog - should list item assets', async ({ page, worker }) => {
-    const { catalog, item } = createCatalog();
-    await catalog.createServer(worker);
-    
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    await expect(page.locator('.assets')).toBeVisible();
-  });
-  
   test('Catalog - renders asset with title and href', async ({ page, worker }) => {    
     const { catalog, item } = createCatalog();
     await catalog.createServer(worker);
@@ -205,38 +106,6 @@ test.describe('Item view - Assets', () => {
     await waitForBrowserReady(page);
     // target the data-asset for this test
     const asset = item.data.assets.data;
-    
-    const assetBtn = page.getByRole('button', { name: new RegExp(asset.title, 'i') }).first();
-    
-    await expect(assetBtn).toBeVisible();
-    await assetBtn.click();
-    await waitForBrowserReady(page);
-    
-    // the expanded asset panel shows Download / Copy URL / Show on map buttons
-    await expect(page.getByRole('button', { name: /download/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /show on map/i })).toBeVisible();
-  });
-
-  // API tests
-  test('API - should list item assets', async ({ page, worker }) => {
-    const { api, item } = createAPI();
-    await api.createServer(worker);
-    
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    await expect(page.locator('.assets')).toBeVisible();
-  });
-  
-  test('API - renders asset with title and href', async ({ page, worker }) => {    
-    const { api, item } = createAPI();
-    await api.createServer(worker);
-    
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    // ignore the first asset which is a thumbnail.
-    const assetKey = Object.keys(item.data.assets)[1];
-    const asset = item.data.assets[assetKey];
     
     const assetBtn = page.getByRole('button', { name: new RegExp(asset.title, 'i') }).first();
     
@@ -316,53 +185,6 @@ test.describe('Item view - Alternate thumbnails', () => {
 });
 
 test.describe('Item view - Asset actions', () => {
-  test('files are only offered for download if they are downloaded, SVG files of the same origin are never opened', async ({ page, worker, baseURL }) => {
-    const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
-    const item = catalog.addItem({ url: 'https://stac.example/item.json' });
-    item.data.assets = {
-      local: { href: `${baseURL}/legend.svg`, type: 'image/svg+xml', roles: ['metadata'], title: 'Local legend' },
-      legend: { href: 'https://stac.example/legend.svg', type: 'image/svg+xml', roles: ['metadata'], title: 'Legend' },
-      report: { href: 'https://stac.example/report.pdf', type: 'application/pdf', roles: ['metadata'], title: 'Report' },
-      chart: { href: 'https://stac.example/chart.png', type: 'image/png', roles: ['metadata'], title: 'Chart' }
-    };
-    await catalog.createServer(worker);
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    const expandAsset = async (title) => {
-      const asset = page.locator('.asset').filter({ has: page.locator('.accordion-button .title', { hasText: new RegExp(`^${title}$`) }) });
-      await asset.locator('.accordion-button').click();
-      return asset.locator('.actions');
-    };
-    const download = { name: /download/i };
-    const open = { name: /open in new tab/i };
-
-    // SVG files opened from the origin of STAC Browser could run scripts with access to its storage
-    const local = await expandAsset('Local legend');
-    await expect(local.getByRole('button', download)).toHaveAttribute('download');
-    await expect(local.getByRole('button', open)).toHaveCount(0);
-
-    // Browsers ignore the download attribute for files of other origins and show them instead,
-    // SVG files of other origins can be opened
-    const legend = await expandAsset('Legend');
-    await expect(legend.getByRole('button', download)).toHaveCount(0);
-    await legend.getByRole('button', { name: 'Show image' }).click();
-    const footer = page.getByRole('dialog').locator('.modal-footer');
-    await expect(footer.getByRole('button', open)).toBeVisible();
-    await expect(footer.getByRole('button', download)).toHaveCount(0);
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).last().click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    const report = await expandAsset('Report');
-    await expect(report.getByRole('button', open)).toBeVisible();
-    await expect(report.getByRole('button', download)).toHaveCount(0);
-
-    // Files with a viewer get its button instead, the viewer offers to open them
-    const chart = await expandAsset('Chart');
-    await expect(chart.getByRole('button', { name: 'Show image' })).toBeVisible();
-    await expect(chart.getByRole('button', open)).toHaveCount(0);
-  });
-
   test('Show on map scrolls the map into view below the sticky header', async ({ page, worker }) => {
     await page.setViewportSize({ width: 1280, height: 600 });
     const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
@@ -404,25 +226,6 @@ test.describe('Item view - Geometry', () => {
     return { catalog, collection, item };
   }
 
-  function createAPI() {
-    const api = API.minimalApi();
-    const collection = api.addCollection('collection', {});
-    const items = api.addManyItems(collection, 3);
-    const item = items[0];
-    return { api, collection, item };
-  }
-
-  // Catalog tests
-  test('Catalog - renders a map with item geometry', async ({ page, worker }) => {
-    const { catalog, item } = createCatalog();
-    await catalog.createServer(worker);
-    
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    await expect(page.locator('.map')).toBeVisible();
-  });
-  
   test('Catalog - map & thumbnails behave correctly', async ({ page, worker }) => {
     const { catalog, item } = createCatalog();
     await catalog.createServer(worker);
@@ -448,87 +251,5 @@ test.describe('Item view - Geometry', () => {
     await expect(zoomIn).toBeEnabled();
     await expect(zoomOut).toHaveCount(1);
     await expect(fullscreen).toBeEnabled();
-  });
-
-  // API tests
-  test('API - renders a map with item geometry', async ({ page, worker }) => {
-    const { api, item } = createAPI();
-    await api.createServer(worker);
-    
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    await expect(page.locator('.map')).toBeVisible();
-  });
-  
-  test('API - map & thumbnails behave correctly', async ({ page, worker }) => {
-    const { api, item } = createAPI();
-    await api.createServer(worker);
-    
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    await expect(page.locator('.maps-preview')).toBeVisible();
-    
-    const thumbTab = page.getByRole('tab', { name: /thumbnails/i });
-    await thumbTab.click();
-    await waitForBrowserReady(page);
-    
-    await expect(page.getByRole('tabpanel', { name: /thumbnails/i })).toBeVisible();
-    
-    const mapTab = page.getByRole('tab', { name: /map/i });
-    await mapTab.click();
-    await waitForBrowserReady(page);
-    
-    const zoomIn = page.locator('.maps-preview button', { hasText: '+' }).first();
-    const zoomOut = page.locator('.maps-preview button').filter({ hasText: /[-\u2013\u2212]/ }).first();
-    const fullscreen = page.locator('.maps-preview button', { hasText: /\u26F6|fullscreen/i }).first();
-    await expect(zoomIn).toBeEnabled();
-    await expect(zoomOut).toHaveCount(1);
-    await expect(fullscreen).toBeEnabled();
-  });
-});
-
-test.describe('Item view - Histograms', () => {
-  // count doesn't match the number of buckets, the buckets define the chart
-  const HISTOGRAM = { count: 4, min: 0, max: 3, buckets: [5, 10, 2] };
-
-  function createCatalog() {
-    const catalog = new StaticCatalog({ url: 'https://stac.example/catalog.json' });
-    const item = catalog.addItem({ url: 'https://stac.example/item.json' });
-    return { catalog, item };
-  }
-
-  test('renders the histogram of migrated raster:bands as chart', async ({ page, worker }) => {
-    const { catalog, item } = createCatalog();
-    item.data.assets = {
-      data: {
-        href: 'https://stac.example/data.tif',
-        type: 'image/tiff; application=geotiff',
-        title: 'Raster Data',
-        roles: ['data'],
-        'raster:bands': [{ data_type: 'uint8', histogram: HISTOGRAM }]
-      }
-    };
-    item.addToExtensions('https://stac-extensions.github.io/raster/v1.1.0/schema.json');
-    await catalog.createServer(worker);
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-    await page.getByRole('button', { name: /Raster Data/i }).first().click();
-
-    await expect(page.locator('.metadata-table .histogram canvas')).toBeVisible();
-  });
-
-  test('renders raster:histogram in the item properties as chart', async ({ page, worker }) => {
-    const { catalog, item } = createCatalog();
-    item.setMetadata({ 'raster:histogram': HISTOGRAM });
-    item.addToExtensions('https://stac-extensions.github.io/raster/v2.0.0/schema.json');
-    await catalog.createServer(worker);
-
-    await page.goto(item.getBrowserPath());
-    await waitForBrowserReady(page);
-
-    await expect(page.locator('.histogram canvas')).toBeVisible();
   });
 });

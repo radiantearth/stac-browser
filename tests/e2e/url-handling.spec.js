@@ -1,5 +1,6 @@
 /**
- * URL handling (resolving/correction) tests.
+ * URL correction in the browser. The correction itself is covered by
+ * tests/unit/url-handling.test.js.
  *
  * Related issue(s):
  * - https://github.com/radiantearth/stac-browser/issues/943
@@ -36,24 +37,6 @@ function trackRootRequests(page) {
   return urls;
 }
 
-test('corrects a URL entered without the trailing slash', async ({ page, worker }) => {
-  const { api } = createApi();
-  await api.createServer(worker);
-  // The MSW handlers are registered for the canonical URL only,
-  // so the URL without the trailing slash needs an explicit handler.
-  await mockStacResource(worker, ENTERED, api.root.build());
-  const rootRequests = trackRootRequests(page);
-
-  await page.goto(ENTERED_PATH);
-  await waitForBrowserReady(page);
-
-  // The address bar gets corrected to the canonical URL
-  await expect(page).toHaveURL(new RegExp(`${CANONICAL_PATH}$`));
-  await expect(page.getByRole('heading', { name: /Example API/i })).toBeVisible();
-  // One discovery fetch for the entered URL plus one fetch for the corrected URL
-  expect(rootRequests).toEqual([ENTERED, CANONICAL]);
-});
-
 test('keeps the free-text search field when navigating back to the root (#943)', async ({ page, worker }) => {
   const { api, collection } = createApi();
   await api.createServer(worker);
@@ -77,68 +60,4 @@ test('keeps the free-text search field when navigating back to the root (#943)',
   await expect(page).toHaveURL(CANONICAL_PATH);
   await expect(freeText).toBeAttached();
   expect(rootRequests).toEqual([ENTERED, CANONICAL]);
-});
-
-test('does not correct the URL if there is no self link', async ({ page, worker }) => {
-  const { api } = createApi();
-  api.root.removeSelfLink();
-  await api.createServer(worker);
-  await mockStacResource(worker, ENTERED, api.root.build());
-
-  await page.goto(ENTERED_PATH);
-  await waitForBrowserReady(page);
-
-  // Without a self link there is no evidence for a correction
-  await expect(page).toHaveURL(ENTERED_PATH);
-  await expect(page.locator('#catalogFreeText')).toBeAttached();
-});
-
-test('corrects the URL on the search page', async ({ page, worker }) => {
-  const { api } = createApi();
-  await api.createServer(worker);
-  await mockStacResource(worker, ENTERED, api.root.build());
-
-  await page.goto(`/search${ENTERED_PATH}`);
-
-  // The search page may append state query parameters (e.g. the search type)
-  await expect(page).toHaveURL(url => url.pathname === `/search${CANONICAL_PATH}`);
-  await expect(page.locator('main')).toBeVisible();
-});
-
-test('corrects the URL on the validation page', async ({ page, worker }) => {
-  const { api } = createApi();
-  await api.createServer(worker);
-  await mockStacResource(worker, ENTERED, api.root.build());
-
-  await page.goto(`/validation${ENTERED_PATH}`);
-
-  await expect(page).toHaveURL(`/validation${CANONICAL_PATH}`);
-  await expect(page.locator('main')).toBeVisible();
-});
-
-test('does not redirect when the entered URL matches the reported URL', async ({ page, worker }) => {
-  const { api } = createApi();
-  await api.createServer(worker);
-  const rootRequests = trackRootRequests(page);
-
-  await page.goto(CANONICAL_PATH);
-  await waitForBrowserReady(page);
-
-  await expect(page).toHaveURL(CANONICAL_PATH);
-  await expect(page.getByRole('heading', { name: /Example API/i })).toBeVisible();
-  expect(rootRequests).toEqual([CANONICAL]);
-});
-
-test('corrects a URL entered with a trailing slash if the server reports none', async ({ page, worker }) => {
-  const { api } = createApi();
-  // The server reports its URL without a trailing slash
-  api.root.updateSelfLink({ href: ENTERED });
-  await api.createServer(worker);
-  await mockStacResource(worker, ENTERED, api.root.build());
-
-  await page.goto(CANONICAL_PATH);
-  await waitForBrowserReady(page);
-
-  await expect(page).toHaveURL(ENTERED_PATH);
-  await expect(page.getByRole('heading', { name: /Example API/i })).toBeVisible();
 });

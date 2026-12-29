@@ -211,9 +211,9 @@ function persist(favorites) {
 
 export default {
   namespaced: true,
-  state: {
+  state: () => ({
     favorites: loadFromStorage()
-  },
+  }),
   getters: {
     isFavorite: state => source => {
       const favorite = toFavorite(source);

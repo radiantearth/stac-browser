@@ -5,10 +5,36 @@ on:
     branches:
         - main
         - v6
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - '!tests/unit/**'
+      - '!tests/integration/**'
+      - '!tests/docker/**'
+      - '!tests/manual/**'
+      - '!docker/**'
+      - '!Dockerfile'
+      - '!.dockerignore'
+      - '!.github/**'
+      - '.github/workflows/playwright.yml'
   pull_request:
     branches:
         - main
         - v6
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - '!tests/unit/**'
+      - '!tests/integration/**'
+      - '!tests/docker/**'
+      - '!tests/manual/**'
+      - '!docker/**'
+      - '!Dockerfile'
+      - '!.dockerignore'
+      - '!.github/**'
+      - '.github/workflows/playwright.yml'
   workflow_dispatch:
 
 jobs:

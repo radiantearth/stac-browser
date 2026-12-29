@@ -3,9 +3,11 @@
  *
  * Verifies loading a STAC catalog, rendering metadata and child collections,
  * navigating into collections/items, source view, and share functionality.
+ * The store logic for loading pages with navigations in the meantime is also
+ * covered by tests/unit/page-loading.test.js.
  */
 import { test, expect } from './fixtures.js';
-import { clearClipboard, mockStacResource, readClipboard, waitForBrowserReady } from './helpers.js';
+import { mockStacResource, waitForBrowserReady } from './helpers.js';
 import StaticCatalog from '../fixtures/instances/static.js';
 import API from '../fixtures/instances/api.js';
 
@@ -58,12 +60,6 @@ test.describe('Catalog - toolBar', () => {
     return { catalog };
   }
 
-  function createAPI() {
-    const api = API.defaultApi();
-    return { api };
-  }
-
-  // StaticCatalog tests
   test('Catalog - should have a working source view button', async ({ page, worker }) => {
     const { catalog } = createStaticCatalog();
     
@@ -97,98 +93,6 @@ test.describe('Catalog - toolBar', () => {
     // Click outside the popover to close it
     await page.locator('body').click({ position: { x: 0, y: 0 } });
     await expect(page.getByText(/STAC Version/i)).not.toBeVisible();
-  });
-  
-  test('Catalog - share button is visible', async ({ page, worker }) => {
-    const { catalog } = createStaticCatalog();
-    
-    await catalog.createServer(worker);
-    
-    await page.goto(catalog.root.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    const shareButton = page.locator('#popover-share-btn');
-    await expect(shareButton).toBeVisible();
-  });
-  
-  test('Catalog - share button copies URL to clipboard', async ({ page, worker, context }) => {
-    const { catalog } = createStaticCatalog();
-    
-    await context.grantPermissions(['clipboard-write', 'clipboard-read']);
-    await catalog.createServer(worker);
-    
-    await page.goto(catalog.root.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    const shareButton = page.locator('#popover-share-btn');
-    await expect(shareButton).toBeVisible();
-    await shareButton.click();
-    
-    // The share popover contains a copy button; click it to copy the current page URL
-    const copyButton = page.getByRole('button', { name: /copy/i });
-    await expect(copyButton).toBeVisible();
-    await clearClipboard(page);
-    await copyButton.click();
-    
-    // Verify the URL was copied to the clipboard
-    await expect.poll(() => readClipboard(page)).not.toEqual('');
-    const clipboardText = await readClipboard(page);
-    await expect(clipboardText).toContain(catalog.root.getBrowserPath());
-  });
-
-  // API tests
-  test('API - should have a working source view button', async ({ page, worker }) => {
-    const { api } = createAPI();
-    
-    await api.createServer(worker);
-    
-    await page.goto(api.root.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    const sourceButton = page.getByRole('button', { name: /source/i });
-    await expect(sourceButton).toBeVisible();
-    await sourceButton.click();
-    
-    // Confirm the source popover shows the STAC version label and value
-    await expect(page.getByText(/STAC Version/i)).toBeVisible();
-    await expect(page.getByText(/1\.1\.0/)).toBeVisible();
-  });
-  
-  test('API - share button is visible', async ({ page, worker }) => {
-    const { api } = createAPI();
-    
-    await api.createServer(worker);
-    
-    await page.goto(api.root.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    const shareButton = page.locator('#popover-share-btn');
-    await expect(shareButton).toBeVisible();
-  });
-  
-  test('API - share button copies URL to clipboard', async ({ page, worker, context }) => {
-    const { api } = createAPI();
-    
-    await context.grantPermissions(['clipboard-write', 'clipboard-read']);
-    await api.createServer(worker);
-    
-    await page.goto(api.root.getBrowserPath());
-    await waitForBrowserReady(page);
-    
-    const shareButton = page.locator('#popover-share-btn');
-    await expect(shareButton).toBeVisible();
-    await shareButton.click();
-    
-    // The share popover contains a copy button; click it to copy the current page URL
-    const copyButton = page.getByRole('button', { name: /copy/i });
-    await expect(copyButton).toBeVisible();
-    await clearClipboard(page);
-    await copyButton.click();
-    
-    // Verify the URL was copied to the clipboard
-    await expect.poll(() => readClipboard(page)).not.toEqual('');
-    const clipboardText = await readClipboard(page);
-    await expect(clipboardText).toContain(api.root.getBrowserPath());
   });
 });
 
@@ -358,27 +262,6 @@ test.describe('Catalog - Children', () => {
     await expect(page.locator('.catalogs .card-grid > *')).toHaveCount(0);
   });
   
-  test('API - collection list is restored when returning to the page', async ({ page, worker }) => {
-    const { api } = createAPI();
-    const collection = api.addCollection('my-collection').setMetadata({ title: 'Test Collection' });
-    api.addItem(collection, 'my-item');
-
-    await api.createServer(worker);
-
-    await page.goto(api.root.getBrowserPath());
-    await waitForBrowserReady(page);
-    await expect(page.getByRole('link', { name: new RegExp(collection.getMetadata().title) })).toBeVisible();
-
-    // Visit the search page and return to the catalog page (in-app navigation,
-    // not full page loads), the collections should be restored from the cache
-    await page.getByRole('navigation').getByRole('button', { name: /search/i }).click();
-    await expect(page).toHaveURL(/\/search/);
-    await page.goBack();
-    await waitForBrowserReady(page);
-    await expect(page.getByRole('link', { name: new RegExp(collection.getMetadata().title) }))
-      .toBeVisible();
-  });
-
   test('API - tree auto-loads more collection pages', async ({ page, worker }) => {
     // One collection per page, so that the second collection is only
     // available after loading the next page of the collections endpoint

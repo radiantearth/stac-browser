@@ -2,11 +2,11 @@
  * External content tests for instances with a configured catalogUrl:
  * - The `.referer` query parameter and the "Back" button, which return the user
  *   to the page in the catalog from which the external content was reached
- * - The source panel indicator for external data
  * - Conformance classes of the catalog are not applied to external content
+ * The getters for external content are covered by tests/unit/external-content.test.js.
  */
 import { test, expect } from './fixtures.js';
-import { configureBrowser, openSourcePanel, waitForBrowserReady } from './helpers.js';
+import { configureBrowser, waitForBrowserReady } from './helpers.js';
 import StaticCatalog from '../fixtures/instances/static.js';
 import API from '../fixtures/instances/api.js';
 
@@ -159,22 +159,6 @@ const openItemFilterPanel = async (page) => {
 };
 
 test.describe('External content indicators and conformance scoping', () => {
-  test('the source panel indicates whether the data comes from an external source', async ({ page, worker }) => {
-    const instances = createInstances();
-    await createServers(worker, instances);
-    await configureBrowser(page, { catalogUrl: MAIN_URL });
-
-    await page.goto(PRODUCT_PATH);
-    await waitForBrowserReady(page);
-    let panel = await openSourcePanel(page);
-    await expect(panel.locator('.stac-external')).toContainText('no');
-
-    await page.goto(EXTERNAL_A_PATH);
-    await waitForBrowserReady(page);
-    panel = await openSourcePanel(page);
-    await expect(panel.locator('.stac-external')).toContainText('yes');
-  });
-
   test('drops carried search filters for external collections opened from the search results', async ({ page, worker }) => {
     // The API supports free-text search on item lists, so free-text terms are
     // carried over from the collection search into the item filters of a
@@ -228,56 +212,6 @@ test.describe('External content indicators and conformance scoping', () => {
       await expect(banner).toBeVisible();
       await expect(banner).toContainText(/Search Terms/i);
     });
-  });
-
-  test('does not apply the conformance classes of the catalog to external content', async ({ page, worker }) => {
-    // The configured catalog is an API that advertises sorting for item lists
-    const main = API.defaultApi({ url: 'https://main.example/api/' });
-    main.root.addConformsTo('https://api.stacspec.org/v1.0.0/ogcapi-features#sort');
-    const mainCollection = main.addCollection('main-collection').setMetadata({ title: 'Main Collection' });
-    main.addItem(mainCollection, 'item-1');
-
-    const apiA = API.defaultApi({ url: 'https://external-a.example/api/' });
-    const collectionA = apiA.addCollection('collection-a').setMetadata({ title: 'External Collection A' });
-    apiA.addItem(collectionA, 'item-a-1');
-    mainCollection.addLink({ rel: 'child', href: collectionA.getAbsoluteUrl(), type: 'application/json', title: 'External Collection A' });
-
-    await main.createServer(worker);
-    await apiA.createServer(worker, { reset: false });
-    await configureBrowser(page, { catalogUrl: 'https://main.example/api/' });
-
-    // Within the catalog, the item filters offer sorting
-    await page.goto('/collections/main-collection');
-    await waitForBrowserReady(page);
-    await page.locator('[aria-controls="itemFilter"]').click();
-    await expect(page.locator('#itemFilter .sort')).toBeVisible();
-
-    // For external content the conformance classes of the catalog must not apply,
-    // the external API may not support the corresponding query parameters
-    await page.goto(EXTERNAL_A_PATH);
-    await waitForBrowserReady(page);
-    await page.locator('[aria-controls="itemFilter"]').click();
-    await expect(page.locator('#itemFilter')).toBeVisible();
-    await expect(page.locator('#itemFilter .sort')).toBeHidden();
-    await expect(page.locator('#itemFilter .filter-datetime')).toBeHidden();
-  });
-
-  test('the search button on external content leads to the search of the configured catalog', async ({ page, worker }) => {
-    // The catalog and the external API both support item search
-    const main = API.defaultApi({ url: 'https://main.example/api/' });
-    main.addCollection('main-collection');
-    const apiA = API.defaultApi({ url: 'https://external-a.example/api/' });
-    apiA.root.setMetadata({ id: 'external-a', title: 'External API A' });
-    apiA.addCollection('collection-a');
-
-    await main.createServer(worker);
-    await apiA.createServer(worker, { reset: false });
-    await configureBrowser(page, { catalogUrl: 'https://main.example/api/' });
-
-    await page.goto('/external/external-a.example/api/');
-    await waitForBrowserReady(page);
-    await expect(page.getByRole('heading', { name: /External API A/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: /^search$/i })).toHaveAttribute('href', '/search');
   });
 
   test('does not apply the search capabilities of the selected catalog to external APIs', async ({ page, worker }) => {

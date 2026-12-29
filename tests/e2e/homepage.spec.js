@@ -2,7 +2,8 @@
 * Homepage / catalog index tests.
 *
 * Verifies the STAC Browser landing page: catalog list rendering, search input,
-* navigation to a catalog, and STAC Index entry clicks.
+* navigation to a catalog, and STAC Index entry clicks. The form, the list and the
+* language chooser are covered by tests/unit/select-data-source.test.js.
 *
 * Fixtures: tests/fixtures/catalogs.json (synthetic STAC Index entries)
 */
@@ -13,7 +14,6 @@ import fs from 'fs';
 const catalogs = JSON.parse(fs.readFileSync(
   new URL('../fixtures/templates/catalogs.json', import.meta.url), 'utf-8'
 ));
-import CONFIG from '../../config.js';
 
 test.describe('STAC Browser Data Source Selection', () => {
   // ensure every test uses the mocked STAC Index response
@@ -47,79 +47,6 @@ test.describe('STAC Browser Data Source Selection', () => {
     }));
   });
   
-  test('should render language dropdown with flag icon and correct defaults', async ({ page }) => {
-    await page.goto(HOME_PATH);
-    
-    // Find the language dropdown button - it should have "Language: English" text
-    const languageButton = page.getByRole('button', { name: /language.*english/i });
-    
-    // Check if the language button is visible
-    await expect(languageButton).toBeVisible();
-    
-    // Verify button text contains "Language: English"
-    await expect(languageButton).toContainText(/language:\s*english/i);
-    
-    // Click to open the dropdown
-    await languageButton.click();
-    
-    // Wait for dropdown menu to appear
-    const dropdownMenu = page.locator('.dropdown-menu');
-    await expect(dropdownMenu).toBeVisible();
-    
-    // Count the number of language options (should be as defined in the config)
-    const languageOptions = dropdownMenu.locator('.dropdown-item');
-    await expect(languageOptions).toHaveCount(CONFIG.supportedLocales.length);
-    
-    // Verify English is visible in the list
-    const englishOption = dropdownMenu.getByText(/english/i);
-    await expect(englishOption).toBeVisible();
-  });
-  
-  test('should render catalog URL input with proper elements', async ({ page }) => {
-    await page.goto(HOME_PATH);
-    
-    // Check if the label/heading is visible
-    const label = page.getByText(/please specify a stac catalog or api/i);
-    await expect(label).toBeVisible();
-    
-    // Find the input textbox
-    const input = page.getByRole('textbox', { name: /please specify a stac catalog or api/i });
-    await expect(input).toBeVisible();
-    
-    // Verify the placeholder
-    await expect(input).toHaveAttribute('placeholder', /https:/);
-    
-    // Check if Load button is visible and clickable
-    const loadButton = page.getByRole('button', { name: /^load$/i });
-    await expect(loadButton).toBeVisible();
-    await expect(loadButton).toBeEnabled();
-  });
-  
-  test('should allow typing in the catalog URL input', async ({ page }) => {
-    await page.goto(HOME_PATH);
-    
-    const input = page.getByRole('textbox', { name: /please specify a stac catalog or api/i });
-    
-    // Type a valid STAC API URL
-    await input.fill('https://planetarycomputer.microsoft.com/api/stac/v1/');
-    
-    // Verify the value was entered
-    await expect(input).toHaveValue('https://planetarycomputer.microsoft.com/api/stac/v1/');
-  });
-  
-  test('should show error message while typing invalid URL', async ({ page }) => {
-    await page.goto(HOME_PATH);
-    
-    const input = page.getByRole('textbox', { name: /please specify a stac catalog or api/i });
-    
-    // Type an invalid URL
-    await input.fill('not-a-valid-url');
-    
-    // Error should appear immediately without clicking Load
-    const errorMessage = page.getByText(/the url is invalid/i);
-    await expect(errorMessage).toBeVisible();
-  });
-  
   test('should navigate to catalog when valid URL is loaded', async ({ page, worker }) => {
     const catalogUrl = 'https://planetarycomputer.microsoft.com/api/stac/v1/';
     const mockCatalog = (new StaticCatalog({ url: catalogUrl }))
@@ -144,32 +71,6 @@ test.describe('STAC Browser Data Source Selection', () => {
     
     // Verify the page title changed
     await expect(page).toHaveTitle(/microsoft planetary computer stac api/i);
-  });
-  
-  test('clicking a STAC index entry populates url and navigates', async ({ page, worker }) => {
-    const expectedTitle = 'Example Catalog';
-    const expectedUrl = 'https://stac.example/stac/catalog.json';
-    const mockCatalog = new StaticCatalog({ url: expectedUrl })
-      .setMetadata({
-        title: expectedTitle,
-        description: 'Mock catalog for the first STAC index entry.',
-      });
-    
-    await mockCatalog.createServer(worker, { reset: false });
-    
-    await page.goto(HOME_PATH);
-    const indexButtons = page.locator('.stac-index button');
-    await expect(indexButtons).toHaveCount(catalogs.length);
-    
-    // Click the first entry in the STAC index
-    await indexButtons.first().click();
-    
-    // Wait for navigation and verify the catalog title appears as h1 heading
-    const catalogTitle = page.getByRole('heading', { name: new RegExp(expectedTitle, 'i') });
-    await expect(catalogTitle).toBeVisible();
-    
-    // Verify the page title changed
-    await expect(page).toHaveTitle(new RegExp(expectedTitle, 'i'));
   });
   
   test('language switch persists across navigation', async ({ page }) => {
