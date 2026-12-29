@@ -23,6 +23,7 @@ The following actions are available:
 - `Felt`: Allows to open GeoTIFF, GeoJSON and KML/KMZ files through Felt at <https://felt.com/map/>.
 - `GeoJsonIo`: Allows to open GeoJSON files through [geojson.io](https://geojson.io).
 - `NASA_AMMOS_3DTiles`: Allows to open OGC 3D Tiles (media type `application/3dtiles+json`) files through the 3DTilesRendererJS viewer at <https://nasa-ammos.github.io/3DTilesRendererJS/three/index.html>.
+- `Placemark`: Allows to open GeoJSON, FlatGeobuf, KML, KMZ, GPX and TopoJSON files (by file extension, or `json` with the GeoJSON media type) via HTTPS through [Placemark](https://play.placemark.io).
 - `Potree`: Allows to open Cloud-Optimized Point Cloud (COPC, media type `application/vnd.laszip+copc`) and Potree files (file names `cloud.js`, `metadata.json`, `ept.json`) files through the Potree Viewer at <https://potree-loader.iconem.com/>.
 - `Protomaps`: Allows to open PMTiles (media type `application/vnd.pmtiles`) files through PMTiles Viewer at <https://pmtiles.io>.
 - `SuperSplat`: Allows to open 3D Gaussian Splats (file extensions `splat`, `ksplat`, `spz`, `sog`, `lcc`, `lcc2`, `gsaf` and `.compressed.ply`, plus `.ply`, `meta.json` and `lod-meta.json` when the media type or a role mentions splat or Gaussian) through the SuperSplat editor at <https://superspl.at/editor>.

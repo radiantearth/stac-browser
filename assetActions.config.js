@@ -6,6 +6,7 @@ import ThreePipe from './src/actions/assets/ThreePipe.js';
 import GeoJsonIo from './src/actions/assets/GeoJsonIo.js';
 // import NASA_AMMOS_3DTiles from './src/actions/assets/NASA_AMMOS_3DTiles.js';
 import GeoParquetInfo from './src/actions/assets/GeoParquetInfo.js';
+// import Placemark from './src/actions/assets/Placemark.js';
 // import Potree from './src/actions/assets/Potree.js';
 import Protomaps from './src/actions/assets/Protomaps.js';
 import SuperSplat from './src/actions/assets/SuperSplat.js';
@@ -18,6 +19,7 @@ export default {
   ThreePipe,
   GeoJsonIo,
   GeoParquetInfo,
+  // Placemark,
   // Potree,
   Protomaps,
   SuperSplat,

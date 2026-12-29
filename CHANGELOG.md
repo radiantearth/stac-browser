@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Style assets can be shown on the map to switch the data that they reference to that style, the layer switcher names the style
   - Option `styleWebfonts` to load the web fonts that labels in styles use
 - Asset action `SuperSplat` to open 3D Gaussian splats in SuperSplat, enabled by default
+- Optional asset action `Placemark` to open GeoJSON, FlatGeobuf, KML, GPX and TopoJSON files in Placemark
 
 ### Changed
 
