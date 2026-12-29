@@ -3,7 +3,8 @@
 * request method other than GET, custom headers or header credentials.
 * The requests, login retries and errors are covered by tests/unit/downloads.test.js.
 */
-import { http, HttpResponse } from 'msw';
+import { readFileSync } from 'node:fs';
+import { delay, http, HttpResponse } from 'msw';
 import { test, expect } from './fixtures.js';
 import { configureBrowser, waitForBrowserReady } from './helpers.js';
 import StaticCatalog from '../fixtures/instances/static.js';
@@ -61,21 +62,35 @@ test.describe('Downloads', () => {
     expect(requests[0].xAsset).toBe('a');
   });
 
-  test('a download is saved with the file name of the server', async ({ page, worker }) => {
+  test('a download is saved with the file name of the server and shown as running until it has finished', async ({ page, worker }) => {
     const download = await openDownload(page, worker, { method: 'POST', body: { foo: 'bar' } });
-    await worker.use(http.post(HREF, () => new HttpResponse('data', {
-      headers: {
-        'Content-Type': 'application/x-netcdf',
-        'Content-Disposition': 'attachment; filename="result.nc"',
-        'Access-Control-Expose-Headers': 'Content-Disposition'
-      }
-    })));
+    // The delay keeps the download running long enough to check it
+    await worker.use(http.post(HREF, async () => {
+      await delay(1000);
+      return new HttpResponse('data', {
+        headers: {
+          'Content-Type': 'application/x-netcdf',
+          'Content-Disposition': 'attachment; filename="result.nc"',
+          'Access-Control-Expose-Headers': 'Content-Disposition'
+        }
+      });
+    }));
 
     const saved = page.waitForEvent('download');
     await download.click();
 
-    expect((await saved).suggestedFilename()).toBe('result.nc');
+    // While running, the download is tracked and its button shows a spinner
+    await expect.poll(() => getDownloads(page)).toEqual([HREF]);
+    await expect(download.locator('.spinner-border')).toBeVisible();
+
+    // path() resolves once the file has been downloaded completely
+    const file = await saved;
+    expect(file.suggestedFilename()).toBe('result.nc');
+    expect(readFileSync(await file.path(), 'utf-8')).toBe('data');
+
+    // Afterwards neither the store nor the button show it as running
     await expect.poll(() => getDownloads(page)).toEqual([]);
+    await expect(download.locator('.spinner-border')).toHaveCount(0);
     await expect(page.locator('.global-error')).toHaveCount(0);
   });
 });

@@ -8,7 +8,6 @@
 import { http, HttpResponse } from 'msw';
 import { test, expect } from './fixtures.js';
 import { clearClipboard, configureBrowser, readClipboard, waitForBrowserReady } from './helpers.js';
-import { commitToStore } from '../helpers/store.js';
 import StaticCatalog from '../fixtures/instances/static.js';
 import API from '../fixtures/instances/api.js';
 import Queryables from '../fixtures/builders/queryables.js';
@@ -425,12 +424,8 @@ test.describe('STAC Collection item search', () => {
     const { api, collection } = createAPIWithSearch();
     api.root.addConformsTo('https://api.stacspec.org/v1.0.0/ogcapi-features#sort');
     await api.createServer(worker);
-    await page.goto(api.root.getBrowserPath());
-    await commitToStore(page, 'config', { defaultItemSort: '-properties.datetime' });
-    // Navigate within the app so that the configured default sort is kept
-    await page.evaluate((path) => {
-      document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$router.push(path);
-    }, collection.getBrowserPath());
+    await configureBrowser(page, { defaultItemSort: '-properties.datetime' });
+    await page.goto(collection.getBrowserPath());
     await expect(page.getByRole('heading', { name: collection.getMetadata().title })).toBeVisible();
 
     await page.getByRole('button', { name: /show filters/i }).click();
@@ -467,11 +462,8 @@ test.describe('STAC Collection item search', () => {
       type: 'application/schema+json'
     });
     await api.createServer(worker);
-    await page.goto(api.root.getBrowserPath());
-    await commitToStore(page, 'config', { defaultItemSort: '-properties.datetime' });
-    await page.evaluate((path) => {
-      document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$router.push(path);
-    }, collection.getBrowserPath());
+    await configureBrowser(page, { defaultItemSort: '-properties.datetime' });
+    await page.goto(collection.getBrowserPath());
     await expect(page.getByRole('heading', { name: collection.getMetadata().title })).toBeVisible();
 
     await page.getByRole('button', { name: /show filters/i }).click();
@@ -482,9 +474,8 @@ test.describe('STAC Collection item search', () => {
     await selectSortField(page, 'Cloud Cover');
     await expect(sortSelect.locator('.multiselect__single')).toHaveText('Cloud Cover');
 
-    await page.evaluate(() => {
-      document.querySelector('[data-v-app]').__vue_app__.config.globalProperties.$store.dispatch('switchLocale', { locale: 'de' });
-    });
+    await page.getByRole('button', { name: /language/i }).click();
+    await page.locator('.dropdown-menu.show .lang-item').filter({ hasText: 'Deutsch' }).click();
     // Both the selected option and the list of options are translated
     await expect(sortSelect.locator('.multiselect__single')).toHaveText('Wolkenbedeckung');
     await sortSelect.locator('.multiselect__select').click();

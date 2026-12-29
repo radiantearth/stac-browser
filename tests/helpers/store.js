@@ -4,28 +4,6 @@
  */
 
 /**
- * Waits for the Vuex store to be ready, then commits a mutation.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string} mutation - Fully-namespaced mutation name (e.g. 'search/setItemFilters').
- * @param {*} [payload] - Optional mutation payload.
- */
-export async function commitToStore(page, mutation, payload) {
-  await page.waitForFunction(
-    ({ mutation, payload }) => {
-      const store = document.querySelector('[data-v-app]')
-        ?.__vue_app__?.config?.globalProperties?.$store;
-
-      if (!store?.state?.search || !store.state.browserReady) return false;
-      store.commit(mutation, payload);
-      return true;
-    },
-    { mutation, payload },
-    { timeout: 10000 }
-  );
-}
-
-/**
  * Waits for the Vuex store to be ready, then returns a plain snapshot of
  * `state.search` along with the relevant search getters.
  *
@@ -54,7 +32,9 @@ export async function getSearchState(page) {
     const store = document.querySelector('[data-v-app]')
       ?.__vue_app__?.config?.globalProperties?.$store;
     const s = store?.state?.search;
-    if (!s) return null;
+    if (!s) {
+      return null;
+    }
     // CQL operator classes and Cql instances don't serialize across the page
     // boundary; replace them with markers that can be asserted on.
     const sanitizeRow = (row) => {
@@ -90,33 +70,4 @@ export async function getSearchState(page) {
       }
     };
   });
-}
-
-/**
- * Waits for the Vuex store to be ready, then dispatches an action.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string} action - Fully-namespaced action name (e.g. 'search/carryToItemSearch').
- * @param {*} [payload] - Optional action payload. Must be JSON-serializable.
- */
-export async function dispatchToStore(page, action, payload) {
-  // waitForFunction doesn't await async predicates, so wait for readiness with
-  // a synchronous check first and dispatch via evaluate, which awaits promises.
-  await page.waitForFunction(
-    () => {
-      const store = document.querySelector('[data-v-app]')
-        ?.__vue_app__?.config?.globalProperties?.$store;
-      return Boolean(store?.state?.search && store.state.browserReady);
-    },
-    undefined,
-    { timeout: 10000 }
-  );
-  await page.evaluate(
-    async ({ action, payload }) => {
-      const store = document.querySelector('[data-v-app]')
-        ?.__vue_app__?.config?.globalProperties?.$store;
-      await store.dispatch(action, payload);
-    },
-    { action, payload }
-  );
 }
