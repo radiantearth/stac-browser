@@ -66,14 +66,22 @@ describe('External viewer actions', () => {
 
   test('are shown without authentication', async () => {
     const { button } = await mountActions(await setup(), createAsset(vector));
-    expect(button('geojson.io')).toBeDefined();
+    expect(button('Placemark')).toBeDefined();
   });
 
   test('are hidden when header credentials are required', async () => {
     const store = await setup({ loggedIn: true, authConfig: API_KEY_HEADER });
     const { button } = await mountActions(store, createAsset(vector));
     expect(button('Download')).toBeDefined();
-    expect(button('geojson.io')).toBeUndefined();
+    expect(button('Placemark')).toBeUndefined();
+  });
+
+  test('open GeoJSON stored as .json only with the GeoJSON media type', async () => {
+    const store = await setup();
+    const geojson = await mountActions(store, createAsset({ ...vector, href: 'https://stac.example/data.json' }));
+    expect(geojson.button('kepler.gl')).toBeDefined();
+    const json = await mountActions(store, createAsset({ ...vector, href: 'https://stac.example/data.json', type: 'application/json' }));
+    expect(json.button('kepler.gl')).toBeUndefined();
   });
 });
 
