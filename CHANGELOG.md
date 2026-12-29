@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Option `styleWebfonts` to load the web fonts that labels in styles use
 - Asset action `SuperSplat` to open 3D Gaussian splats in SuperSplat, enabled by default
 - Optional asset action `Placemark` to open GeoJSON, FlatGeobuf, KML, GPX and TopoJSON files in Placemark
-- Asset actions `Kepler` (open CSV, GeoJSON, GeoParquet, Arrow and FlatGeobuf files in kepler.gl), `Placemark` (open GeoJSON, CSV, KML, GPX, FlatGeobuf and TopoJSON files in Placemark) and `SuperSplat` (open 3D Gaussian splats in SuperSplat), enabled by default
+- Asset action `Kepler` to open CSV, GeoJSON, GeoParquet, Arrow and FlatGeobuf files in kepler.gl, enabled by default
 - Optional asset actions `CogViewer` (open COGs in Source Cooperative's COG Viewer, to set their color ramp and value range there), `ParquetTable` (open (Geo)Parquet files as a table) and `ZarrViewer` (open Zarr stores and Icechunk repositories)
 
 ### Changed
@@ -50,8 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Asset action `F3D` doesn't offer glTF files anymore, as it can't load their separate `.bin` files, and opens STL files
 - Asset action `ThreePipe` opens DRC, 3DM and 3MF files, and files whose URL has no file extension
 - `Cesium` asset and link actions open the tileset without world terrain, so tilesets aren't hidden under the terrain, and frame it once loaded
-- Asset action `GeoJsonIo` is no longer enabled by default, `Placemark` opens GeoJSON and more formats
-- Asset action `F3D` is no longer enabled by default, `ThreePipe` opens the same 3D models; `F3D` doesn't offer glTF files anymore, as it can't load their separate `.bin` files, and opens STL files
+- Asset action `Placemark` is enabled by default instead of `GeoJsonIo`, as it opens GeoJSON and more formats
+- Asset action `F3D` is no longer enabled by default, `ThreePipe` opens the same 3D models
 
 ### Removed
 
