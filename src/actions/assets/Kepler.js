@@ -23,8 +23,14 @@ export default class Kepler extends AssetActionPlugin {
 
   get show() {
     const suffix = URI(this.asset.href).suffix().toLowerCase();
-    return this.component.isBrowserProtocol
-      && KEPLER_SUPPORTED_FILEEXTS.includes(suffix)
+    if (!this.component.isBrowserProtocol) {
+      return false;
+    }
+    // GeoJSON is often stored as .json, which the viewer detects by its content
+    if (suffix === 'json') {
+      return this.asset.type === geojsonMediaType;
+    }
+    return KEPLER_SUPPORTED_FILEEXTS.includes(suffix)
       && (typeof this.asset.type === 'undefined' || isMediaType(this.asset.type, KEPLER_SUPPORTED_TYPES));
   }
 

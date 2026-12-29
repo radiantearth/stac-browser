@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Option `styleWebfonts` to load the web fonts that labels in styles use
 - Asset action `SuperSplat` to open 3D Gaussian splats in SuperSplat, enabled by default
 - Optional asset action `Placemark` to open GeoJSON, FlatGeobuf, KML, GPX and TopoJSON files in Placemark
-- Asset action `Kepler` to open CSV, GeoJSON, GeoParquet, Arrow and FlatGeobuf files in kepler.gl, enabled by default
+- Asset action `Kepler` to open CSV, GeoJSON (also as `.json` with the GeoJSON media type), GeoParquet, Arrow and FlatGeobuf files in kepler.gl, enabled by default
 - Optional asset actions `CogViewer` (open COGs in Source Cooperative's COG Viewer, to set their color ramp and value range there), `ParquetTable` (open (Geo)Parquet files as a table) and `ZarrViewer` (open Zarr stores and Icechunk repositories)
 
 ### Changed

@@ -24,7 +24,7 @@ The following actions are available:
 - `Felt`: Allows to open GeoTIFF, GeoJSON and KML/KMZ files through Felt at <https://felt.com/map/>.
 - `GeoJsonIo`: Allows to open GeoJSON files through [geojson.io](https://geojson.io).
 - `GeoParquetInfo`: Allows to open (Geo)Parquet files (media types `application/vnd.apache.parquet` and `application/x-parquet`) through the GeoParquet Viewer at <https://geoparquet.info>.
-- `Kepler`: Allows to open CSV, GeoJSON, (Geo)Parquet, Arrow and FlatGeobuf files (file extensions `csv`, `geojson`, `parquet`, `arrow` and `fgb`) in [kepler.gl](https://kepler.gl/demo), to combine, style and filter them.
+- `Kepler`: Allows to open CSV, GeoJSON, (Geo)Parquet, Arrow and FlatGeobuf files (file extensions `csv`, `geojson`, `parquet`, `arrow` and `fgb`, or `json` with the GeoJSON media type) in [kepler.gl](https://kepler.gl/demo), to combine, style and filter them.
 - `NASA_AMMOS_3DTiles`: Allows to open OGC 3D Tiles (media type `application/3dtiles+json`) files through the 3DTilesRendererJS viewer at <https://nasa-ammos.github.io/3DTilesRendererJS/three/index.html>.
 - `ParquetTable`: Allows to open (Geo)Parquet files (media types `application/vnd.apache.parquet` and `application/x-parquet`, or file extensions `parquet` and `geoparquet`) as a table through the Source Cooperative Parquet Table viewer at <https://source-cooperative.github.io/parquet-table/>.
 - `Placemark`: Allows to open GeoJSON, FlatGeobuf, KML, KMZ, GPX and TopoJSON files (by file extension, or `json` with the GeoJSON media type) via HTTPS through [Placemark](https://play.placemark.io).

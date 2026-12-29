@@ -75,6 +75,14 @@ describe('External viewer actions', () => {
     expect(button('Download')).toBeDefined();
     expect(button('Placemark')).toBeUndefined();
   });
+
+  test('open GeoJSON stored as .json only with the GeoJSON media type', async () => {
+    const store = await setup();
+    const geojson = await mountActions(store, createAsset({ ...vector, href: 'https://stac.example/data.json' }));
+    expect(geojson.button('kepler.gl')).toBeDefined();
+    const json = await mountActions(store, createAsset({ ...vector, href: 'https://stac.example/data.json', type: 'application/json' }));
+    expect(json.button('kepler.gl')).toBeUndefined();
+  });
 });
 
 describe('Asset downloads with header credentials', () => {
